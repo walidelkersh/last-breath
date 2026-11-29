@@ -1,0 +1,2 @@
+# the browser tests are TypeScript, not the language of the game, so leave them out of the language bar
+tests/e2e/** linguist-detectable=false
