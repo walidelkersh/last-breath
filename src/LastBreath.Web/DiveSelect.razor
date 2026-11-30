@@ -61,7 +61,7 @@
                             <span class="waves-name">Volatility</span><span class="@(Maths ? "waves-level" : "sr-only")"> @dive.Volatility.ToLowerInvariant()</span>
                             @for (var wave = 1; wave <= 3; wave++)
                             {
-                                <svg class="wave @(wave <= dive.Waves ? "on" : "")" viewBox="0 0 24 12" aria-hidden="true" focusable="false"><path d="M2 8c3-6 7-6 10 0s7 6 10 0" /></svg>
+                                <svg class="wave @(wave <= dive.Waves ? "on" : "")" viewBox="0 0 24 12" aria-hidden="true" focusable="false"><path d="M2 6c3-5 7-5 10 0s7 5 10 0" /></svg>
                             }
                         </span>
                         @if (Maths)
