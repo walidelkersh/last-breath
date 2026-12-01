@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LastBreath.Core;
 using LastBreath.Core.Analysis;
+using LastBreath.Core.Dives;
 using LastBreath.Core.Tickets;
 
 namespace LastBreath.Tests;
@@ -36,6 +37,26 @@ public sealed class PoolExportTests : IDisposable
         var validator = new TicketValidator(Default);
         validator.ValidatePool([.. written.EnumerateArray().Select(element => Ticket.FromJson(element.GetRawText()))]);
         Assert.Contains($"valid            {Tickets} of {Tickets}", File.ReadAllText(Path.Combine(_directory, id, "PoolReport.txt")));
+    }
+
+    [Theory]
+    [InlineData(FreePolicy.Optimal)]
+    [InlineData(FreePolicy.Heuristic)]
+    [InlineData(FreePolicy.Naive)]
+    public void AFreePoolAnswersByItsPolicyRecordsEachJettisonAndValidates(string policy)
+    {
+        var figures = FreeSolver.Solve(Default, Default.Dives["Free"]).Policies[policy];
+        var tickets = PoolExport.Play("Free", Default, Tickets, Seed, policy).ToList();
+
+        var report = PoolExport.Write("Free", Default, figures, tickets, Seed, Path.Combine(_directory, policy));
+
+        Assert.Equal((Tickets, Tickets), (report.Count, report.Valid));
+        Assert.All(tickets, ticket => Assert.Equal(policy, ticket.Policy));
+        Assert.Equal(policy != FreePolicy.Naive, tickets.Any(ticket => ticket.FreeGamesTurns.Any(turn => turn.Jettison is not null)));
+        var text = File.ReadAllText(Path.Combine(_directory, policy, "PoolReport.txt"));
+        Assert.Contains($"policy           {policy}", text);
+        Assert.Contains($"jettisons        {report.Jettisons!.Simulated:F4} a ticket, exact {figures.Jettisons:F4}", text);
+        Assert.DoesNotContain("expected", text.Split("award histogram")[1].Split("average win by turn")[0]);
     }
 
     [Fact]

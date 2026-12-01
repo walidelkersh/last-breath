@@ -52,6 +52,16 @@ public sealed class StatisticsTests
         Assert.Throws<ArgumentException>(() => ChiSquare.Of([(6, 5), (2, 3)]));
     }
 
+    // Two runs of equal length: (100 - 120)^2 / 220 + (200 - 180)^2 / 380 + 0 = 1.818182 + 1.052632.
+    [Fact]
+    public void TwoRunsAreComparedByTheirDifferenceOverTheirSum()
+    {
+        var test = ChiSquare.Between([new(0, 1, 120, 100), new(1, 2, 180, 200), new(2, 3, 300, 300)]);
+
+        Assert.Equal(400.0 / 220 + 400.0 / 380, test.Statistic, 1e-12);
+        Assert.Equal((2, 13.816), (test.Freedom, test.Limit));
+    }
+
     [Fact]
     public void AStatisticAboveTheLimitFails()
     {

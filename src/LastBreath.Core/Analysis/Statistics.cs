@@ -28,8 +28,16 @@ public sealed record ChiSquare(double Statistic, int Freedom, double Limit)
     public static ChiSquare Of(AwardBucket[] buckets) =>
         Of(buckets.Select(bucket => (bucket.Expected, bucket.Observed)));
 
+    public static ChiSquare Of(IEnumerable<(double Expected, long Observed)> cells) =>
+        Test(cells, (expected, observed) => Math.Pow(observed - expected, 2) / expected);
+
+    // Two runs of the same length, where Expected holds the other run's count. That count is as noisy
+    // as the observed one, so each group divides by the sum of the two and not by the count expected.
+    public static ChiSquare Between(AwardBucket[] buckets) =>
+        Test(buckets.Select(bucket => (bucket.Expected, bucket.Observed)), (other, observed) => Math.Pow(observed - other, 2) / (observed + other));
+
     // Neighbouring groups are pooled until each expects at least 5 rounds; a short tail joins the last group.
-    public static ChiSquare Of(IEnumerable<(double Expected, long Observed)> cells)
+    private static ChiSquare Test(IEnumerable<(double Expected, long Observed)> cells, Func<double, long, double> term)
     {
         var groups = new List<(double Expected, long Observed)>();
         var expected = 0.0;
@@ -47,7 +55,7 @@ public sealed record ChiSquare(double Statistic, int Freedom, double Limit)
         if (groups.Count < 2)
             throw new ArgumentException("fewer than two groups expect 5 rounds, so there is nothing to test");
 
-        var statistic = groups.Sum(group => Math.Pow(group.Observed - group.Expected, 2) / group.Expected);
+        var statistic = groups.Sum(group => term(group.Expected, group.Observed));
         return new ChiSquare(statistic, groups.Count - 1, Critical[groups.Count - 2]);
     }
 }
