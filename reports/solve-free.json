@@ -1,0 +1,4346 @@
+{
+  "dive": "free",
+  "policies": {
+    "optimal": {
+      "rtp": 0.9599630375928366,
+      "e_a2": 10.41962066210675,
+      "sd": 3.081897407209118,
+      "hit_frequency": 0.5087048022412863,
+      "mean_spins": 6.976773927239911,
+      "grand_probability": 3.8105412303899397E-07,
+      "final_crate_probabilities": [
+        0.49129519775871366,
+        0.20100816632924934,
+        0.11432722807370274,
+        0.06231244768333197,
+        0.027186782940119343,
+        0.04796820659207745,
+        0.02785507629038516,
+        0.015099160214797897,
+        0.007531227917357284,
+        0.0034040762501044933,
+        0.0013665116733788485,
+        0.0004738998532299772,
+        0.00013636521544368386,
+        3.053862116368396E-05,
+        4.733532822647583E-06,
+        3.8105412303899397E-07
+      ],
+      "mean_crates": 1.3498826041343432,
+      "offers": 1.1030197317514177,
+      "jettisons": 0.7264172120899822,
+      "declined_share": 0.3414286334329226
+    },
+    "heuristic": {
+      "rtp": 0.9556017355162867,
+      "e_a2": 10.520351353386888,
+      "sd": 3.099544591785243,
+      "hit_frequency": 0.5087048022412863,
+      "mean_spins": 7.162583067331866,
+      "grand_probability": 3.286365123710683E-07,
+      "final_crate_probabilities": [
+        0.49129519775871366,
+        0.20100816632924934,
+        0.11432722807370274,
+        0.07277929650807421,
+        0.048479320823267745,
+        0.03163933055622109,
+        0.019466275641595594,
+        0.01105481325075681,
+        0.00571092245934963,
+        0.002645320912254313,
+        0.0010788393953441524,
+        0.0003775877688508592,
+        0.00010913421823605407,
+        2.4462535623756557E-05,
+        3.7751322488423016E-06,
+        3.286365123710683E-07
+      ],
+      "mean_crates": 1.2804183269569227,
+      "offers": 1.1324996667475882,
+      "jettisons": 0.8394599117237157,
+      "declined_share": 0.25875482671482786
+    },
+    "naive": {
+      "rtp": 0.9180376427887109,
+      "e_a2": 8.514457248538298,
+      "sd": 2.769776910684549,
+      "hit_frequency": 0.6328793300267177,
+      "mean_spins": 5.618582224488918,
+      "grand_probability": 3.402771279080994E-07,
+      "final_crate_probabilities": [
+        0.36712066997328235,
+        0.21156216521313506,
+        0.15406440580140715,
+        0.10559927355863402,
+        0.06900554063492159,
+        0.04272849472827031,
+        0.02487379817673152,
+        0.013483467529913876,
+        0.006725304162833854,
+        0.003039802477962563,
+        0.0012202798477885946,
+        0.0004231873406737833,
+        0.0001217726329471239,
+        2.7270651782941534E-05,
+        4.2269925880959554E-06,
+        3.402771279080994E-07
+      ],
+      "mean_crates": 1.6696790823940024,
+      "offers": 0.8318877393484427,
+      "jettisons": 0,
+      "declined_share": 1
+    },
+    "always": {
+      "rtp": 0.830151416315468,
+      "e_a2": 10.888082599927163,
+      "sd": 3.1935765570777517,
+      "hit_frequency": 0.3910975456604685,
+      "mean_spins": 7.697445707233709,
+      "grand_probability": 3.505377032042306E-07,
+      "final_crate_probabilities": [
+        0.6089024543395315,
+        0.1018370342789248,
+        0.08788031185635513,
+        0.07047198884297268,
+        0.051626447677249984,
+        0.03474911268823516,
+        0.021493140354468837,
+        0.012167334752794124,
+        0.006255020657697606,
+        0.0028850239503609054,
+        0.0011730304825016134,
+        0.00040979581620401867,
+        0.000118336017577152,
+        2.652076362295698E-05,
+        4.096983801828803E-06,
+        3.505377032042306E-07
+      ],
+      "mean_crates": 1.177466021661988,
+      "offers": 1.1136686008563117,
+      "jettisons": 1.1136686008563117,
+      "declined_share": 0
+    }
+  },
+  "decisions": [
+    {
+      "crates": 1,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.3843650781246554,
+      "jettison": 0.4785498039596269,
+      "action": "jettison",
+      "occupancy": 0.17409562622680344,
+      "occupancy_naive": 0.17409562622680344
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.3734621584350455,
+      "jettison": 0.22854980395962687,
+      "action": "keep",
+      "occupancy": 0.07223884905676489,
+      "occupancy_naive": 0.07223884905676489
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.37346215843504543,
+      "jettison": -0.2714501960403731,
+      "action": "keep",
+      "occupancy": 0.028895539622705965,
+      "occupancy_naive": 0.028895539622705965
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.3734621584350454,
+      "jettison": -1.271450196040373,
+      "action": "keep",
+      "occupancy": 0.00866866188681179,
+      "occupancy_naive": 0.00866866188681179
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.3734621584350454,
+      "jettison": -2.271450196040373,
+      "action": "keep",
+      "occupancy": 0.0028895539622705965,
+      "occupancy_naive": 0.0028895539622705965
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.3288824735944536,
+      "jettison": 0.39184604411816937,
+      "action": "jettison",
+      "occupancy": 0.0016909118475547495,
+      "occupancy_naive": 0.0018598268576714466
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.33142966254896605,
+      "jettison": 0.4583680905618669,
+      "action": "jettison",
+      "occupancy": 0.061133539637095106,
+      "occupancy_naive": 0.0747030454498031
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.32888247359445366,
+      "jettison": 0.3918460441181697,
+      "action": "jettison",
+      "occupancy": 0.056363728251824965,
+      "occupancy_naive": 0.061994228589048204
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.32888247359445366,
+      "jettison": 0.3918460441181696,
+      "action": "jettison",
+      "occupancy": 0.022545491300729994,
+      "occupancy_naive": 0.02479769143561929
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.3288824735944536,
+      "jettison": 0.39184604411816937,
+      "action": "jettison",
+      "occupancy": 0.006763647390218998,
+      "occupancy_naive": 0.0074393074306857866
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.32888247359445366,
+      "jettison": 0.3918460441181695,
+      "action": "jettison",
+      "occupancy": 0.002254549130072999,
+      "occupancy_naive": 0.0024797691435619286
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.322913365270437,
+      "jettison": 0.14184604411816937,
+      "action": "keep",
+      "occupancy": 0.0007717123890752889,
+      "occupancy_naive": 0.0007717123890752889
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.3229133652704371,
+      "jettison": 0.1418460441181697,
+      "action": "keep",
+      "occupancy": 0.012861873151254812,
+      "occupancy_naive": 0.012861873151254812
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.32291336527043707,
+      "jettison": 0.1418460441181696,
+      "action": "keep",
+      "occupancy": 0.010289498521003856,
+      "occupancy_naive": 0.010289498521003856
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.32291336527043707,
+      "jettison": 0.14184604411816937,
+      "action": "keep",
+      "occupancy": 0.0030868495563011558,
+      "occupancy_naive": 0.0030868495563011558
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.32291336527043707,
+      "jettison": 0.14184604411816948,
+      "action": "keep",
+      "occupancy": 0.0010289498521003852,
+      "occupancy_naive": 0.0010289498521003852
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.32291336527043707,
+      "jettison": -0.35815395588183063,
+      "action": "keep",
+      "occupancy": 0.0003086849556301157,
+      "occupancy_naive": 0.0003086849556301157
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.3229133652704371,
+      "jettison": -0.3581539558818304,
+      "action": "keep",
+      "occupancy": 0.0020578997042007712,
+      "occupancy_naive": 0.0020578997042007712
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.32291336527043707,
+      "jettison": -0.35815395588183063,
+      "action": "keep",
+      "occupancy": 0.0012347398225204629,
+      "occupancy_naive": 0.0012347398225204629
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.3229133652704371,
+      "jettison": -0.3581539558818305,
+      "action": "keep",
+      "occupancy": 0.00041157994084015424,
+      "occupancy_naive": 0.00041157994084015424
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.3229133652704372,
+      "jettison": -1.3581539558818307,
+      "action": "keep",
+      "occupancy": 9.260548668903472E-05,
+      "occupancy_naive": 9.260548668903472E-05
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.3229133652704372,
+      "jettison": -1.3581539558818307,
+      "action": "keep",
+      "occupancy": 0.00018521097337806944,
+      "occupancy_naive": 0.00018521097337806944
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.32291336527043724,
+      "jettison": -1.3581539558818305,
+      "action": "keep",
+      "occupancy": 0.00012347398225204628,
+      "occupancy_naive": 0.00012347398225204628
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.32291336527043724,
+      "jettison": -2.3581539558818307,
+      "action": "keep",
+      "occupancy": 3.086849556301157E-05,
+      "occupancy_naive": 3.086849556301157E-05
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.3229133652704373,
+      "jettison": -2.3581539558818303,
+      "action": "keep",
+      "occupancy": 2.057899704200771E-05,
+      "occupancy_naive": 2.057899704200771E-05
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.2809809783438202,
+      "jettison": 0.31311994157289325,
+      "action": "jettison",
+      "occupancy": 1.1532494173487317E-05,
+      "occupancy_naive": 1.4025318747940452E-05
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.2821326098361584,
+      "jettison": 0.3582639553907566,
+      "action": "jettison",
+      "occupancy": 0.062164819208192154,
+      "occupancy_naive": 0.08988567057430073
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.2809809783438202,
+      "jettison": 0.31311994157289347,
+      "action": "jettison",
+      "occupancy": 0.02793426366466928,
+      "occupancy_naive": 0.033972438745011324
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.2809809783438202,
+      "jettison": 0.31311994157289336,
+      "action": "jettison",
+      "occupancy": 0.003997931313475604,
+      "occupancy_naive": 0.004862110499286024
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.28098097834382013,
+      "jettison": 0.313119941572893,
+      "action": "jettison",
+      "occupancy": 0.0003997931313475603,
+      "occupancy_naive": 0.00048621104992860255
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.28098097834382013,
+      "jettison": 0.31311994157289325,
+      "action": "jettison",
+      "occupancy": 5.1255529659943634E-05,
+      "occupancy_naive": 6.233474999084645E-05
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.27919443438862473,
+      "jettison": 0.06311994157289325,
+      "action": "keep",
+      "occupancy": 5.819634335245001E-06,
+      "occupancy_naive": 5.819634335245001E-06
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.2791944343886248,
+      "jettison": 0.06311994157289347,
+      "action": "keep",
+      "occupancy": 0.005970513743936535,
+      "occupancy_naive": 0.005970513743936535
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.2791944343886248,
+      "jettison": 0.06311994157289336,
+      "action": "keep",
+      "occupancy": 0.0020174732362182664,
+      "occupancy_naive": 0.0020174732362182664
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.27919443438862473,
+      "jettison": 0.06311994157289302,
+      "action": "keep",
+      "occupancy": 0.00020174732362182672,
+      "occupancy_naive": 0.00020174732362182672
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.27919443438862473,
+      "jettison": 0.06311994157289325,
+      "action": "keep",
+      "occupancy": 2.586504148997778E-05,
+      "occupancy_naive": 2.586504148997778E-05
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.2791944343886246,
+      "jettison": -0.43688005842710675,
+      "action": "keep",
+      "occupancy": 2.3278537340980016E-06,
+      "occupancy_naive": 2.3278537340980016E-06
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.2791944343886246,
+      "jettison": -0.43688005842710664,
+      "action": "keep",
+      "occupancy": 0.0003345212032703795,
+      "occupancy_naive": 0.0003345212032703795
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.27919443438862457,
+      "jettison": -0.436880058427107,
+      "action": "keep",
+      "occupancy": 8.069892944873071E-05,
+      "occupancy_naive": 8.069892944873071E-05
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.27919443438862457,
+      "jettison": -0.43688005842710675,
+      "action": "keep",
+      "occupancy": 1.0346016595991116E-05,
+      "occupancy_naive": 1.0346016595991116E-05
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.2791944343886246,
+      "jettison": -1.4368800584271066,
+      "action": "keep",
+      "occupancy": 6.983561202294004E-07,
+      "occupancy_naive": 6.983561202294004E-07
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.2791944343886246,
+      "jettison": -1.436880058427107,
+      "action": "keep",
+      "occupancy": 1.0242556430031204E-05,
+      "occupancy_naive": 1.0242556430031204E-05
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.2791944343886246,
+      "jettison": -1.4368800584271066,
+      "action": "keep",
+      "occupancy": 3.103804978797335E-06,
+      "occupancy_naive": 3.103804978797335E-06
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.27919443438862435,
+      "jettison": -2.4368800584271066,
+      "action": "keep",
+      "occupancy": 2.327853734098001E-07,
+      "occupancy_naive": 2.327853734098001E-07
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.2791944343886243,
+      "jettison": -2.4368800584271066,
+      "action": "keep",
+      "occupancy": 4.483273858262818E-07,
+      "occupancy_naive": 4.483273858262818E-07
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.24209298119709538,
+      "jettison": 0.24290662736838786,
+      "action": "jettison",
+      "occupancy": 6.658977017522865E-08,
+      "occupancy_naive": 8.963236538256944E-08
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.24209298119709521,
+      "jettison": 0.26576675133621286,
+      "action": "jettison",
+      "occupancy": 0.0416580595982301,
+      "occupancy_naive": 0.07261330630523868
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.24209298119709532,
+      "jettison": 0.24290662736838792,
+      "action": "jettison",
+      "occupancy": 0.009407161495532388,
+      "occupancy_naive": 0.012662397454767955
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": 0.24290662736838786,
+      "action": "jettison",
+      "occupancy": 0.0004896074509328294,
+      "occupancy_naive": 0.000659030265768433
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.24209298119709538,
+      "jettison": 0.24290662736838775,
+      "action": "jettison",
+      "occupancy": 1.607033120228851E-05,
+      "occupancy_naive": 2.1631277512326768E-05
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": 0.24290662736838775,
+      "action": "jettison",
+      "occupancy": 7.793469398286018E-07,
+      "occupancy_naive": 1.0490306466997018E-06
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": -0.007093372631612138,
+      "action": "keep",
+      "occupancy": 3.719185285583793E-08,
+      "occupancy_naive": 3.719185285583793E-08
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.24209298119709532,
+      "jettison": -0.007093372631612083,
+      "action": "keep",
+      "occupancy": 0.0018763289765770235,
+      "occupancy_naive": 0.0018763289765770235
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": -0.007093372631612138,
+      "action": "keep",
+      "occupancy": 0.0002734565418126277,
+      "occupancy_naive": 0.0002734565418126277
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": -0.007093372631612249,
+      "action": "keep",
+      "occupancy": 8.975633822542222E-06,
+      "occupancy_naive": 8.975633822542222E-06
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.24209298119709538,
+      "jettison": -0.007093372631612249,
+      "action": "keep",
+      "occupancy": 4.352824260164737E-07,
+      "occupancy_naive": 4.352824260164737E-07
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.24209298119709538,
+      "jettison": -0.5070933726316121,
+      "action": "keep",
+      "occupancy": 1.4876741142335183E-08,
+      "occupancy_naive": 1.4876741142335183E-08
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": -0.5070933726316121,
+      "action": "keep",
+      "occupancy": 3.750040748693825E-05,
+      "occupancy_naive": 3.750040748693825E-05
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.24209298119709538,
+      "jettison": -0.5070933726316122,
+      "action": "keep",
+      "occupancy": 3.590253529016891E-06,
+      "occupancy_naive": 3.590253529016891E-06
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": -0.5070933726316122,
+      "action": "keep",
+      "occupancy": 1.7411297040658957E-07,
+      "occupancy_naive": 1.7411297040658957E-07
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.2420929811970953,
+      "jettison": -1.507093372631612,
+      "action": "keep",
+      "occupancy": 4.463022342700554E-09,
+      "occupancy_naive": 4.463022342700554E-09
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.24209298119709527,
+      "jettison": -1.5070933726316122,
+      "action": "keep",
+      "occupancy": 3.8381992147224764E-07,
+      "occupancy_naive": 3.8381992147224764E-07
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.2420929811970953,
+      "jettison": -1.5070933726316122,
+      "action": "keep",
+      "occupancy": 5.223389112197687E-08,
+      "occupancy_naive": 5.223389112197687E-08
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.24209298119709544,
+      "jettison": -2.507093372631612,
+      "action": "keep",
+      "occupancy": 1.487674114233518E-09,
+      "occupancy_naive": 1.487674114233518E-09
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.2420929811970954,
+      "jettison": -2.507093372631612,
+      "action": "keep",
+      "occupancy": 6.501686869613155E-09,
+      "occupancy_naive": 6.501686869613155E-09
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.20848468848327975,
+      "jettison": 0.1815898928833291,
+      "action": "keep",
+      "occupancy": 3.4139026200144954E-10,
+      "occupancy_naive": 5.08860628341088E-10
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.20848468848327972,
+      "jettison": 0.18215111155878727,
+      "action": "keep",
+      "occupancy": 0.022819071390339524,
+      "occupancy_naive": 0.04884096548313907
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.20848468848327983,
+      "jettison": 0.18158989288332905,
+      "action": "keep",
+      "occupancy": 0.002642662400024049,
+      "occupancy_naive": 0.003939031071026555
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.20848468848327978,
+      "jettison": 0.18158989288332905,
+      "action": "keep",
+      "occupancy": 5.052171266940563E-05,
+      "occupancy_naive": 7.53053420537007E-05
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.2084846884832797,
+      "jettison": 0.1815898928833291,
+      "action": "keep",
+      "occupancy": 5.391437322867336E-07,
+      "occupancy_naive": 8.03622858980148E-07
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.20848468848327972,
+      "jettison": 0.18158989288332905,
+      "action": "keep",
+      "occupancy": 9.778091454856335E-09,
+      "occupancy_naive": 1.4574773552485492E-08
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.20848468848327972,
+      "jettison": -0.06841010711667089,
+      "action": "keep",
+      "occupancy": 2.1114548893821074E-10,
+      "occupancy_naive": 2.1114548893821074E-10
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.20848468848327978,
+      "jettison": -0.06841010711667095,
+      "action": "keep",
+      "occupancy": 0.0004944865733398152,
+      "occupancy_naive": 0.0004944865733398152
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.20848468848327975,
+      "jettison": -0.06841010711667095,
+      "action": "keep",
+      "occupancy": 3.124702989780111E-05,
+      "occupancy_naive": 3.124702989780111E-05
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.20848468848327967,
+      "jettison": -0.06841010711667089,
+      "action": "keep",
+      "occupancy": 3.3345346845649283E-07,
+      "occupancy_naive": 3.3345346845649283E-07
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.2084846884832797,
+      "jettison": -0.06841010711667095,
+      "action": "keep",
+      "occupancy": 6.047623880699373E-09,
+      "occupancy_naive": 6.047623880699373E-09
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.20848468848327978,
+      "jettison": -0.568410107116671,
+      "action": "keep",
+      "occupancy": 8.445819557528436E-11,
+      "occupancy_naive": 8.445819557528436E-11
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.2084846884832798,
+      "jettison": -0.568410107116671,
+      "action": "keep",
+      "occupancy": 3.5784416118361716E-06,
+      "occupancy_naive": 3.5784416118361716E-06
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.20848468848327972,
+      "jettison": -0.568410107116671,
+      "action": "keep",
+      "occupancy": 1.333813873825972E-07,
+      "occupancy_naive": 1.333813873825972E-07
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.20848468848327975,
+      "jettison": -0.568410107116671,
+      "action": "keep",
+      "occupancy": 2.419049552279749E-09,
+      "occupancy_naive": 2.419049552279749E-09
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.20848468848327983,
+      "jettison": -1.568410107116671,
+      "action": "keep",
+      "occupancy": 2.5337458672585302E-11,
+      "occupancy_naive": 2.5337458672585302E-11
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.20848468848327978,
+      "jettison": -1.568410107116671,
+      "action": "keep",
+      "occupancy": 1.2070389941861523E-08,
+      "occupancy_naive": 1.2070389941861523E-08
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.2084846884832798,
+      "jettison": -1.568410107116671,
+      "action": "keep",
+      "occupancy": 7.257148656839249E-10,
+      "occupancy_naive": 7.257148656839249E-10
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.2084846884832798,
+      "jettison": -2.5684101071166707,
+      "action": "keep",
+      "occupancy": 8.445819557528433E-12,
+      "occupancy_naive": 8.445819557528433E-12
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.20848468848327978,
+      "jettison": -2.568410107116671,
+      "action": "keep",
+      "occupancy": 7.791007868376848E-11,
+      "occupancy_naive": 7.791007868376848E-11
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": 0.12534959818720243,
+      "action": "keep",
+      "occupancy": 1.8883252719999694E-12,
+      "occupancy_naive": 2.6073237301708453E-12
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": 0.12534959818720265,
+      "action": "keep",
+      "occupancy": 0.013862791731291133,
+      "occupancy_naive": 0.029183207088781936
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": 0.12534959818720276,
+      "action": "keep",
+      "occupancy": 0.0007841335229187211,
+      "occupancy_naive": 0.0010827000899919534
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": 0.12534959818720265,
+      "action": "keep",
+      "occupancy": 5.536353666876087E-06,
+      "occupancy_naive": 7.644374890442408E-06
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.1783980924424342,
+      "jettison": 0.1253495981872026,
+      "action": "keep",
+      "occupancy": 1.9110877509577567E-08,
+      "occupancy_naive": 2.6387532473330535E-08
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.1783980924424342,
+      "jettison": 0.12534959818720254,
+      "action": "keep",
+      "occupancy": 1.2871695393171814E-10,
+      "occupancy_naive": 1.7772720274300378E-10
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.1783980924424341,
+      "jettison": -0.12465040181279757,
+      "action": "keep",
+      "occupancy": 1.0818770664609317E-12,
+      "occupancy_naive": 1.0818770664609317E-12
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.17839809244243415,
+      "jettison": -0.12465040181279724,
+      "action": "keep",
+      "occupancy": 0.00011639961475103694,
+      "occupancy_naive": 0.00011639961475103694
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.17839809244243415,
+      "jettison": -0.12465040181279735,
+      "action": "keep",
+      "occupancy": 3.1719397885653127E-06,
+      "occupancy_naive": 3.1719397885653127E-06
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": -0.1246504018127974,
+      "action": "keep",
+      "occupancy": 1.0949183598892336E-08,
+      "occupancy_naive": 1.0949183598892336E-08
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.17839809244243415,
+      "jettison": -0.12465040181279746,
+      "action": "keep",
+      "occupancy": 7.374572727925465E-11,
+      "occupancy_naive": 7.374572727925465E-11
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.17839809244243407,
+      "jettison": -0.6246504018127976,
+      "action": "keep",
+      "occupancy": 4.3275082658437285E-13,
+      "occupancy_naive": 4.3275082658437285E-13
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.1783980924424341,
+      "jettison": -0.6246504018127974,
+      "action": "keep",
+      "occupancy": 3.082327421411766E-07,
+      "occupancy_naive": 3.082327421411766E-07
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.1783980924424341,
+      "jettison": -0.6246504018127974,
+      "action": "keep",
+      "occupancy": 4.379673439556937E-09,
+      "occupancy_naive": 4.379673439556937E-09
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.17839809244243413,
+      "jettison": -0.6246504018127974,
+      "action": "keep",
+      "occupancy": 2.949829091170186E-11,
+      "occupancy_naive": 2.949829091170186E-11
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.17839809244243415,
+      "jettison": -1.6246504018127976,
+      "action": "keep",
+      "occupancy": 1.2982524797531184E-13,
+      "occupancy_naive": 1.2982524797531184E-13
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.1783980924424342,
+      "jettison": -1.6246504018127974,
+      "action": "keep",
+      "occupancy": 3.3924138686368587E-10,
+      "occupancy_naive": 3.3924138686368587E-10
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.1783980924424342,
+      "jettison": -1.6246504018127974,
+      "action": "keep",
+      "occupancy": 8.84948727351056E-12,
+      "occupancy_naive": 8.84948727351056E-12
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.17839809244243415,
+      "jettison": -2.6246504018127976,
+      "action": "keep",
+      "occupancy": 4.3275082658437284E-14,
+      "occupancy_naive": 4.3275082658437284E-14
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.1783980924424342,
+      "jettison": -2.6246504018127976,
+      "action": "keep",
+      "occupancy": 8.2430424937594E-13,
+      "occupancy_naive": 8.2430424937594E-13
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": 0.07439779591708906,
+      "action": "keep",
+      "occupancy": 9.235710102262632E-15,
+      "occupancy_naive": 1.2094602043913785E-14
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.15233284853115758,
+      "jettison": 0.074397795917089,
+      "action": "keep",
+      "occupancy": 0.007601208907033366,
+      "occupancy_naive": 0.015819387220468748
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": 0.07439779591708906,
+      "action": "keep",
+      "occupancy": 0.00020416922828194036,
+      "occupancy_naive": 0.00026736932388968097
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.15233284853115758,
+      "jettison": 0.07439779591708906,
+      "action": "keep",
+      "occupancy": 5.337896825083554E-07,
+      "occupancy_naive": 6.990230002459705E-07
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": 0.07439779591708912,
+      "action": "keep",
+      "occupancy": 5.945343571518854E-10,
+      "occupancy_naive": 7.78571043435474E-10
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.15233284853115764,
+      "jettison": 0.074397795917089,
+      "action": "keep",
+      "occupancy": 1.4812609398580898E-12,
+      "occupancy_naive": 1.9397817160142674E-12
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.15233284853115764,
+      "jettison": -0.17560220408291094,
+      "action": "keep",
+      "occupancy": 5.018507072163395E-15,
+      "occupancy_naive": 5.018507072163395E-15
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.15233284853115767,
+      "jettison": -0.17560220408291094,
+      "action": "keep",
+      "occupancy": 2.4950705622145715E-05,
+      "occupancy_naive": 2.4950705622145715E-05
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.15233284853115764,
+      "jettison": -0.17560220408291094,
+      "action": "keep",
+      "occupancy": 2.900510374464607E-07,
+      "occupancy_naive": 2.900510374464607E-07
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.15233284853115767,
+      "jettison": -0.17560220408291088,
+      "action": "keep",
+      "occupancy": 3.230585242470845E-10,
+      "occupancy_naive": 3.230585242470845E-10
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.15233284853115767,
+      "jettison": -0.175602204082911,
+      "action": "keep",
+      "occupancy": 8.048886788440942E-13,
+      "occupancy_naive": 8.048886788440942E-13
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.15233284853115767,
+      "jettison": -0.6756022040829109,
+      "action": "keep",
+      "occupancy": 2.007402828865359E-15,
+      "occupancy_naive": 2.007402828865359E-15
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.15233284853115767,
+      "jettison": -0.6756022040829109,
+      "action": "keep",
+      "occupancy": 2.4336118265424678E-08,
+      "occupancy_naive": 2.4336118265424678E-08
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.1523328485311577,
+      "jettison": -0.6756022040829108,
+      "action": "keep",
+      "occupancy": 1.292234096988338E-10,
+      "occupancy_naive": 1.292234096988338E-10
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.1523328485311577,
+      "jettison": -0.675602204082911,
+      "action": "keep",
+      "occupancy": 3.219554715376376E-13,
+      "occupancy_naive": 3.219554715376376E-13
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": -1.675602204082911,
+      "action": "keep",
+      "occupancy": 6.022208486596077E-16,
+      "occupancy_naive": 6.022208486596077E-16
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": -1.6756022040829108,
+      "action": "keep",
+      "occupancy": 8.685426633298051E-12,
+      "occupancy_naive": 8.685426633298051E-12
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.15233284853115764,
+      "jettison": -1.675602204082911,
+      "action": "keep",
+      "occupancy": 9.658664146129132E-14,
+      "occupancy_naive": 9.658664146129132E-14
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.15233284853115758,
+      "jettison": -2.675602204082911,
+      "action": "keep",
+      "occupancy": 2.0074028288653593E-16,
+      "occupancy_naive": 2.0074028288653593E-16
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": -2.675602204082911,
+      "action": "keep",
+      "occupancy": 7.87682368882391E-15,
+      "occupancy_naive": 7.87682368882391E-15
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": 0.02980820801984896,
+      "action": "keep",
+      "occupancy": 4.010992577023453E-17,
+      "occupancy_naive": 5.0568982569977644E-17
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": 0.029808208019849014,
+      "action": "keep",
+      "occupancy": 0.0037680462401122024,
+      "occupancy_naive": 0.007795439864045398
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": 0.02980820801984907,
+      "action": "keep",
+      "occupancy": 4.7071934358636E-05,
+      "occupancy_naive": 5.934640322579378E-05
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": 0.029808208019849014,
+      "action": "keep",
+      "occupancy": 4.562586794466149E-08,
+      "occupancy_naive": 5.7523260802090407E-08
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": 0.029808208019849014,
+      "action": "keep",
+      "occupancy": 1.6378645107819777E-11,
+      "occupancy_naive": 2.0649537566380422E-11
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.13190703469699466,
+      "jettison": 0.029808208019849014,
+      "action": "keep",
+      "occupancy": 1.506379889846217E-14,
+      "occupancy_naive": 1.8991832303496384E-14
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.13190703469699466,
+      "jettison": -0.22019179198015104,
+      "action": "keep",
+      "occupancy": 2.0982980319492793E-17,
+      "occupancy_naive": 2.0982980319492793E-17
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.13190703469699466,
+      "jettison": -0.22019179198015093,
+      "action": "keep",
+      "occupancy": 4.873338880878509E-06,
+      "occupancy_naive": 4.873338880878509E-06
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.1319070346969947,
+      "jettison": -0.22019179198015099,
+      "action": "keep",
+      "occupancy": 2.3868572946925478E-08,
+      "occupancy_naive": 2.3868572946925478E-08
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.1319070346969947,
+      "jettison": -0.22019179198015099,
+      "action": "keep",
+      "occupancy": 8.568272849120507E-12,
+      "occupancy_naive": 8.568272849120507E-12
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.1319070346969947,
+      "jettison": -0.22019179198015099,
+      "action": "keep",
+      "occupancy": 7.880428341699742E-15,
+      "occupancy_naive": 7.880428341699742E-15
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": -0.720191791980151,
+      "action": "keep",
+      "occupancy": 8.39319212779712E-18,
+      "occupancy_naive": 8.39319212779712E-18
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": -0.720191791980151,
+      "action": "keep",
+      "occupancy": 1.7573055938446E-09,
+      "occupancy_naive": 1.7573055938446E-09
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": -0.720191791980151,
+      "action": "keep",
+      "occupancy": 3.4273091396482036E-12,
+      "occupancy_naive": 3.4273091396482036E-12
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.13190703469699466,
+      "jettison": -0.720191791980151,
+      "action": "keep",
+      "occupancy": 3.1521713366798965E-15,
+      "occupancy_naive": 3.1521713366798965E-15
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.13190703469699466,
+      "jettison": -1.720191791980151,
+      "action": "keep",
+      "occupancy": 2.517957638339136E-18,
+      "occupancy_naive": 2.517957638339136E-18
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.13190703469699466,
+      "jettison": -1.720191791980151,
+      "action": "keep",
+      "occupancy": 2.0266683197780001E-13,
+      "occupancy_naive": 2.0266683197780001E-13
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.1319070346969947,
+      "jettison": -1.720191791980151,
+      "action": "keep",
+      "occupancy": 9.456514010039695E-16,
+      "occupancy_naive": 9.456514010039695E-16
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.13190703469699455,
+      "jettison": -2.720191791980151,
+      "action": "keep",
+      "occupancy": 8.393192127797122E-19,
+      "occupancy_naive": 8.393192127797122E-19
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.13190703469699458,
+      "jettison": -2.720191791980151,
+      "action": "keep",
+      "occupancy": 6.821934367869051E-17,
+      "occupancy_naive": 6.821934367869051E-17
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.1221409886277501,
+      "jettison": -0.005224776933029446,
+      "action": "keep",
+      "occupancy": 1.539332002106412E-19,
+      "occupancy_naive": 1.8860817850953048E-19
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.00522477693302939,
+      "action": "keep",
+      "occupancy": 0.0016781798649046684,
+      "occupancy_naive": 0.0034617248011009774
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.00522477693302939,
+      "action": "keep",
+      "occupancy": 9.58038847538924E-06,
+      "occupancy_naive": 1.1738465888348044E-05
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.0052247769330293625,
+      "action": "keep",
+      "occupancy": 3.4445152895217402E-09,
+      "occupancy_naive": 4.220426481850098E-09
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.00522477693302939,
+      "action": "keep",
+      "occupancy": 3.9833056174573876E-13,
+      "occupancy_naive": 4.880584668722318E-13
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.12214098862775011,
+      "jettison": -0.00522477693302939,
+      "action": "keep",
+      "occupancy": 1.3509896521580908E-16,
+      "occupancy_naive": 1.6553134549927143E-16
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.1221409886277501,
+      "jettison": -0.2552247769330295,
+      "action": "keep",
+      "occupancy": 7.826065498320766E-20,
+      "occupancy_naive": 7.826065498320766E-20
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.25522477693302936,
+      "action": "keep",
+      "occupancy": 8.589393012828533E-07,
+      "occupancy_naive": 8.589393012828533E-07
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.25522477693302936,
+      "action": "keep",
+      "occupancy": 1.7512143078216184E-09,
+      "occupancy_naive": 1.7512143078216184E-09
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.25522477693302936,
+      "action": "keep",
+      "occupancy": 2.0251388666897594E-13,
+      "occupancy_naive": 2.0251388666897594E-13
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.12214098862775011,
+      "jettison": -0.25522477693302936,
+      "action": "keep",
+      "occupancy": 6.868520560135742E-17,
+      "occupancy_naive": 6.868520560135742E-17
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.7552247769330295,
+      "action": "keep",
+      "occupancy": 3.1304261993283074E-20,
+      "occupancy_naive": 3.1304261993283074E-20
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.12214098862775015,
+      "jettison": -0.7552247769330294,
+      "action": "keep",
+      "occupancy": 1.1472979745936912E-10,
+      "occupancy_naive": 1.1472979745936912E-10
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.12214098862775015,
+      "jettison": -0.7552247769330294,
+      "action": "keep",
+      "occupancy": 8.100555466759037E-14,
+      "occupancy_naive": 8.100555466759037E-14
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.12214098862775014,
+      "jettison": -0.7552247769330294,
+      "action": "keep",
+      "occupancy": 2.7474082240542965E-17,
+      "occupancy_naive": 2.7474082240542965E-17
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.12214098862775011,
+      "jettison": -1.7552247769330294,
+      "action": "keep",
+      "occupancy": 9.391278597984923E-21,
+      "occupancy_naive": 9.391278597984923E-21
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.12214098862775014,
+      "jettison": -1.7552247769330294,
+      "action": "keep",
+      "occupancy": 4.267958393277702E-15,
+      "occupancy_naive": 4.267958393277702E-15
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -1.7552247769330294,
+      "action": "keep",
+      "occupancy": 8.242224672162893E-18,
+      "occupancy_naive": 8.242224672162893E-18
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.12214098862775019,
+      "jettison": -2.7552247769330296,
+      "action": "keep",
+      "occupancy": 3.1304261993283077E-21,
+      "occupancy_naive": 3.1304261993283077E-21
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.1221409886277502,
+      "jettison": -2.7552247769330296,
+      "action": "keep",
+      "occupancy": 5.31435664722266E-19,
+      "occupancy_naive": 5.31435664722266E-19
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.1397614439153901,
+      "jettison": -0.020993900037562824,
+      "action": "keep",
+      "occupancy": 5.149541520586688E-22,
+      "occupancy_naive": 6.170529524105261E-22
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.13976144391539003,
+      "jettison": -0.020993900037562796,
+      "action": "keep",
+      "occupancy": 0.0006611095085051463,
+      "occupancy_naive": 0.0013618284146015302
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.13976144391539,
+      "jettison": -0.020993900037562796,
+      "action": "keep",
+      "occupancy": 1.6990003178103182E-06,
+      "occupancy_naive": 2.0358572856634384E-06
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.13976144391539,
+      "jettison": -0.020993900037562824,
+      "action": "keep",
+      "occupancy": 2.266361579390064E-10,
+      "occupancy_naive": 2.7157079872094987E-10
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.13976144391539003,
+      "jettison": -0.02099390003756285,
+      "action": "keep",
+      "occupancy": 8.441222858917534E-15,
+      "occupancy_naive": 1.0114845110437831E-14
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.13976144391539008,
+      "jettison": -0.02099390003756285,
+      "action": "keep",
+      "occupancy": 1.0552315009205308E-18,
+      "occupancy_naive": 1.264449874841325E-18
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.13976144391539008,
+      "jettison": -0.27099390003756285,
+      "action": "keep",
+      "occupancy": 2.560385694649486E-22,
+      "occupancy_naive": 2.560385694649486E-22
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.13976144391539,
+      "jettison": -0.2709939000375628,
+      "action": "keep",
+      "occupancy": 1.3421447535150974E-07,
+      "occupancy_naive": 1.3421447535150974E-07
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.13976144391539,
+      "jettison": -0.27099390003756285,
+      "action": "keep",
+      "occupancy": 1.1268497872238586E-10,
+      "occupancy_naive": 1.1268497872238586E-10
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.13976144391539003,
+      "jettison": -0.27099390003756285,
+      "action": "keep",
+      "occupancy": 4.197031166156778E-15,
+      "occupancy_naive": 4.197031166156778E-15
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.13976144391539008,
+      "jettison": -0.27099390003756285,
+      "action": "keep",
+      "occupancy": 5.246679978594708E-19,
+      "occupancy_naive": 5.246679978594708E-19
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.1397614439153901,
+      "jettison": -0.7709939000375629,
+      "action": "keep",
+      "occupancy": 1.0241542778597944E-22,
+      "occupancy_naive": 1.0241542778597944E-22
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.13976144391539,
+      "jettison": -0.7709939000375629,
+      "action": "keep",
+      "occupancy": 6.646902624428293E-12,
+      "occupancy_naive": 6.646902624428293E-12
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.13976144391539005,
+      "jettison": -0.7709939000375629,
+      "action": "keep",
+      "occupancy": 1.6788124664627107E-15,
+      "occupancy_naive": 1.6788124664627107E-15
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.1397614439153901,
+      "jettison": -0.7709939000375629,
+      "action": "keep",
+      "occupancy": 2.098671991437883E-19,
+      "occupancy_naive": 2.098671991437883E-19
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.13976144391539014,
+      "jettison": -1.7709939000375627,
+      "action": "keep",
+      "occupancy": 3.0724628335793833E-23,
+      "occupancy_naive": 3.0724628335793833E-23
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.13976144391539008,
+      "jettison": -1.770993900037563,
+      "action": "keep",
+      "occupancy": 7.96869003610444E-17,
+      "occupancy_naive": 7.96869003610444E-17
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.13976144391539014,
+      "jettison": -1.770993900037563,
+      "action": "keep",
+      "occupancy": 6.296015974313651E-20,
+      "occupancy_naive": 6.296015974313651E-20
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.13976144391539008,
+      "jettison": -2.770993900037563,
+      "action": "keep",
+      "occupancy": 1.0241542778597946E-23,
+      "occupancy_naive": 1.0241542778597946E-23
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.13976144391539005,
+      "jettison": -2.770993900037563,
+      "action": "keep",
+      "occupancy": 3.663458596515559E-21,
+      "occupancy_naive": 3.663458596515559E-21
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.24825272629228115,
+      "jettison": 0.014796791340103754,
+      "action": "keep",
+      "occupancy": 1.4668408239443403E-24,
+      "occupancy_naive": 1.7265481595480807E-24
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.24825272629228112,
+      "jettison": 0.01479679134010381,
+      "action": "keep",
+      "occupancy": 0.00022456793145380241,
+      "occupancy_naive": 0.0004622913336046915
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.24825272629228104,
+      "jettison": 0.014796791340103699,
+      "action": "keep",
+      "occupancy": 2.5651938443727585E-07,
+      "occupancy_naive": 3.0193669541978253E-07
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.24825272629228115,
+      "jettison": 0.014796791340103699,
+      "action": "keep",
+      "occupancy": 1.2696538912513143E-11,
+      "occupancy_naive": 1.494448854585599E-11
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.24825272629228112,
+      "jettison": 0.01479679134010381,
+      "action": "keep",
+      "occupancy": 1.5229527909063965E-16,
+      "occupancy_naive": 1.792594871437685E-16
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.24825272629228115,
+      "jettison": 0.014796791340103754,
+      "action": "keep",
+      "occupancy": 7.015522896293418E-21,
+      "occupancy_naive": 8.257636375494308E-21
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.2482527262922811,
+      "jettison": -0.23520320865989625,
+      "action": "keep",
+      "occupancy": 7.164100247087473E-25,
+      "occupancy_naive": 7.164100247087473E-25
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.24825272629228098,
+      "jettison": -0.2352032086598963,
+      "action": "keep",
+      "occupancy": 1.8103730631434112E-08,
+      "occupancy_naive": 1.8103730631434112E-08
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.24825272629228107,
+      "jettison": -0.2352032086598963,
+      "action": "keep",
+      "occupancy": 6.201032591641492E-12,
+      "occupancy_naive": 6.201032591641492E-12
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.24825272629228107,
+      "jettison": -0.2352032086598962,
+      "action": "keep",
+      "occupancy": 7.438152993517364E-17,
+      "occupancy_naive": 7.438152993517364E-17
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.2482527262922811,
+      "jettison": -0.23520320865989625,
+      "action": "keep",
+      "occupancy": 3.426405135059878E-21,
+      "occupancy_naive": 3.426405135059878E-21
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.248252726292281,
+      "jettison": -0.7352032086598963,
+      "action": "keep",
+      "occupancy": 2.8656400988349897E-25,
+      "occupancy_naive": 2.8656400988349897E-25
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.248252726292281,
+      "jettison": -0.7352032086598963,
+      "action": "keep",
+      "occupancy": 3.3257378993093204E-13,
+      "occupancy_naive": 3.3257378993093204E-13
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.248252726292281,
+      "jettison": -0.7352032086598962,
+      "action": "keep",
+      "occupancy": 2.975261197406945E-17,
+      "occupancy_naive": 2.975261197406945E-17
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.248252726292281,
+      "jettison": -0.7352032086598963,
+      "action": "keep",
+      "occupancy": 1.370562054023951E-21,
+      "occupancy_naive": 1.370562054023951E-21
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.24825272629228104,
+      "jettison": -1.7352032086598963,
+      "action": "keep",
+      "occupancy": 8.59692029650497E-26,
+      "occupancy_naive": 8.59692029650497E-26
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.248252726292281,
+      "jettison": -1.7352032086598963,
+      "action": "keep",
+      "occupancy": 1.284398012893535E-18,
+      "occupancy_naive": 1.284398012893535E-18
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.24825272629228104,
+      "jettison": -1.7352032086598963,
+      "action": "keep",
+      "occupancy": 4.111686162071855E-22,
+      "occupancy_naive": 4.111686162071855E-22
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.24825272629228115,
+      "jettison": -2.7352032086598963,
+      "action": "keep",
+      "occupancy": 2.86564009883499E-26,
+      "occupancy_naive": 2.86564009883499E-26
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.24825272629228115,
+      "jettison": -2.7352032086598963,
+      "action": "keep",
+      "occupancy": 2.177834504039164E-23,
+      "occupancy_naive": 2.177834504039164E-23
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": 0.22534918797590953,
+      "action": "keep",
+      "occupancy": 3.427203139316575E-27,
+      "occupancy_naive": 3.9753432638083745E-27
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 0.7366531907300815,
+      "jettison": 0.22534918797590953,
+      "action": "keep",
+      "occupancy": 6.324011577431423E-05,
+      "occupancy_naive": 0.0001301465741343725
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": 0.22534918797590936,
+      "action": "keep",
+      "occupancy": 3.176628561980044E-08,
+      "occupancy_naive": 3.684692281767361E-08
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": 0.22534918797590942,
+      "action": "keep",
+      "occupancy": 5.834135283742039E-13,
+      "occupancy_naive": 6.76723539795647E-13
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": 0.22534918797590947,
+      "action": "keep",
+      "occupancy": 2.2536594144713493E-18,
+      "occupancy_naive": 2.6141052654449747E-18
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": 0.22534918797590953,
+      "action": "keep",
+      "occupancy": 3.825124502424373E-23,
+      "occupancy_naive": 4.436907386520833E-23
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": -0.024650812024090474,
+      "action": "keep",
+      "occupancy": 1.649520026476504E-27,
+      "occupancy_naive": 1.649520026476504E-27
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -0.02465081202409064,
+      "action": "keep",
+      "occupancy": 2.025558896694593E-09,
+      "occupancy_naive": 2.025558896694593E-09
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -0.024650812024090585,
+      "action": "keep",
+      "occupancy": 2.8079814929279977E-13,
+      "occupancy_naive": 2.8079814929279977E-13
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": -0.02465081202409053,
+      "action": "keep",
+      "occupancy": 1.0846909815124367E-18,
+      "occupancy_naive": 1.0846909815124367E-18
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 0.7366531907300814,
+      "jettison": -0.024650812024090474,
+      "action": "keep",
+      "occupancy": 1.841040409344744E-23,
+      "occupancy_naive": 1.841040409344744E-23
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": -0.5246508120240905,
+      "action": "keep",
+      "occupancy": 6.598080105906017E-28,
+      "occupancy_naive": 6.598080105906017E-28
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -0.5246508120240906,
+      "action": "keep",
+      "occupancy": 1.3805511280118342E-14,
+      "occupancy_naive": 1.3805511280118342E-14
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": -0.5246508120240905,
+      "action": "keep",
+      "occupancy": 4.338763926049748E-19,
+      "occupancy_naive": 4.338763926049748E-19
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 0.7366531907300814,
+      "jettison": -0.5246508120240905,
+      "action": "keep",
+      "occupancy": 7.364161637378972E-24,
+      "occupancy_naive": 7.364161637378972E-24
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -1.5246508120240905,
+      "action": "keep",
+      "occupancy": 1.9794240317718053E-28,
+      "occupancy_naive": 1.9794240317718053E-28
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -1.5246508120240905,
+      "action": "keep",
+      "occupancy": 1.7172248548049436E-20,
+      "occupancy_naive": 1.7172248548049436E-20
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": -1.5246508120240905,
+      "action": "keep",
+      "occupancy": 2.209248491213693E-24,
+      "occupancy_naive": 2.209248491213693E-24
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -2.5246508120240905,
+      "action": "keep",
+      "occupancy": 6.598080105906018E-29,
+      "occupancy_naive": 6.598080105906018E-29
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": -2.5246508120240905,
+      "action": "keep",
+      "occupancy": 1.073335414774726E-25,
+      "occupancy_naive": 1.073335414774726E-25
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 1.1757025450664513,
+      "action": "keep",
+      "occupancy": 6.17374397568916E-30,
+      "occupancy_naive": 7.074127966175055E-30
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 3.294228450077616,
+      "jettison": 1.175702545066452,
+      "action": "keep",
+      "occupancy": 1.3854759197305665E-05,
+      "occupancy_naive": 2.850898293252478E-05
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 3.2942284500776156,
+      "jettison": 1.1757025450664516,
+      "action": "keep",
+      "occupancy": 3.0328860317427084E-09,
+      "occupancy_naive": 3.4752046699471064E-09
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 1.1757025450664518,
+      "action": "keep",
+      "occupancy": 2.0668890202258363E-14,
+      "occupancy_naive": 2.3683258454733035E-14
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 1.1757025450664516,
+      "action": "keep",
+      "occupancy": 2.571189312703422E-20,
+      "occupancy_naive": 2.9461737148397564E-20
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 3.294228450077615,
+      "jettison": 1.1757025450664513,
+      "action": "keep",
+      "occupancy": 1.6078790024157934E-25,
+      "occupancy_naive": 1.842373422351957E-25
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 0.9257025450664513,
+      "action": "keep",
+      "occupancy": 2.9353228075415163E-30,
+      "occupancy_naive": 2.9353228075415163E-30
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 3.294228450077615,
+      "jettison": 0.9257025450664516,
+      "action": "keep",
+      "occupancy": 1.7635784314589522E-10,
+      "occupancy_naive": 1.7635784314589522E-10
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 0.9257025450664518,
+      "action": "keep",
+      "occupancy": 9.827078196984664E-15,
+      "occupancy_naive": 9.827078196984664E-15
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 0.9257025450664516,
+      "action": "keep",
+      "occupancy": 1.2224787198505205E-20,
+      "occupancy_naive": 1.2224787198505205E-20
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 3.294228450077615,
+      "jettison": 0.9257025450664513,
+      "action": "keep",
+      "occupancy": 7.644702997311024E-26,
+      "occupancy_naive": 7.644702997311024E-26
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 0.42570254506645133,
+      "action": "keep",
+      "occupancy": 1.1741291230166067E-30,
+      "occupancy_naive": 1.1741291230166067E-30
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 0.4257025450664518,
+      "action": "keep",
+      "occupancy": 4.459936505288799E-16,
+      "occupancy_naive": 4.459936505288799E-16
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 0.42570254506645155,
+      "action": "keep",
+      "occupancy": 4.889914879402082E-21,
+      "occupancy_naive": 4.889914879402082E-21
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 3.294228450077615,
+      "jettison": 0.42570254506645133,
+      "action": "keep",
+      "occupancy": 3.0578811989244084E-26,
+      "occupancy_naive": 3.0578811989244084E-26
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 3.2942284500776142,
+      "jettison": -0.5742974549335487,
+      "action": "keep",
+      "occupancy": 3.5223873690498204E-31,
+      "occupancy_naive": 3.5223873690498204E-31
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 3.2942284500776142,
+      "jettison": -0.5742974549335484,
+      "action": "keep",
+      "occupancy": 1.7866149844353562E-22,
+      "occupancy_naive": 1.7866149844353562E-22
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": -0.5742974549335487,
+      "action": "keep",
+      "occupancy": 9.17364359677323E-27,
+      "occupancy_naive": 9.17364359677323E-27
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 3.2942284500776142,
+      "jettison": -1.5742974549335487,
+      "action": "keep",
+      "occupancy": 1.1741291230166067E-31,
+      "occupancy_naive": 1.1741291230166067E-31
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": -1.5742974549335487,
+      "action": "keep",
+      "occupancy": 4.1152947255154585E-28,
+      "occupancy_naive": 4.1152947255154585E-28
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        250
+      ],
+      "keep": 22.03410384175,
+      "jettison": 6.194963499277397,
+      "action": "keep",
+      "occupancy": 7.637660458989336E-33,
+      "occupancy_naive": 8.661316565111034E-33
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        250
+      ],
+      "keep": 22.034103841750007,
+      "jettison": 6.194963499277397,
+      "action": "keep",
+      "occupancy": 2.1004933531700927E-06,
+      "occupancy_naive": 4.321939398214814E-06
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        500
+      ],
+      "keep": 22.034103841750003,
+      "jettison": 6.194963499277397,
+      "action": "keep",
+      "occupancy": 1.9885913865774125E-10,
+      "occupancy_naive": 2.2551172064120838E-10
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        1000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 6.194963499277395,
+      "action": "keep",
+      "occupancy": 5.02874962755356E-16,
+      "occupancy_naive": 5.702740084453707E-16
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        2000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 6.194963499277397,
+      "action": "keep",
+      "occupancy": 2.0145583358381578E-22,
+      "occupancy_naive": 2.2845644394993805E-22
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        250,
+        3000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 6.194963499277397,
+      "action": "keep",
+      "occupancy": 4.641425776322713E-28,
+      "occupancy_naive": 5.263504207611356E-28
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        500
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.944963499277397,
+      "action": "keep",
+      "occupancy": 3.593907288427814E-33,
+      "occupancy_naive": 3.593907288427814E-33
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        500
+      ],
+      "keep": 22.034103841750003,
+      "jettison": 5.944963499277397,
+      "action": "keep",
+      "occupancy": 1.0627036818448181E-11,
+      "occupancy_naive": 1.0627036818448181E-11
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        1000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.944963499277395,
+      "action": "keep",
+      "occupancy": 2.3662821927193817E-16,
+      "occupancy_naive": 2.3662821927193817E-16
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        2000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.944963499277397,
+      "action": "keep",
+      "occupancy": 9.479520495848045E-23,
+      "occupancy_naive": 9.479520495848045E-23
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        500,
+        3000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.944963499277397,
+      "action": "keep",
+      "occupancy": 2.1840266421623883E-28,
+      "occupancy_naive": 2.1840266421623883E-28
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        1000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.444963499277397,
+      "action": "keep",
+      "occupancy": 1.437562915371126E-33,
+      "occupancy_naive": 1.437562915371126E-33
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        1000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.444963499277395,
+      "action": "keep",
+      "occupancy": 9.972154031017288E-18,
+      "occupancy_naive": 9.972154031017288E-18
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        2000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.444963499277397,
+      "action": "keep",
+      "occupancy": 3.7918081983392186E-23,
+      "occupancy_naive": 3.7918081983392186E-23
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        1000,
+        3000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.444963499277397,
+      "action": "keep",
+      "occupancy": 8.736106568649552E-29,
+      "occupancy_naive": 8.736106568649552E-29
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        2000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 4.444963499277397,
+      "action": "keep",
+      "occupancy": 4.312688746113379E-34,
+      "occupancy_naive": 4.312688746113379E-34
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        2000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 4.444963499277397,
+      "action": "keep",
+      "occupancy": 1.2864820163106156E-24,
+      "occupancy_naive": 1.2864820163106156E-24
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        2000,
+        3000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 4.444963499277397,
+      "action": "keep",
+      "occupancy": 2.620831970594866E-29,
+      "occupancy_naive": 2.620831970594866E-29
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        3000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 3.4449634992773968,
+      "action": "keep",
+      "occupancy": 1.4375629153711264E-34,
+      "occupancy_naive": 1.4375629153711264E-34
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 2,
+      "lowest": [
+        3000,
+        3000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 3.4449634992773968,
+      "action": "keep",
+      "occupancy": 1.0918798330961953E-30,
+      "occupancy_naive": 1.0918798330961953E-30
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.37388106095080287,
+      "jettison": 0.4568483787103752,
+      "action": "jettison",
+      "occupancy": 0.068096465996686,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.3705461951450373,
+      "jettison": 0.2068483787103752,
+      "action": "keep",
+      "occupancy": 0.0509507046875596,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.3705461951450371,
+      "jettison": -0.2931516212896248,
+      "action": "keep",
+      "occupancy": 0.02038028187502385,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.37054619514503717,
+      "jettison": -1.2931516212896248,
+      "action": "keep",
+      "occupancy": 0.006114084562507155,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 1,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.3705461951450372,
+      "jettison": -2.293151621289625,
+      "action": "keep",
+      "occupancy": 0.0020380281875023846,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.32356113070736725,
+      "jettison": 0.3802889159591457,
+      "action": "jettison",
+      "occupancy": 0.08675520743439571,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.322031476554606,
+      "jettison": 0.1302889159591457,
+      "action": "keep",
+      "occupancy": 0.03155486333378384,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.32203147655460596,
+      "jettison": -0.3697110840408543,
+      "action": "keep",
+      "occupancy": 0.004516108880798422,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.3220314765546059,
+      "jettison": -1.3697110840408544,
+      "action": "keep",
+      "occupancy": 0.0004516108880798422,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 2,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.32203147655460596,
+      "jettison": -2.3697110840408544,
+      "action": "keep",
+      "occupancy": 5.789883180510798E-05,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.27922317374388317,
+      "jettison": 0.3090026028870989,
+      "action": "jettison",
+      "occupancy": 0.07129069215538399,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.279187053794938,
+      "jettison": 0.05900260288709891,
+      "action": "keep",
+      "occupancy": 0.013101162409725387,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.27918705379493797,
+      "jettison": -0.4409973971129011,
+      "action": "keep",
+      "occupancy": 0.0006818663349969023,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.2791870537949379,
+      "jettison": -1.440997397112901,
+      "action": "keep",
+      "occupancy": 2.2380823286519317E-05,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 3,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.2791870537949379,
+      "jettison": -2.440997397112901,
+      "action": "keep",
+      "occupancy": 1.0853806259269653E-06,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.24209298119709521,
+      "jettison": 0.2428099696748291,
+      "action": "jettison",
+      "occupancy": 0.02929601256509082,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.24209298119709532,
+      "jettison": -0.007190030325170904,
+      "action": "keep",
+      "occupancy": 0.002426825513897301,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": -0.5071900303251708,
+      "action": "keep",
+      "occupancy": 4.639540083167122E-05,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.24209298119709538,
+      "jettison": -1.5071900303251708,
+      "action": "keep",
+      "occupancy": 4.951096913322541E-07,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 4,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.24209298119709535,
+      "jettison": -2.507190030325171,
+      "action": "keep",
+      "occupancy": 8.979475327476781E-09,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.20848468848327972,
+      "jettison": 0.18158989288332894,
+      "action": "keep",
+      "occupancy": 0.015025626114148101,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.20848468848327983,
+      "jettison": -0.06841010711667106,
+      "action": "keep",
+      "occupancy": 0.0005946077456676534,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.20848468848327978,
+      "jettison": -0.5684101071166711,
+      "action": "keep",
+      "occupancy": 4.198212009641703E-06,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.2084846884832797,
+      "jettison": -1.5684101071166712,
+      "action": "keep",
+      "occupancy": 1.4491761239084843E-08,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 5,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.20848468848327972,
+      "jettison": -2.568410107116671,
+      "action": "keep",
+      "occupancy": 9.760595047851228E-11,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": 0.12534959818720265,
+      "action": "keep",
+      "occupancy": 0.008729348187816259,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": -0.12465040181279735,
+      "action": "keep",
+      "occupancy": 0.00013516798470981169,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.17839809244243418,
+      "jettison": -0.6246504018127974,
+      "action": "keep",
+      "occupancy": 3.5338956928372093E-07,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.1783980924424342,
+      "jettison": -1.6246504018127974,
+      "action": "keep",
+      "occupancy": 3.9360491085361153E-10,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 6,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.1783980924424342,
+      "jettison": -2.624650401812797,
+      "action": "keep",
+      "occupancy": 9.806524604848589E-13,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.15233284853115758,
+      "jettison": 0.074397795917089,
+      "action": "keep",
+      "occupancy": 0.0046708484709363255,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": -0.175602204082911,
+      "action": "keep",
+      "occupancy": 2.8530367554728376E-05,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.15233284853115758,
+      "jettison": -0.675602204082911,
+      "action": "keep",
+      "occupancy": 2.7653904607934852E-08,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.1523328485311576,
+      "jettison": -1.675602204082911,
+      "action": "keep",
+      "occupancy": 9.927120509098467E-12,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 7,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.15233284853115764,
+      "jettison": -2.675602204082911,
+      "action": "keep",
+      "occupancy": 9.130190318273804E-15,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": 0.029808208019849014,
+      "action": "keep",
+      "occupancy": 0.0022868398860438188,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": -0.22019179198015099,
+      "action": "keep",
+      "occupancy": 5.535394305499916E-06,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": -0.720191791980151,
+      "action": "keep",
+      "occupancy": 1.9901855094713544E-09,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.13190703469699464,
+      "jettison": -1.720191791980151,
+      "action": "keep",
+      "occupancy": 2.3014898914152463E-13,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 8,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.13190703469699466,
+      "jettison": -2.720191791980151,
+      "action": "keep",
+      "occupancy": 7.805800825880788E-17,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.00522477693302939,
+      "action": "keep",
+      "occupancy": 0.0010123518794909944,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.25522477693302936,
+      "action": "keep",
+      "occupancy": 9.728512495018593E-07,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -0.7552247769330294,
+      "action": "keep",
+      "occupancy": 1.2977235326090054E-10,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.12214098862775012,
+      "jettison": -1.7552247769330294,
+      "action": "keep",
+      "occupancy": 4.833462430545819E-15,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 9,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.12214098862775011,
+      "jettison": -2.7552247769330296,
+      "action": "keep",
+      "occupancy": 6.042278352880641E-19,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.13976144391539003,
+      "jettison": -0.020993900037562796,
+      "action": "keep",
+      "occupancy": 0.00039767295431187297,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.13976144391539,
+      "jettison": -0.2709939000375628,
+      "action": "keep",
+      "occupancy": 1.5183194991969978E-07,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.13976144391539,
+      "jettison": -0.7709939000375627,
+      "action": "keep",
+      "occupancy": 7.514988641295389E-12,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.13976144391539003,
+      "jettison": -1.7709939000375627,
+      "action": "keep",
+      "occupancy": 9.014246326304749E-17,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 10,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.13976144391539008,
+      "jettison": -2.770993900037563,
+      "action": "keep",
+      "occupancy": 4.152436757897287E-21,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.24825272629228112,
+      "jettison": 0.01479679134010381,
+      "action": "keep",
+      "occupancy": 0.00013490506809272167,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.24825272629228104,
+      "jettison": -0.2352032086598962,
+      "action": "keep",
+      "occupancy": 2.0469919528362743E-08,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.24825272629228115,
+      "jettison": -0.7352032086598962,
+      "action": "keep",
+      "occupancy": 3.7594662846367543E-13,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.24825272629228112,
+      "jettison": -1.7352032086598963,
+      "action": "keep",
+      "occupancy": 1.4522386221261765E-18,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 11,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.24825272629228115,
+      "jettison": -2.7352032086598963,
+      "action": "keep",
+      "occupancy": 2.4648771243745873E-23,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 0.7366531907300815,
+      "jettison": 0.22534918797590953,
+      "action": "keep",
+      "occupancy": 3.79676818735432E-05,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -0.024650812024090474,
+      "action": "keep",
+      "occupancy": 2.289836104952324E-09,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -0.5246508120240905,
+      "action": "keep",
+      "occupancy": 1.560506083614076E-14,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 0.7366531907300812,
+      "jettison": -1.5246508120240905,
+      "action": "keep",
+      "occupancy": 1.9412539934818467E-20,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 12,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 0.7366531907300813,
+      "jettison": -2.5246508120240905,
+      "action": "keep",
+      "occupancy": 1.2139524379064266E-25,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 3.294228450077616,
+      "jettison": 1.175702545066452,
+      "action": "keep",
+      "occupancy": 8.315814050539978E-06,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 3.2942284500776156,
+      "jettison": 0.925702545066452,
+      "action": "keep",
+      "occupancy": 1.9935094561787498E-10,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": 0.425702545066452,
+      "action": "keep",
+      "occupancy": 5.041186441291632E-16,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 3.2942284500776147,
+      "jettison": -0.574297454933548,
+      "action": "keep",
+      "occupancy": 2.019540625401754E-22,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 13,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 3.294228450077615,
+      "jettison": -1.574297454933548,
+      "action": "keep",
+      "occupancy": 4.652904683036013E-28,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 1,
+      "lowest": [
+        250
+      ],
+      "keep": 22.034103841750007,
+      "jettison": 6.194963499277397,
+      "action": "keep",
+      "occupancy": 1.2605964967126008E-06,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 1,
+      "lowest": [
+        500
+      ],
+      "keep": 22.034103841750003,
+      "jettison": 5.944963499277397,
+      "action": "keep",
+      "occupancy": 1.2012161912175491E-11,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 1,
+      "lowest": [
+        1000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 5.444963499277397,
+      "action": "keep",
+      "occupancy": 1.1271713757343624E-17,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 1,
+      "lowest": [
+        2000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 4.444963499277397,
+      "action": "keep",
+      "occupancy": 1.454158978613045E-24,
+      "occupancy_naive": 0
+    },
+    {
+      "crates": 14,
+      "jettisons_left": 1,
+      "lowest": [
+        3000
+      ],
+      "keep": 22.03410384175,
+      "jettison": 3.4449634992773968,
+      "action": "keep",
+      "occupancy": 1.234330163174351E-30,
+      "occupancy_naive": 0
+    }
+  ],
+  "reachable_max": 2500,
+  "coin_mean": 0.549625,
+  "coin_variance": 3.7380686093749995,
+  "config_hash": "248FFF5892155A3FD5F5FED7FDAF7E6C0524ACE87A7D93F830015E8C68523D19"
+}

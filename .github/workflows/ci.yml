@@ -21,4 +21,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Independent check
-        run: python -I scripts/independent_check.py --dives classic,static,tank
+        run: python -I scripts/independent_check.py --dives classic,static,tank,free
