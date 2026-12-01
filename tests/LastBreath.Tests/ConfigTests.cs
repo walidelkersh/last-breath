@@ -41,9 +41,9 @@ public sealed class ConfigTests
     }
 
     [Fact]
-    public void TheConfigIsFrozenAtVersion030()
+    public void TheConfigIsFrozenAtVersion040()
     {
-        Assert.Equal("0.3.0", Default.Version);
+        Assert.Equal("0.4.0", Default.Version);
     }
 
     [Fact]

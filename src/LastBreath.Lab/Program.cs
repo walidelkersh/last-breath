@@ -15,9 +15,11 @@ const string usage = """
       play --dive <classic|static|tank> --seed <number>
           Plays one round and prints every spin. Static is the Drift dive.
           Amounts are units, where one unit is a thousandth of the bet.
-      solve --dive <classic,static,tank> | --all
+      solve --dive <classic,static,tank,free> | --all  [--policy <optimal|heuristic|naive|always|all>]
           Solves each dive exactly and writes reports/solve-<dive>.json.
-          Money in a report is a multiple of the bet.
+          Money in a report is a multiple of the bet. The Free report holds all four ways of
+          answering a jettison offer and the value of each answer at every offer; --policy only
+          picks which of them are printed, and defaults to all.
       simulate --dive <classic,static,tank> --rounds <number> --seed <number>
           Plays the rounds with the real engine and checks the result against the exact solve:
           the mean award, hit frequency and mean spins within 3 standard errors, and chi-squares
@@ -27,9 +29,10 @@ const string usage = """
       export-pool --dive <classic,static,tank> --tickets <number> [--seed <number>]
           Plays the rounds, turns each into a ticket, validates every ticket and fails unless all pass.
           Writes reports/pool/<dive>/TicketPool.json and PoolReport.txt. The seed defaults to 96706.
-      tune --dive <classic,static,tank>
+      tune --dive <classic,static,tank,free>
           Searches the exact solver for the integer crate numerator that puts each dive closest to a
-          96% RTP, and reports the old and new numerator. It does not change the config.
+          96% RTP, Free under optimal play, and reports the old and new numerator. It does not change
+          the config.
     """;
 
 if (args is ["-h" or "--help"])
@@ -69,6 +72,7 @@ string? KeyOf(string name) => name.ToLowerInvariant() switch
     "classic" => "Classic",
     "static" or "drift" => "Static",
     "tank" => "Tank",
+    "free" => "Free",
     _ => null,
 };
 
@@ -130,11 +134,24 @@ int Solve()
     var keys = args.Contains("--all") ? [.. config.Dives.Keys] : ChosenDives();
     if (keys is null) return 1;
 
-    var solved = keys.Select(key => (Name: key.ToLowerInvariant(), Solution: Solvers.Solve(key, config, config.Dives[key]))).ToList();
+    var policy = Option("--policy") ?? "all";
+    if (policy != "all" && !FreePolicy.Names.Contains(policy))
+    {
+        Console.Error.WriteLine($"unknown policy: {policy}");
+        return 1;
+    }
 
     Directory.CreateDirectory("reports");
-    foreach (var (name, solution) in solved)
+    foreach (var key in keys)
     {
+        if (key == "Free")
+        {
+            SolveFree(config, policy == "all" ? FreePolicy.Names : [policy]);
+            continue;
+        }
+
+        var name = key.ToLowerInvariant();
+        var solution = Solvers.Solve(key, config, config.Dives[key]);
         var report = new
         {
             dive = name,
@@ -157,6 +174,55 @@ int Solve()
             $"spins {solution.MeanSpins:F4}, grand 1 in {1 / solution.GrandProbability:N0}, max {solution.ReachableMax:N0}x, wrote {path}");
     }
     return 0;
+}
+
+// The report always holds all four policies and every offer; --policy only picks what is printed.
+void SolveFree(GameConfig config, string[] printed)
+{
+    var solution = FreeSolver.Solve(config, config.Dives["Free"]);
+    var report = new
+    {
+        dive = "free",
+        policies = solution.Policies.ToDictionary(entry => entry.Key, entry => new
+        {
+            rtp = entry.Value.Rtp,
+            e_a2 = entry.Value.SecondMoment,
+            sd = entry.Value.Sd,
+            hit_frequency = entry.Value.HitFrequency,
+            mean_spins = entry.Value.MeanSpins,
+            grand_probability = entry.Value.GrandProbability,
+            final_crate_probabilities = entry.Value.FinalCrates,
+            mean_crates = entry.Value.MeanCrates,
+            offers = entry.Value.Offers,
+            jettisons = entry.Value.Jettisons,
+            declined_share = entry.Value.DeclinedShare,
+        }),
+        decisions = solution.Decisions.Select(decision => new
+        {
+            crates = decision.Offer.Crates,
+            jettisons_left = decision.Offer.JettisonsLeft,
+            lowest = decision.Offer.Lowest,
+            keep = decision.Keep,
+            jettison = decision.Jettison,
+            action = decision.Jettisons ? "jettison" : "keep",
+            occupancy = decision.Occupancy,
+            occupancy_naive = decision.NaiveOccupancy,
+        }),
+        reachable_max = solution.ReachableMax,
+        coin_mean = solution.CoinMean,
+        coin_variance = solution.CoinVariance,
+        config_hash = config.Hash(),
+    };
+    var path = Path.Combine("reports", "solve-free.json");
+    File.WriteAllText(path, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+
+    foreach (var name in printed)
+    {
+        var figures = solution.Policies[name];
+        Console.WriteLine($"free, {name}: rtp {figures.Rtp:F6}, sd {figures.Sd:F4}, hit {figures.HitFrequency:P3}, spins {figures.MeanSpins:F4}, " +
+            $"offers {figures.Offers:F4}, jettisons {figures.Jettisons:F4}, declined {figures.DeclinedShare:P2}, grand 1 in {1 / figures.GrandProbability:N0}");
+    }
+    Console.WriteLine($"free: max {solution.ReachableMax:N0}x, {solution.Decisions.Length} offers in the table, wrote {path}");
 }
 
 int Simulate()
@@ -251,9 +317,10 @@ int Tune()
     foreach (var key in keys)
     {
         var tuning = Tuner.Tune(key, config);
+        var under = key == "Free" ? " under optimal play" : "";
         var change = tuning.New == tuning.Old ? "unchanged" : "changed";
         Console.WriteLine($"{config.Dives[key].Name}: numerator {tuning.Old:N0} to {tuning.New:N0} ({change}), " +
-            $"RTP {tuning.RtpBefore * 100:F6}% to {tuning.RtpAfter * 100:F6}%, " +
+            $"RTP{under} {tuning.RtpBefore * 100:F6}% to {tuning.RtpAfter * 100:F6}%, " +
             $"distance from 96% {Math.Abs(tuning.RtpBefore - Tuner.Target) * 100:F6} pp to {Math.Abs(tuning.RtpAfter - Tuner.Target) * 100:F6} pp");
     }
     return 0;
