@@ -94,7 +94,7 @@ public sealed class SimulatorTests(ITestOutputHelper output)
     [Fact]
     public void ADiveWithoutAnEngineOrSolverIsRefused()
     {
-        Assert.Throws<ArgumentException>(() => Engines.For("Free"));
-        Assert.Throws<ArgumentException>(() => Solvers.Solve("Free", Default, Default.Dives["Classic"]));
+        Assert.Throws<ArgumentException>(() => Engines.For("Wreck"));
+        Assert.Throws<ArgumentException>(() => Solvers.Solve("Wreck", Default, Default.Dives["Classic"]));
     }
 }

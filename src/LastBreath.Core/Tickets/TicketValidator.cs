@@ -1,3 +1,5 @@
+using LastBreath.Core.Dives;
+
 namespace LastBreath.Core.Tickets;
 
 // Checks a ticket against the rules of its dive. It stops at the first broken rule and says which
@@ -7,8 +9,9 @@ public sealed class TicketValidator
     private const string Classic = "Classic";
     private const string Static = "Static";
     private const string Tank = "Tank";
+    private const string Free = "Free";
 
-    private static readonly string[] KnownFeatures = [Classic, Static, Tank];
+    private static readonly string[] KnownFeatures = [Classic, Static, Tank, Free];
 
     private readonly GameConfig _config;
     private readonly HashSet<int> _legalCashValues;
@@ -60,16 +63,22 @@ public sealed class TicketValidator
         if (!KnownFeatures.Contains(feature))
             throw new InvalidOperationException($"Unknown feature name '{feature}'. Expected one of: {string.Join(", ", KnownFeatures.Select(name => $"'{name}'"))}.");
 
+        if (feature == Free && !FreePolicy.Names.Contains(ticket.Policy))
+            throw new InvalidOperationException($"Unknown policy '{ticket.Policy}' for feature '{Free}'. Expected one of: {string.Join(", ", FreePolicy.Names.Select(name => $"'{name}'"))}.");
+        if (feature != Free && ticket.Policy is not null)
+            throw new InvalidOperationException($"Feature '{feature}' cannot have a policy, found '{ticket.Policy}'.");
+
         var dive = _config.Dives[feature];
         if (feature == Static && turns.Count > dive.StartingClock)
             throw new InvalidOperationException($"For feature '{Static}', expected at most {dive.StartingClock} turns, but found {turns.Count}.");
 
-        var refill = feature == Classic
-            ? dive.RefillTo ?? throw new InvalidOperationException("The Classic dive needs a refill value in the config.")
+        var refill = feature is Classic or Free
+            ? dive.RefillTo ?? throw new InvalidOperationException($"The {feature} dive needs a refill value in the config.")
             : 0;
         var deadSpinsToEnd = refill;
         var maxDeadSpinsBeforeHit = refill - 1;
         var tankLimit = dive.TankLimit ?? 0;
+        var jettisonLimit = dive.JettisonLimit ?? 0;
 
         // A zero weight means the dive can never land that jackpot, so its value is not legal there.
         var weights = _config.WeightTables[dive.WeightTable];
@@ -82,6 +91,7 @@ public sealed class TicketValidator
         var sumOfTurnWins = 0;
         var deadInARowCount = 0;
         var tanksUsed = 0;
+        var jettisonsUsed = 0;
         TicketTurn? previousTurn = null;
         for (var turnIndex = 0; turnIndex < turns.Count; turnIndex++)
         {
@@ -89,6 +99,17 @@ public sealed class TicketValidator
             var turnNumber = turnIndex + 1;
             if (turn is null || !IsBoard(turn.Symbols) || !IsBoard(turn.CashOnReels) || turn.AirTanks is null)
                 throw new InvalidOperationException($"Turn {turnNumber} must have a {Board.Columns} by {Board.Rows} board and an air tank list.");
+
+            var jettison = turn.Jettison;
+            if (jettison is not null)
+            {
+                if (feature != Free)
+                    throw new InvalidOperationException($"Feature '{feature}' cannot jettison, found one at turn {turnNumber}.");
+                CheckJettison(jettison, previousTurn, previousClock, jettisonsUsed, jettisonLimit, turnNumber);
+                jettisonsUsed++;
+            }
+            var jettisoned = jettison?.Value ?? 0;
+            var vacated = jettison is null ? 0 : 1;
 
             var boardTotal = 0;
             var coinCount = 0;
@@ -100,7 +121,8 @@ public sealed class TicketValidator
                     var value = turn.CashOnReels[col][row];
                     var previousSymbol = previousTurn?.Symbols[col][row] ?? TicketSymbol.Empty;
                     var previousValue = previousTurn?.CashOnReels[col][row] ?? 0;
-                    if (previousSymbol != TicketSymbol.Empty && (symbol != previousSymbol || value != previousValue))
+                    var thrownAway = jettison is not null && jettison.Col == col && jettison.Row == row;
+                    if (previousSymbol != TicketSymbol.Empty && !thrownAway && (symbol != previousSymbol || value != previousValue))
                         throw new InvalidOperationException($"Coin moved or changed at turn {turnNumber}, position ({col}, {row}).");
 
                     if (symbol == TicketSymbol.CashOnReel)
@@ -129,8 +151,9 @@ public sealed class TicketValidator
                 }
             }
 
-            if (boardTotal - previousTotal != turn.TurnWin)
-                throw new InvalidOperationException($"Turn win mismatch at turn {turnNumber}. Expected: {boardTotal - previousTotal}, Found: {turn.TurnWin}.");
+            // TurnWin counts only what landed, so a jettisoned crate is added back.
+            if (boardTotal - previousTotal + jettisoned != turn.TurnWin)
+                throw new InvalidOperationException($"Turn win mismatch at turn {turnNumber}. Expected: {boardTotal - previousTotal + jettisoned}, Found: {turn.TurnWin}.");
 
             if (feature == Classic)
             {
@@ -148,12 +171,14 @@ public sealed class TicketValidator
                 }
             }
 
-            var emptyCellsBefore = Board.Size - previousCount;
-            var newCoins = coinCount - previousCount;
+            var emptyCellsBefore = Board.Size - previousCount + vacated;
+            var newCoins = coinCount - previousCount + vacated;
             if (newCoins < 0 || newCoins > emptyCellsBefore)
                 throw new InvalidOperationException($"Invalid number of new coins at turn {turnNumber}. Expected between 0 and {emptyCellsBefore}, Found: {newCoins}.");
 
-            var expectedClock = feature == Classic && newCoins > 0 ? refill : previousClock - 1;
+            // A jettison sets the clock before the spin, and the spin then refills it or costs a breath as usual.
+            var clockBefore = jettison is null ? previousClock : dive.JettisonRefillTo ?? 0;
+            var expectedClock = feature is Classic or Free && newCoins > 0 ? refill : clockBefore - 1;
             if (feature == Tank)
             {
                 tanksUsed += turn.AirTanks.Count;
@@ -168,10 +193,10 @@ public sealed class TicketValidator
 
             if (turn.ClockAfter != expectedClock)
                 throw new InvalidOperationException($"Clock mismatch at turn {turnNumber}. Expected: {expectedClock}, Found: {turn.ClockAfter}.");
-            if (feature == Tank && turn.ClockAfter == 0 && turnIndex < turns.Count - 1)
+            if (feature is Tank or Free && turn.ClockAfter == 0 && turnIndex < turns.Count - 1)
                 throw new InvalidOperationException($"Clock ran out at turn {turnNumber}, but the ticket continues.");
 
-            sumOfTurnWins += turn.TurnWin;
+            sumOfTurnWins += turn.TurnWin - jettisoned;
             previousTotal = boardTotal;
             previousCount = coinCount;
             previousClock = turn.ClockAfter;
@@ -212,6 +237,33 @@ public sealed class TicketValidator
 
     private static bool IsBoard<T>(T[][] grid) =>
         grid is not null && grid.Length == Board.Columns && grid.All(column => column is not null && column.Length == Board.Rows);
+
+    // A jettison happens before the spin, on the last breath, and throws away the lowest cash crate of
+    // the board the previous turn left, the one with the lowest cell index on a tie.
+    private static void CheckJettison(JettisonedCrate jettison, TicketTurn? previousTurn, int previousClock, int jettisonsUsed, int jettisonLimit, int turnNumber)
+    {
+        var position = $"position ({jettison.Col}, {jettison.Row})";
+        if (jettison.Col < 0 || jettison.Col >= Board.Columns || jettison.Row < 0 || jettison.Row >= Board.Rows)
+            throw new InvalidOperationException($"Jettisoned crate is off the board at turn {turnNumber}, {position}.");
+        if (previousClock != 1)
+            throw new InvalidOperationException($"Jettison at turn {turnNumber} needs a clock of 1 before the spin, but the clock was {previousClock}.");
+        if (jettisonsUsed >= jettisonLimit)
+            throw new InvalidOperationException($"Too many jettisons at turn {turnNumber}. Maximum allowed is {jettisonLimit}, but found {jettisonsUsed + 1}.");
+
+        var symbol = previousTurn?.Symbols[jettison.Col][jettison.Row] ?? TicketSymbol.Empty;
+        if (symbol != TicketSymbol.CashOnReel)
+            throw new InvalidOperationException($"Only a cash crate can be jettisoned, but turn {turnNumber} threw away '{symbol}' at {position}.");
+        var value = previousTurn!.CashOnReels[jettison.Col][jettison.Row];
+        if (jettison.Value != value)
+            throw new InvalidOperationException($"Jettisoned value {jettison.Value} at turn {turnNumber}, {position}, is not the {value} that was there.");
+
+        var lowest = Enumerable.Range(0, Board.Size)
+            .Select(index => (Col: index / Board.Rows, Row: index % Board.Rows))
+            .Where(cell => previousTurn.Symbols[cell.Col][cell.Row] == TicketSymbol.CashOnReel)
+            .MinBy(cell => previousTurn.CashOnReels[cell.Col][cell.Row]);
+        if (lowest != (jettison.Col, jettison.Row))
+            throw new InvalidOperationException($"Jettisoned crate at turn {turnNumber}, {position}, is not the lowest cash crate, which is at position ({lowest.Col}, {lowest.Row}).");
+    }
 
     private static int AirTankBreaths(DiveConfig dive, TicketTurn turn, TicketTurn? previousTurn, int turnNumber)
     {

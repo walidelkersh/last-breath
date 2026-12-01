@@ -72,6 +72,8 @@ public static class ConfigLoader
                 throw Invalid($"dive '{id}' starts with a clock of {dive.StartingClock}");
             if (dive.Landing.Any(entry => entry.Outcome.IsTank()) && dive.TankLimit is null)
                 throw Invalid($"dive '{id}' lands tanks but has no tank limit");
+            if (dive.JettisonLimit is not null && (dive.RefillTo is null || dive.JettisonRefillTo is not > 0))
+                throw Invalid($"dive '{id}' jettisons but has no refill or no refill after a jettison");
         }
     }
 

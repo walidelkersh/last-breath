@@ -1,4 +1,5 @@
 // Landing numerators are frozen for Classic, Static and Tank (version 0.3.0): lab tune finds no closer integer to a 96% RTP. reports/solve-*.json, reports/simulate-*.json and reports/pool/*/PoolReport.txt hold what they give.
+// Free's numerator is a first estimate that the exact solver has not tuned yet.
 {
   "version": "0.3.0",
   "cashLadder": [50, 100, 200, 250, 500, 1000, 2000, 3000],
@@ -9,7 +10,8 @@
   "weightTables": {
     "mixed":   [32000, 26000, 17000, 10000, 8000, 4000, 1500, 1000, 400, 80, 20],
     "shallow": [50005, 25000, 12000, 6000, 4000, 2000, 600, 250, 120, 25, 0],
-    "light":   [50000, 25000, 12000, 6000, 4000, 2000, 600, 250, 120, 25, 5]
+    "light":   [50000, 25000, 12000, 6000, 4000, 2000, 600, 250, 120, 25, 5],
+    "heavy":   [0, 0, 0, 60250, 25000, 10000, 3000, 1000, 600, 120, 30]
   },
   "dives": {
     "Classic": {
@@ -40,6 +42,17 @@
       ],
       "startingClock": 4,
       "tankLimit": 3
+    },
+    "Free": {
+      "name": "Free Dive",
+      "weightTable": "heavy",
+      "landing": [
+        { "outcome": "Crate", "numerator": 22023 }
+      ],
+      "startingClock": 3,
+      "refillTo": 3,
+      "jettisonLimit": 2,
+      "jettisonRefillTo": 2
     }
   }
 }

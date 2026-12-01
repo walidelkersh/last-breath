@@ -46,6 +46,7 @@ public sealed class TicketValidatorTests
     [InlineData("Classic", false)]
     [InlineData("Static", false)]
     [InlineData("Tank", true)]
+    [InlineData("Free", false)]
     public void ThreeThousandSeededRoundsAllValidateAsATicketPool(string feature, bool hasAirTanks)
     {
         var tickets = Enumerable.Range(1, 3_000).Select(seed => Seeded(feature, (ulong)seed)).ToList();
@@ -129,7 +130,7 @@ public sealed class TicketValidatorTests
         var ticket = ClassicBase();
         ticket.FeatureName = "Mystery";
 
-        Fails(ticket, "Unknown feature name 'Mystery'. Expected one of: 'Classic', 'Static', 'Tank'.");
+        Fails(ticket, "Unknown feature name 'Mystery'. Expected one of: 'Classic', 'Static', 'Tank', 'Free'.");
     }
 
     [Fact]

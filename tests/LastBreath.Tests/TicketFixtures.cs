@@ -16,6 +16,7 @@ internal static class TicketFixtures
         ("Classic", 1, 2_500), ("Classic", 2, 0), ("Classic", 3, 1_250), ("Classic", 57_472, 1_002_900),
         ("Static", 1, 1_250), ("Static", 2, 500), ("Static", 125_651, 1_001_450),
         ("Tank", 1, 1_250), ("Tank", 4, 450), ("Tank", 54, 1_700), ("Tank", 21_694, 1_001_400),
+        ("Free", 1, 1_750), ("Free", 7, 0), ("Free", 8, 1_500), ("Free", 12, 5_750), ("Free", 25, 2_500),
     ];
 
     public static readonly TicketValidator Validator = new(Config);
@@ -30,8 +31,10 @@ internal static class TicketFixtures
         ["Classic"] = ClassicDive.Play,
         ["Static"] = DriftDive.Play,
         ["Tank"] = TankDive.Play,
+        ["Free"] = (config, dive, random) => FreeDive.Play(config, dive, random, FreePolicy.DumpTheCheapest),
     };
 
+    // A Free ticket here always plays the heuristic: jettison a 250-unit crate, keep anything bigger.
     public static Ticket Seeded(string feature, ulong seed) =>
         Make(feature, new Pcg32Random(seed), $"{feature}-{seed}", seed);
 
@@ -40,7 +43,7 @@ internal static class TicketFixtures
     private static Ticket Make(string feature, IRandomSource random, string id, ulong seed)
     {
         var round = Engines[feature](Config, Config.Dives[feature], random);
-        return Ticket.FromRound(feature, round, id, seed, ConfigHash);
+        return Ticket.FromRound(feature, round, id, seed, ConfigHash, feature == "Free" ? FreePolicy.Heuristic : null);
     }
 
     // Classic: "150/3 200/3 0/2 0/1 0/0". Crates of 50 and 100 land in cells 0 and 1, then 200 in cell 2.
@@ -66,6 +69,24 @@ internal static class TicketFixtures
         .. Plus2, .. Rolls.Crate(0), .. Rolls.Miss(13),
         .. Rolls.Crate(50_000), .. Rolls.Miss(13),
         .. Rolls.Miss(13), .. Rolls.Miss(13), .. Rolls.Miss(13), .. Rolls.Miss(13),
+    ]);
+
+    // Free: "750/3 0/2 0/1 1000/3(-250@0) 0/2 0/1 0/0". A 250 in cell 0 and a 500 in cell 1, the 250 is
+    // jettisoned on the last breath and its cell lands 1,000 on the next spin, then the 500 is kept.
+    public static Ticket FreeBase() => Scripted("Free",
+    [
+        .. Rolls.Crate(0), .. Rolls.Crate(60_250), .. Rolls.Miss(13),
+        .. Rolls.Miss(13), .. Rolls.Miss(13),
+        .. Rolls.Crate(85_250), .. Rolls.Miss(13),
+        .. Rolls.Miss(13), .. Rolls.Miss(13), .. Rolls.Miss(13),
+    ]);
+
+    // Free: "500/3 0/2 0/1 0/1(-250@0) 0/1(-250@1) 0/0". Two 250s are jettisoned back to back.
+    public static Ticket FreeTwoJettisons() => Scripted("Free",
+    [
+        .. Rolls.Crate(0), .. Rolls.Crate(0), .. Rolls.Miss(13),
+        .. Rolls.Miss(13), .. Rolls.Miss(13),
+        .. Rolls.Miss(14), .. Rolls.Miss(15), .. Rolls.Miss(15),
     ]);
 
     public static TicketTurn Turn(this Ticket ticket, int turnNumber) => ticket.FreeGamesTurns[turnNumber - 1];
@@ -111,9 +132,9 @@ internal static class TicketFixtures
     // Every field of a ticket on one line per turn, for comparing two tickets without trusting JSON.
     public static string Describe(Ticket ticket) => string.Join('\n',
         [
-            $"{ticket.TicketId} {ticket.FeatureName} seed {ticket.Seed} hash {ticket.ConfigHash} coin {ticket.CoinWin} grand {ticket.GrandWin} total {ticket.TotalWin}",
+            $"{ticket.TicketId} {ticket.FeatureName} seed {ticket.Seed} hash {ticket.ConfigHash} coin {ticket.CoinWin} grand {ticket.GrandWin} total {ticket.TotalWin} policy {ticket.Policy}",
             .. ticket.FreeGamesTurns.Select(turn =>
-                $"win {turn.TurnWin} clock {turn.ClockAfter} tanks {string.Join(',', turn.AirTanks)} " +
+                $"win {turn.TurnWin} clock {turn.ClockAfter} tanks {string.Join(',', turn.AirTanks)} jettison {turn.Jettison} " +
                 string.Join(' ', turn.Symbols.SelectMany(column => column)) + " | " +
                 string.Join(' ', turn.CashOnReels.SelectMany(column => column))),
         ]);

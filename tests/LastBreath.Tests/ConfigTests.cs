@@ -49,7 +49,7 @@ public sealed class ConfigTests
     [Fact]
     public void DivesAreKeyedByFeatureName()
     {
-        Assert.Equal(["Classic", "Static", "Tank"], Default.Dives.Keys.Order());
+        Assert.Equal(["Classic", "Free", "Static", "Tank"], Default.Dives.Keys.Order());
         Assert.Equal("Drift Dive", Default.Dives["Static"].Name);
     }
 
@@ -94,11 +94,24 @@ public sealed class ConfigTests
         Assert.Equal(3, tank.TankLimit);
     }
 
+    [Fact]
+    public void FreeIsClassicsClockOnTheHeavyTableWithTwoJettisonsThatRefillToTwo()
+    {
+        var free = Default.Dives["Free"];
+
+        Assert.Equal("heavy", free.WeightTable);
+        Assert.Equal(Outcome.Crate, Assert.Single(free.Landing).Outcome);
+        Assert.Equal((3, 3), (free.StartingClock, free.RefillTo));
+        Assert.Equal((2, 2), (free.JettisonLimit, free.JettisonRefillTo));
+        Assert.Equal(250, Default.Units(Array.FindIndex(Default.WeightTables["heavy"], weight => weight > 0)));
+    }
+
     // The sum of weight times units is the mean crate in units times 100,000, worked out by hand.
     [Theory]
     [InlineData("mixed", 29_700_000)]
     [InlineData("shallow", 15_950_250)]
     [InlineData("light", 16_450_000)]
+    [InlineData("heavy", 54_962_500)]
     public void WeightTablesGiveTheirMeanCrateValue(string table, long weightedUnits)
     {
         var weights = Default.WeightTables[table];
@@ -119,6 +132,7 @@ public sealed class ConfigTests
     [InlineData("Classic", 2_500_000)]
     [InlineData("Static", 1_300_000)]
     [InlineData("Tank", 2_500_000)]
+    [InlineData("Free", 2_500_000)]
     public void ReachableMaximumStaysBelowTheCap(string dive, int expected)
     {
         var weights = Default.WeightTables[Default.Dives[dive].WeightTable];

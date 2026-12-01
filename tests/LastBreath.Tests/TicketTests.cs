@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LastBreath.Core;
+using LastBreath.Core.Dives;
 using LastBreath.Core.Tickets;
 using static LastBreath.Tests.TicketFixtures;
 
@@ -74,6 +75,30 @@ public sealed class TicketTests
     }
 
     [Fact]
+    public void AJettisonIsRecordedOnTheTurnItCameBeforeAndTheTurnWinCountsOnlyWhatLanded()
+    {
+        var ticket = FreeBase();
+
+        Assert.Equal(FreePolicy.Heuristic, ticket.Policy);
+        Assert.Equal([null, null, null, new JettisonedCrate(0, 0, 250), null, null, null], ticket.FreeGamesTurns.Select(turn => turn.Jettison));
+        Assert.Equal([750, 0, 0, 1_000, 0, 0, 0], ticket.FreeGamesTurns.Select(turn => turn.TurnWin));
+        Assert.Equal(1_000, ticket.Turn(4).CashOnReels[0][0]);
+        Assert.Equal((1_500, 0, 1_500), (ticket.CoinWin, ticket.GrandWin, ticket.TotalWin));
+    }
+
+    [Fact]
+    public void JsonCarriesTheJettisonAndThePolicyOnlyForAFreeTicket()
+    {
+        var free = FreeBase().ToJson();
+        var classic = ClassicBase().ToJson();
+
+        Assert.Contains("\"Jettison\":{\"Col\":0,\"Row\":0,\"Value\":250}", free);
+        Assert.Contains("\"Policy\":\"heuristic\"", free);
+        Assert.DoesNotContain("Jettison", classic);
+        Assert.DoesNotContain("Policy", classic);
+    }
+
+    [Fact]
     public void TheTicketCarriesWhatTheCallerGaveIt()
     {
         var ticket = Seeded("Static", 2);
@@ -144,7 +169,7 @@ public sealed class TicketTests
     [Fact]
     public void JsonWithAFieldTheTicketDoesNotHaveIsRefused()
     {
-        Assert.Throws<JsonException>(() => Ticket.FromJson("""{ "TotalWin": 0, "Policy": "optimal" }"""));
+        Assert.Throws<JsonException>(() => Ticket.FromJson("""{ "TotalWin": 0, "Sealed": [2] }"""));
     }
 
     [Fact]
