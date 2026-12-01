@@ -1,0 +1,70 @@
+@inject IJSRuntime JS
+@inject GameConfig Config
+
+<dialog @ref="dialog" class="math log" aria-labelledby="log-title">
+    <div class="math-head">
+        <h2 id="log-title">Log</h2>
+        <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+
+    <div class="math-body">
+        @if (Log.Runs == 0)
+        {
+            <p>No run has ended yet. A run ends when the balance reaches @Format.Credits(Run.Goal) or falls under @Format.Credits(Config.Bets.Min()).</p>
+        }
+        else
+        {
+            <dl class="log-facts">
+                <div><dt>Runs finished</dt><dd data-testid="log-runs">@Log.Runs</dd></div>
+                <div><dt>Goals reached</dt><dd data-testid="log-goals">@Log.Goals</dd></div>
+                <div><dt>Dives played</dt><dd data-testid="log-dives">@Format.Whole(Log.Dives)</dd></div>
+                <div>
+                    <dt>Best round</dt>
+                    @if (Log.Best is { } best)
+                    {
+                        <dd data-testid="log-best">@Format.Times(best.Multiple)×<span class="sub">@best.Dive, bet @Format.Credits(best.Bet)</span></dd>
+                    }
+                    else
+                    {
+                        <dd data-testid="log-best">None</dd>
+                    }
+                </div>
+            </dl>
+
+            <section aria-labelledby="last-title">
+                <h3 id="last-title">Last runs</h3>
+                <table>
+                    <caption class="sr-only">The last runs, newest first</caption>
+                    <thead>
+                        <tr>
+                            <td><span class="sr-only">Result</span></td>
+                            <th scope="col">Dives</th>
+                            <th scope="col">Returned</th>
+                            <th scope="col">Best round</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var run in Log.Last)
+                        {
+                            <tr>
+                                <th scope="row">@(run.End == RunEnd.Goal ? "Goal reached" : "Out of credits")</th>
+                                <td>@run.Dives</td>
+                                <td>@(run.Return is { } share ? Format.Percent(share, 1) : "—")</td>
+                                <td>@(run.Best is { } top ? $"{Format.Times(top.Multiple)}×" : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+    </div>
+</dialog>
+
+@code {
+    private ElementReference dialog;
+
+    [Parameter, EditorRequired] public Log Log { get; set; } = default!;
+
+    // The opener is the control to give focus back to when the log closes, if nothing had focus.
+    public async Task Open(ElementReference opener) => await JS.InvokeVoidAsync("lastBreath.openDialog", dialog, opener);
+}

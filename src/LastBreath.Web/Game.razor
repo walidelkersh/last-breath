@@ -59,7 +59,7 @@
             <p>Demo with play money. Nothing is paid out.</p>
             <details class="keys">
                 <summary>Keys</summary>
-                <p>1 to 3 choose a dive. S skips to the end of a round. M opens the math. Escape closes the math or this list. Space or Enter presses the button in focus.</p>
+                <p>1 to 3 choose a dive. S skips to the end of a round. M opens the math. Escape closes the math, the log or this list. Space or Enter presses the button in focus.</p>
             </details>
             <label class="toggle">
                 <input type="checkbox" checked="@reduceMotion" disabled="@systemReducesMotion" @onchange="ToggleMotion" />
@@ -67,11 +67,13 @@
                 @if (systemReducesMotion) { <span>(set by your system)</span> }
             </label>
             <span class="foot-buttons">
+                <button type="button" class="quiet" @ref="logButton" @onclick="OpenLog">Log</button>
                 <button type="button" class="quiet" disabled="@roundActive" @onclick="NewRun">New run</button>
             </span>
         </footer>
 
         <MathPanel @ref="math" Dives="Dives" Seed="lastSeed" SeedDiveId="@lastSeedDive" />
+        <LogPanel @ref="logPanel" Log="log" />
 
         <div class="sr-only" aria-live="polite" aria-atomic="true">@announcement</div>
     </div>
@@ -83,6 +85,7 @@
     private const string MotionKey = "lastbreath.reduce";
     private const string MathsKey = "lastbreath.maths";
     private const string RunKey = "lastbreath.run";
+    private const string LogKey = "lastbreath.log";
 
     private readonly Session session = new();
     private bool ready;
@@ -92,6 +95,7 @@
     private bool returned;
     private bool roundActive;
     private Run run = Run.Fresh;
+    private Log log = Log.Empty;
     private string selectedDive = "Classic";
     private decimal bet = 1.00m;
     private decimal roundBet;
@@ -103,7 +107,9 @@
     private string? lastSeedDive;
     private RoundView? roundView;
     private MathPanel? math;
+    private LogPanel? logPanel;
     private ElementReference mathButton;
+    private ElementReference logButton;
     private ElementReference balanceValue;
     private decimal countedFrom;
     private int balanceCountMs;
@@ -125,6 +131,7 @@
         if (ulong.TryParse(await JS.InvokeAsync<string?>("lastBreath.queryValue", "seed"), out var seed))
             fixedSeed = seed;
 
+        log = Log.Load(await JS.InvokeAsync<string?>("lastBreath.read", LogKey), Config);
         run = Run.Load(await JS.InvokeAsync<string?>("lastBreath.read", RunKey), Config);
         if (run.Pending > 0) await Save(run.Forfeit(smallestBet));
 
@@ -199,10 +206,16 @@
     }
 
     // Every change of the run goes through here. The balance is saved when a round starts, after the bet has left it, and again when the round
-    // settles, so that a reload in the middle of a round cannot refund it.
+    // settles, so that a reload in the middle of a round cannot refund it. A run that has ended also goes into the log, once.
     private async Task Save(Run next)
     {
         run = next;
+        if (run.Over)
+        {
+            run = run with { NewBest = log.Beats(run) };
+            log = log.Add(run);
+            await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
+        }
         await JS.InvokeVoidAsync("lastBreath.write", RunKey, run.Save());
     }
 
@@ -237,6 +250,11 @@
     private async Task OpenMath()
     {
         if (math is not null) await math.Open(maths ? mathButton : null);
+    }
+
+    private async Task OpenLog()
+    {
+        if (logPanel is not null) await logPanel.Open(logButton);
     }
 
     [JSInvokable]

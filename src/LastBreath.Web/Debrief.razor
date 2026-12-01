@@ -8,7 +8,7 @@
             <dt>Best round</dt>
             @if (Run.Best is { } best)
             {
-                <dd>@Format.Times(best.Multiple)× bet<span class="sub">@best.Dive</span></dd>
+                <dd>@Format.Times(best.Multiple)× bet<span class="sub">@best.Dive@(Run.NewBest ? ". New best." : "")</span></dd>
             }
             else
             {
