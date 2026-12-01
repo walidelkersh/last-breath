@@ -60,8 +60,9 @@ public sealed class Tally(int awardSteps)
     public Measure MeanSpinsAgainst(IExact exact) =>
         new(MeanSpins, exact.MeanSpins, Math.Sqrt(Math.Max(SpinVariance, 1.0 / Rounds) / Rounds));
 
+    // Naive play never jettisons, so its count has no spread; the variance is floored as for the spins.
     public Measure JettisonsAgainst(double exact) =>
-        new((double)Jettisons / Rounds, exact, Math.Sqrt(Variance(Jettisons, _jettisonSquares) / Rounds));
+        new((double)Jettisons / Rounds, exact, Math.Sqrt(Math.Max(Variance(Jettisons, _jettisonSquares), 1.0 / Rounds) / Rounds));
 
     public ChiSquare CratesAgainst(IExact exact) =>
         ChiSquare.Of(exact.FinalCrates.Select((chance, count) => (chance * Rounds, Crates[count])));

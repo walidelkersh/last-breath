@@ -39,10 +39,12 @@ public sealed class SimulatorTests(ITestOutputHelper output)
         Assert.Equal((Rounds, 0), (report.TicketsChecked, report.TicketsInvalid));
     }
 
-    // Seeds as for the engine-against-solver tests of Free.
+    // Seeds as for the engine-against-solver tests of Free. Naive play never jettisons, which once made
+    // its jettison check divide by a standard error of zero.
     [Theory]
     [InlineData(FreePolicy.Optimal, 404UL)]
     [InlineData(FreePolicy.Heuristic, 505UL)]
+    [InlineData(FreePolicy.Naive, 606UL)]
     public void AFreeRunPassesItsOwnChecksUnderAPolicy(string policy, ulong seed)
     {
         var report = Simulator.RunFree(Default, FreeSolver.Solve(Default, Default.Dives["Free"]), policy, Rounds, seed);
