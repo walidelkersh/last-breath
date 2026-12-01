@@ -23,32 +23,62 @@ public static class FreePolicy
     public static bool Jettison(Offer offer) => true;
 }
 
+// A Free round played one spin at a time, so a client can stop at an offer and wait for the answer.
+public sealed class FreeRound
+{
+    private readonly GameConfig _config;
+    private readonly DiveConfig _dive;
+    private readonly IRandomSource _random;
+    private readonly int _refill;
+
+    public FreeRound(GameConfig config, DiveConfig dive, IRandomSource random)
+    {
+        _refill = dive.RefillTo
+            ?? throw new ArgumentException("a free dive needs a refill value", nameof(dive));
+        JettisonsLeft = dive.JettisonLimit
+            ?? throw new ArgumentException("a free dive needs a jettison limit", nameof(dive));
+        (_config, _dive, _random) = (config, dive, random);
+        Round = new Round(config, dive);
+    }
+
+    public Round Round { get; }
+
+    public int JettisonsLeft { get; private set; }
+
+    // The offer the next spin waits on, or null when there is none: the clock is not on its last breath,
+    // no jettisons are left, the board holds no cash crate, or the round is over.
+    public Offer? Offer => !Round.IsOver && Round.Clock == 1 ? FreeDive.OfferOn(Round.Board, JettisonsLeft) : null;
+
+    // Plays the next spin, after the jettison if the answer to the offer was to jettison.
+    public void Spin(bool jettison)
+    {
+        if (Round.IsOver)
+            throw new InvalidOperationException("the round is over");
+        if (jettison && Offer is null)
+            throw new InvalidOperationException("there is no offer to jettison on");
+
+        // A jettison draws no random numbers, so the spin after it reads the stream as any spin does.
+        if (jettison)
+        {
+            Round.Jettison(FreeDive.LowestCash(Round.Board), _dive.JettisonRefillTo!.Value);
+            JettisonsLeft--;
+        }
+
+        var landed = Landing.Draw(_config, _dive, Round.Board, 0, _random);
+        foreach (var crate in landed)
+            Round.Board[crate.Index] = crate.Cell;
+        Round.EndTurn(landed.Count > 0 ? _refill : Round.Clock - 1);
+    }
+}
+
 public static class FreeDive
 {
     public static Round Play(GameConfig config, DiveConfig dive, IRandomSource random, Func<Offer, bool> jettison)
     {
-        var refill = dive.RefillTo
-            ?? throw new ArgumentException("a free dive needs a refill value", nameof(dive));
-        var left = dive.JettisonLimit
-            ?? throw new ArgumentException("a free dive needs a jettison limit", nameof(dive));
-        var round = new Round(config, dive);
-
-        while (!round.IsOver)
-        {
-            // A jettison draws no random numbers, so the spin after it reads the stream as any spin does.
-            if (round.Clock == 1 && OfferOn(round.Board, left) is { } offer && jettison(offer))
-            {
-                round.Jettison(LowestCash(round.Board), dive.JettisonRefillTo!.Value);
-                left--;
-            }
-
-            var landed = Landing.Draw(config, dive, round.Board, 0, random);
-            foreach (var crate in landed)
-                round.Board[crate.Index] = crate.Cell;
-            round.EndTurn(landed.Count > 0 ? refill : round.Clock - 1);
-        }
-
-        return round;
+        var free = new FreeRound(config, dive, random);
+        while (!free.Round.IsOver)
+            free.Spin(free.Offer is { } offer && jettison(offer));
+        return free.Round;
     }
 
     // Null when there is nothing to offer: no jettisons left, or no cash crate, since jackpot coins are never thrown away.

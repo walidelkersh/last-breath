@@ -116,14 +116,35 @@ public sealed class FreeSolverTests(ITestOutputHelper output)
         Assert.InRange(optimal.DeclinedShare, 0.20, 0.40);
     }
 
+    // Each offer is built the way the engine builds it, from a board: the cheapest crates, then crates
+    // worth 3x if the board holds more cash than jettisons left, or Minis if it holds no more cash.
+    [Fact]
+    public void TheBestPlayLookupGivesTheSolversAnswerAtEveryOfferAnEngineCanMake()
+    {
+        Assert.Equal(335, Solved.Decisions.Length);
+        Assert.All(Solved.Decisions, decision =>
+        {
+            var board = new Board();
+            var lowest = decision.Offer.Lowest;
+            var filler = lowest.Length < decision.Offer.JettisonsLeft ? new Cell(CellKind.Jackpot, 5_000) : new Cell(CellKind.Cash, 3_000);
+            for (var index = 0; index < decision.Offer.Crates; index++)
+                board[index] = index < lowest.Length ? new Cell(CellKind.Cash, lowest[index]) : filler;
+
+            var offer = FreeDive.OfferOn(board, decision.Offer.JettisonsLeft)!;
+
+            Assert.Same(decision, Solved.At(offer));
+            Assert.Equal(decision.Jettisons, Solved.BestPlay(offer));
+        });
+        Assert.Throws<ArgumentException>(() => Solved.At(new Offer(3, 2, [50, 100])));
+    }
+
     [Theory]
     [InlineData(FreePolicy.Optimal, 404UL)]
     [InlineData(FreePolicy.Heuristic, 505UL)]
     public void EngineAgreesWithTheExactSolve(string policy, ulong seed)
     {
         const int rounds = 200_000;
-        var table = Solved.Decisions.ToDictionary(decision => Key(decision.Offer), decision => decision.Jettisons);
-        Func<Offer, bool> answer = policy == FreePolicy.Optimal ? offer => table[Key(offer)] : FreePolicy.DumpTheCheapest;
+        var play = Engines.For("Free", policy);
         var figures = Solved.Policies[policy];
 
         var random = new Pcg32Random(seed);
@@ -132,7 +153,7 @@ public sealed class FreeSolverTests(ITestOutputHelper output)
         var crates = new long[Board.Size + 1];
         for (var round = 0; round < rounds; round++)
         {
-            var played = FreeDive.Play(Default, Free, random, answer);
+            var played = play(Default, Free, random);
             total += played.Award / 1000.0;
             if (played.Award > 0) hits++;
             crates[played.Board.Occupied]++;
@@ -148,8 +169,6 @@ public sealed class FreeSolverTests(ITestOutputHelper output)
         Assert.InRange(mean, figures.Rtp - 4 * meanError, figures.Rtp + 4 * meanError);
         Assert.InRange((double)hits / rounds, figures.HitFrequency - 4 * hitError, figures.HitFrequency + 4 * hitError);
         Assert.True(chiSquare.Passed);
-
-        static string Key(Offer offer) => $"{offer.Crates} {offer.JettisonsLeft} {string.Join(',', offer.Lowest)}";
     }
 
     // The same game solved over the whole composition of the board: how many crates of each tier it

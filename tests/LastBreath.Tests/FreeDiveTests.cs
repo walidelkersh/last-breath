@@ -210,6 +210,52 @@ public sealed class FreeDiveTests
         Assert.Equal(0, random.Remaining);
     }
 
+    [Fact]
+    public void ARoundPlayedOneSpinAtATimeWaitsAtEachOfferAndMatchesTheWholeRound()
+    {
+        // The answer comes from a list read only once the round has stopped at its offer, as a player's would.
+        foreach (var seed in Enumerable.Range(1, 300).Select(seed => (ulong)seed))
+        {
+            var whole = Play(new Pcg32Random(seed), FreePolicy.DumpTheCheapest);
+            var free = new FreeRound(Default, Default.Dives["Free"], new Pcg32Random(seed));
+            while (!free.Round.IsOver)
+            {
+                var offer = free.Offer;
+                if (offer is not null)
+                    Assert.Equal((1, free.JettisonsLeft), (free.Round.Clock, offer.JettisonsLeft));
+                free.Spin(offer is not null && FreePolicy.DumpTheCheapest(offer));
+            }
+
+            Assert.Equal(RoundText.Turns(whole), RoundText.Turns(free.Round));
+            Assert.Equal(RoundText.Cells(whole), RoundText.Cells(free.Round));
+        }
+    }
+
+    [Fact]
+    public void ASpinThatJettisonsWithNoOfferOrAfterTheEndIsRefused()
+    {
+        var free = new FreeRound(Default, Default.Dives["Free"], new ScriptedRandom(Rolls.Miss(45)));
+
+        Assert.Null(free.Offer);
+        Assert.Throws<InvalidOperationException>(() => free.Spin(true));
+        free.Spin(false);
+        free.Spin(false);
+        free.Spin(false);
+        Assert.True(free.Round.IsOver);
+        Assert.Throws<InvalidOperationException>(() => free.Spin(false));
+    }
+
+    [Fact]
+    public void TheEngineTableHasFreeWithBestPlayByDefaultAndRefusesAnUnknownPolicy()
+    {
+        var heuristic = Engines.For("Free", FreePolicy.Heuristic)(Default, Default.Dives["Free"], new Pcg32Random(1));
+        var best = Engines.For("Free")(Default, Default.Dives["Free"], new Pcg32Random(1));
+
+        Assert.Equal("0/2 500/3 0/2 1500/3 0/2 0/1 250/3(-250@4) 0/2 0/1 0/1(-250@7) 0/0", RoundText.Turns(heuristic));
+        Assert.True(best.IsOver);
+        Assert.Throws<ArgumentException>(() => Engines.For("Free", "greedy"));
+    }
+
     [Theory]
     [InlineData(250, true)]
     [InlineData(500, false)]

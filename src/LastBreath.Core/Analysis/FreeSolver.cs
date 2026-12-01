@@ -12,7 +12,7 @@ public sealed record PolicyFigures(
     double MeanSpins,
     double[] FinalCrates,
     double Offers,
-    double Jettisons)
+    double Jettisons) : IExact
 {
     public double Sd => Math.Sqrt(SecondMoment - Rtp * Rtp);
 
@@ -38,7 +38,29 @@ public sealed record FreeSolution(
     Decision[] Decisions,
     double CoinMean,
     double CoinVariance,
-    double ReachableMax);
+    double ReachableMax)
+{
+    private readonly Dictionary<string, Decision> _byOffer = Decisions.ToDictionary(decision => Key(decision.Offer));
+
+    // What each answer to this offer is worth, which is also the advice a client can show.
+    public Decision At(Offer offer) => _byOffer.TryGetValue(Key(offer), out var decision)
+        ? decision
+        : throw new ArgumentException($"no offer of {Key(offer)} in the solver's table", nameof(offer));
+
+    public bool BestPlay(Offer offer) => At(offer).Jettisons;
+
+    // The answer to every offer under a named policy.
+    public Func<Offer, bool> Answer(string policy) => policy switch
+    {
+        FreePolicy.Optimal => BestPlay,
+        FreePolicy.Heuristic => FreePolicy.DumpTheCheapest,
+        FreePolicy.Naive => FreePolicy.Keep,
+        FreePolicy.Always => FreePolicy.Jettison,
+        _ => throw new ArgumentException($"unknown policy '{policy}'", nameof(policy)),
+    };
+
+    private static string Key(Offer offer) => $"{offer.Crates} crates, {offer.JettisonsLeft} left, lowest {string.Join(',', offer.Lowest)}";
+}
 
 // State (n, o, j, L): crates on the board, breaths left, jettisons left, and the tiers of the lowest
 // min(j, cash crates) cash crates. At most j more crates can go, and each one is the lowest at the
