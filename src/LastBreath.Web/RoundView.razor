@@ -75,13 +75,20 @@
                                 <p class="plate-win"><strong data-testid="win">@Format.Credits(Settlement.Credits(outcome.Units, Bet))</strong> <span>credits</span></p>
                                 @if (Maths) { <p class="plate-times">@PlateTimes</p> }
                             }
-                            @if (!CanDiveAgain) { <p class="note">Not enough credits for another dive at this bet.</p> }
+                            @if (!CanDiveAgain && !RunOver) { <p class="note">Not enough credits for another dive at this bet.</p> }
                         </div>
                         @if (Maths && OddsLine is { } line) { <p class="odds">@line</p> }
                     </section>
                     <div class="actions">
-                        <button type="button" class="primary" disabled="@(!CanDiveAgain)" @onclick="DiveAgain">Dive again</button>
-                        <button type="button" @onclick="ChangeDive">Change dive</button>
+                        @if (RunOver)
+                        {
+                            <button type="button" class="primary" @onclick="ChangeDive">Continue</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="primary" disabled="@(!CanDiveAgain)" @onclick="DiveAgain">Dive again</button>
+                            <button type="button" @onclick="ChangeDive">Change dive</button>
+                        }
                     </div>
                 }
                 else
@@ -248,6 +255,9 @@
     [Parameter] public bool ReduceMotion { get; set; }
     [Parameter] public bool Maths { get; set; }
     [Parameter] public bool CanDiveAgain { get; set; }
+
+    // The round that has just settled ended the run, so the next step is the debrief and not another dive.
+    [Parameter] public bool RunOver { get; set; }
 
     // How long the number of the result counts up, which the header follows with the balance. Zero when it is shown at once.
     public int WinCountMs { get; private set; }

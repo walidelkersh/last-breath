@@ -193,12 +193,12 @@ test.describe("on a phone", () => {
     expect(await page.evaluate(() => [scrollY, document.querySelector("main")!.scrollTop])).toEqual([0, 0]);
   });
 
-  test("the header is one row, with the mark, the balance, the switch and Math in the maths view, and Reset balance is in the footer", async ({ page }) => {
+  test("the header is one row, with the mark, the balance and its goal bar, the switch and Math in the maths view, and New run is in the footer", async ({ page }) => {
     await open(page, "/", { maths: true });
     const box = async (target: Locator) => (await target.boundingBox())!;
     const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
     const title = await box(page.getByRole("heading", { name: "Last Breath" }));
-    const balance = await box(page.locator(".balance"));
+    const balance = await box(page.locator(".money"));
     const math = await box(page.getByRole("button", { name: "Math" }));
 
     expect(Math.abs(middle(title) - middle(balance))).toBeLessThan(10);
@@ -208,8 +208,8 @@ test.describe("on a phone", () => {
     expect(balance.x + balance.width).toBeLessThanOrEqual(switchBox.x);
     expect(switchBox.x + switchBox.width).toBeLessThanOrEqual(math.x);
     expect((await box(page.locator("header"))).height).toBeLessThan(75);
-    await expect(page.locator("footer").getByRole("button", { name: "Reset balance" })).toBeVisible();
-    await expect(page.locator("header").getByRole("button", { name: "Reset balance" })).toHaveCount(0);
+    await expect(page.locator("footer").getByRole("button", { name: "New run" })).toBeVisible();
+    await expect(page.locator("header").getByRole("button", { name: "New run" })).toHaveCount(0);
   });
 
   test("a tile shows only its value on the plate, and the word stays in its name and tooltip", async ({ page }) => {

@@ -280,6 +280,53 @@ main:has(> .select) {
     font-size: var(--text-lg);
 }
 
+/* The goal is a thin track beside the balance, filled to the share of the goal the balance has reached, with its number in small type above it.
+   Under 56rem there is no room for them side by side, so the goal goes under the balance and is as wide as the block. */
+.money {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+}
+
+.goal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: 6.5rem;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.goal-track {
+    display: block;
+    height: 0.3rem;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--control);
+    border-radius: 0.3rem;
+}
+
+.goal-track span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+
+@media (max-width: 55.99rem) {
+    .money {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .goal {
+        gap: 2px;
+        width: 100%;
+    }
+}
+
 /* The maths view is a switch: a track with a knob that sits right and fills with amber when it is on, and the state is also in its role. */
 .switch {
     display: inline-flex;
@@ -332,9 +379,14 @@ footer {
     font-size: var(--text-sm);
 }
 
+.foot-buttons {
+    display: flex;
+    gap: var(--s2);
+    margin-left: auto;
+}
+
 footer .quiet {
     min-height: 1.5rem;
-    margin-left: auto;
 }
 
 .keys summary {
@@ -1697,6 +1749,57 @@ picture img {
     accent-color: var(--accent);
 }
 
+/* The debrief takes the place of the dive selection when a run ends: the outcome, three facts and one button, in the middle of the water. */
+.debrief {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s5);
+    text-align: center;
+}
+
+.debrief h2 {
+    max-width: 24ch;
+    font-size: clamp(var(--text-xl), 0.9rem + 1.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.debrief-facts {
+    width: min(26rem, 100%);
+    padding: var(--s1) var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r3);
+    text-align: left;
+}
+
+.debrief-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding-block: var(--s3);
+}
+
+.debrief-facts > div + div {
+    border-top: 1px solid var(--line);
+}
+
+.debrief-facts dt {
+    color: var(--muted);
+}
+
+.debrief-facts dd {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: right;
+}
+
 dialog.math {
     width: min(58rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
@@ -2275,6 +2378,14 @@ code {
         font-size: var(--text-base);
     }
 
+    .money {
+        align-items: flex-end;
+    }
+
+    .goal {
+        text-align: right;
+    }
+
     .top button {
         padding-inline: 0.6rem;
     }
@@ -2431,7 +2542,8 @@ code {
 }
 
 /* Where there is no room for the name, the mark stands for it on the screen, and the heading keeps the name for a screen reader: on a phone
-   narrower than 24rem, in a round, where the bet takes its room, and in the maths view, where the Math button does. */
+   narrower than 24rem, in a round, where the bet takes its room, and in the maths view, where the Math button does. A phone on its side does the
+   same, because its header has no height for a second row of the goal. */
 @media (max-width: 23.99rem) {
     .brand-name {
         position: absolute;
@@ -2443,7 +2555,7 @@ code {
     }
 }
 
-@media (max-width: 39.99rem) {
+@media (max-width: 39.99rem), (min-width: 40rem) and (max-width: 55.99rem) and (max-height: 32rem) {
     .app.staged .brand-name,
     .app.maths .brand-name {
         position: absolute;
@@ -2614,6 +2726,45 @@ code {
 
     .app.maths {
         --fixed: 6.4rem;
+    }
+
+    /* The debrief keeps its button in view: the three facts stand in a row. */
+    .debrief {
+        gap: var(--s3);
+    }
+
+    .debrief-facts {
+        display: flex;
+        width: auto;
+        padding-block: 0;
+    }
+
+    .debrief-facts > div {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0;
+        padding: var(--s2) var(--s5);
+    }
+
+    .debrief-facts > div + div {
+        border-top: 0;
+        border-left: 1px solid var(--line);
+    }
+
+    .debrief-facts dd {
+        text-align: center;
+    }
+
+    /* The header has no height to spare, so the goal stands beside the balance, narrower. */
+    .money {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--s3);
+    }
+
+    .goal {
+        width: 4.5rem;
     }
 
     button {

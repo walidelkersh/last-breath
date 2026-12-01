@@ -11,7 +11,15 @@
         }
         <header class="top">
             <h1 class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#mark" /></svg><span class="brand-name">Last Breath</span></h1>
-            <p class="balance">Balance <strong data-testid="balance" @ref="balanceValue">@Format.Credits(balance)</strong></p>
+            <div class="money">
+                <p class="balance">Balance <strong data-testid="balance" @ref="balanceValue">@Format.Credits(run.Balance)</strong></p>
+                <div class="goal">
+                    <span class="goal-text">Goal @Format.Credits(Run.Goal)</span>
+                    <span class="goal-track" role="progressbar" aria-label="Progress to the goal" aria-valuemin="0" aria-valuemax="@Format.Number((double)Run.Goal)" aria-valuenow="@Format.Number(run.Progress * (double)Run.Goal)">
+                        <span style="width: @Format.Share(run.Progress)"></span>
+                    </span>
+                </div>
+            </div>
             @if (round is not null)
             {
                 <p class="balance">Bet <strong>@Format.Credits(roundBet)</strong></p>
@@ -28,18 +36,22 @@
         </header>
 
         <main>
-            @if (round is null)
+            @if (round is not null)
             {
-                <DiveSelect Dives="Dives" Bets="Config.Bets" Balance="balance" Maths="maths"
-                            Selected="@selectedDive" SelectedChanged="Pick"
-                            Bet="bet" BetChanged="PickBet"
-                            FocusDive="returned" OnDive="StartRound" />
+                <RoundView @ref="roundView" @key="roundNumber" Round="round" DiveId="@selectedDive" Bet="roundBet" Session="session" ReduceMotion="reduceMotion"
+                           Maths="maths" CanDiveAgain="run.Balance >= bet" RunOver="run.Over"
+                           Announce="Say" Finished="Settle" DiveAgain="StartRound" ChangeDive="ChangeDive" />
+            }
+            else if (run.Over)
+            {
+                <Debrief Run="run" OnNewRun="NewRun" />
             }
             else
             {
-                <RoundView @ref="roundView" @key="roundNumber" Round="round" DiveId="@selectedDive" Bet="roundBet" Session="session" ReduceMotion="reduceMotion"
-                           Maths="maths" CanDiveAgain="balance >= bet"
-                           Announce="Say" Finished="Settle" DiveAgain="StartRound" ChangeDive="ChangeDive" />
+                <DiveSelect Dives="Dives" Bets="Config.Bets" Balance="run.Balance" Maths="maths"
+                            Selected="@selectedDive" SelectedChanged="Pick"
+                            Bet="bet" BetChanged="PickBet"
+                            FocusDive="returned" OnDive="StartRound" />
             }
         </main>
 
@@ -54,7 +66,9 @@
                 Reduce motion
                 @if (systemReducesMotion) { <span>(set by your system)</span> }
             </label>
-            <button type="button" class="quiet" disabled="@roundActive" @onclick="ResetBalance">Reset balance</button>
+            <span class="foot-buttons">
+                <button type="button" class="quiet" disabled="@roundActive" @onclick="NewRun">New run</button>
+            </span>
         </footer>
 
         <MathPanel @ref="math" Dives="Dives" Seed="lastSeed" SeedDiveId="@lastSeedDive" />
@@ -68,7 +82,7 @@
     private const string BetKey = "lastbreath.bet";
     private const string MotionKey = "lastbreath.reduce";
     private const string MathsKey = "lastbreath.maths";
-    private const decimal StartingBalance = 1000.00m;
+    private const string RunKey = "lastbreath.run";
 
     private readonly Session session = new();
     private bool ready;
@@ -77,7 +91,7 @@
     private bool reduceMotionChoice;
     private bool returned;
     private bool roundActive;
-    private decimal balance = StartingBalance;
+    private Run run = Run.Fresh;
     private string selectedDive = "Classic";
     private decimal bet = 1.00m;
     private decimal roundBet;
@@ -95,6 +109,7 @@
     private int balanceCountMs;
 
     private bool reduceMotion => systemReducesMotion || reduceMotionChoice;
+    private decimal smallestBet => Config.Bets.Min();
 
     protected override async Task OnInitializedAsync()
     {
@@ -109,6 +124,9 @@
         // The tests use it to reach a Tank round that lands an air tank. Without it every round takes a fresh crypto seed.
         if (ulong.TryParse(await JS.InvokeAsync<string?>("lastBreath.queryValue", "seed"), out var seed))
             fixedSeed = seed;
+
+        run = Run.Load(await JS.InvokeAsync<string?>("lastBreath.read", RunKey), Config);
+        if (run.Pending > 0) await Save(run.Forfeit(smallestBet));
 
         systemReducesMotion = await JS.InvokeAsync<bool>("lastBreath.prefersReducedMotion");
         reduceMotionChoice = await JS.InvokeAsync<string?>("lastBreath.read", MotionKey) == "1";
@@ -135,7 +153,7 @@
         if (balanceCountMs == 0) return;
         var ms = balanceCountMs;
         balanceCountMs = 0;
-        await JS.InvokeVoidAsync("lastBreath.countUp", balanceValue, countedFrom, balance, ms);
+        await JS.InvokeVoidAsync("lastBreath.countUp", balanceValue, countedFrom, run.Balance, ms);
     }
 
     private async Task Pick(string id)
@@ -152,7 +170,7 @@
 
     private async Task StartRound()
     {
-        if (roundActive || balance < bet) return;
+        if (roundActive || run.Over || run.Balance < bet) return;
 
         var seed = fixedSeed is { } fixedStart
             ? unchecked(fixedStart + (ulong)roundNumber)
@@ -161,21 +179,31 @@
         lastSeedDive = selectedDive;
         round = Engines.For(selectedDive)(Config, Config.Dives[selectedDive], new Pcg32Random(seed));
         roundBet = bet;
-        balance -= bet;
         roundActive = true;
         returned = false;
         roundNumber++;
+        await Save(run.Begin(bet));
     }
 
     // A big win that plays out counts the balance up with its number, so the header never runs ahead of the result. A skipped round and
     // reduced motion credit it at once.
-    private void Settle(decimal win)
+    private async Task Settle(decimal win)
     {
+        var diveName = Dives.First(dive => dive.Id == selectedDive).Name;
         balanceCountMs = roundView?.WinCountMs ?? 0;
-        countedFrom = balance;
-        balance += win;
+        countedFrom = run.Balance;
         roundActive = false;
-        session.Add(Dives.First(dive => dive.Id == selectedDive).Name, roundBet, win);
+        session.Add(diveName, roundBet, win);
+        await Save(run.Settle(diveName, win, smallestBet));
+        if (run.Over) Say($"{announcement} {Debrief.Heading(run)}");
+    }
+
+    // Every change of the run goes through here. The balance is saved when a round starts, after the bet has left it, and again when the round
+    // settles, so that a reload in the middle of a round cannot refund it.
+    private async Task Save(Run next)
+    {
+        run = next;
+        await JS.InvokeVoidAsync("lastBreath.write", RunKey, run.Save());
     }
 
     private void ChangeDive()
@@ -184,11 +212,14 @@
         returned = true;
     }
 
-    private void ResetBalance()
+    // The run that is left is not recorded.
+    private async Task NewRun()
     {
-        balance = StartingBalance;
+        round = null;
+        returned = true;
         session.Clear();
-        Say($"Balance reset to {Format.Credits(balance)} credits.");
+        await Save(Run.Fresh);
+        Say($"New run. Balance {Format.Credits(run.Balance)} credits.");
     }
 
     private async Task ToggleMotion(ChangeEventArgs change)

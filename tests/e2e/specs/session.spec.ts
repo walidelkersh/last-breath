@@ -231,13 +231,13 @@ for (const viewport of [{ width: 1024, height: 700 }, { width: 1280, height: 800
   });
 }
 
-test("Reset balance clears the session", async ({ page }) => {
+test("New run clears the session", async ({ page }) => {
   await open(page, "/?seed=154", { maths: true });
   await diveButton(page).click();
   await skipRound(page);
   await expect(tally(page).rounds).toHaveText("1");
 
-  await page.getByRole("button", { name: "Reset balance" }).click();
+  await page.getByRole("button", { name: "New run" }).click();
 
   await expect(page.locator(".session")).toHaveCount(0);
   await expect(page.locator(".bars .bar")).toHaveCount(0);
@@ -248,8 +248,9 @@ test("the session is kept in memory only", async ({ page }) => {
   await diveButton(page).click();
   await skipRound(page);
 
+  // The run and the log are stored, but not the strip of rounds, which is what the session panel shows.
   const stored = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
-  expect(stored).not.toMatch(/session|round|21\.65/i);
+  expect(stored).not.toMatch(/session|recent/i);
   await page.reload();
   await diveButton(page).click();
   await expect(page.locator(".session")).toHaveCount(0);

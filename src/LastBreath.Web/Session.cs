@@ -21,7 +21,7 @@ public sealed record RoundResult(int Number, string Dive, decimal Bet, decimal W
     };
 }
 
-// What the page remembers about the rounds played since the page opened or the balance was last reset. It is not stored anywhere.
+// What the page remembers about the rounds played since the page opened or a new run began. It is not stored anywhere.
 public sealed class Session
 {
     public const int Shown = 12;

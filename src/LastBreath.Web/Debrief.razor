@@ -1,0 +1,36 @@
+<section class="debrief" aria-labelledby="debrief-title">
+    <h2 id="debrief-title">@Heading(Run)</h2>
+
+    <dl class="debrief-facts">
+        <div><dt>Dives played</dt><dd data-testid="debrief-dives">@Run.Dives</dd></div>
+        <div><dt>Returned</dt><dd>@(Run.Return is { } share ? Format.Percent(share, 1) : "—")<span class="sub">of the total bet</span></dd></div>
+        <div>
+            <dt>Best round</dt>
+            @if (Run.Best is { } best)
+            {
+                <dd>@Format.Times(best.Multiple)× bet<span class="sub">@best.Dive</span></dd>
+            }
+            else
+            {
+                <dd>None<span class="sub">No round paid.</span></dd>
+            }
+        </div>
+    </dl>
+
+    <button type="button" class="primary" @ref="newRunButton" aria-describedby="debrief-title" @onclick="OnNewRun">Start a new run</button>
+</section>
+
+@code {
+    private ElementReference newRunButton;
+
+    [Parameter, EditorRequired] public Run Run { get; set; } = default!;
+    [Parameter] public EventCallback OnNewRun { get; set; }
+
+    public static string Heading(Run run) =>
+        run.End == RunEnd.Goal ? $"You reached {Format.Credits(Run.Goal)}." : "You are out of credits.";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await newRunButton.FocusAsync(preventScroll: true);
+    }
+}
