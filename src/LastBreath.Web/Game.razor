@@ -206,13 +206,15 @@
         countedFrom = run.Balance;
         roundActive = false;
         session.Add(diveName, roundBet, win);
+        await Save(run.Settle(diveName, win, smallestBet));
+        if (run.Over) Say($"{announcement} {Debrief.Heading(run)}");
+
+        // After the run is saved: an await before it lets the page render with the win not yet in the balance, and the count-up of the header would miss it.
         if (roundFinds.Length > 0)
         {
             log = log.Record(selectedDive, roundFinds, DateTimeOffset.UtcNow);
             await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
         }
-        await Save(run.Settle(diveName, win, smallestBet));
-        if (run.Over) Say($"{announcement} {Debrief.Heading(run)}");
     }
 
     // Every change of the run goes through here. The balance is saved when a round starts, after the bet has left it, and again when the round
