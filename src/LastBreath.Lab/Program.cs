@@ -33,6 +33,10 @@ const string usage = """
           Searches the exact solver for the integer crate numerator that puts each dive closest to a
           96% RTP, Free under optimal play, and reports the old and new numerator. It does not change
           the config.
+      policy-gap
+          Solves Free Dive under its four policies and writes docs/free-dive.md from the template
+          scripts/templates/free-dive.md: what each answer to a jettison offer is worth, where best
+          play draws the line, and where its gain over never jettisoning comes from.
     """;
 
 if (args is ["-h" or "--help"])
@@ -55,6 +59,13 @@ if (args is ["export-pool", ..])
 
 if (args is ["tune", ..])
     return Tune();
+
+if (args is ["policy-gap"])
+{
+    File.WriteAllText(PolicyGap.Output, PolicyGap.Render(ConfigLoader.LoadDefault(), File.ReadAllText(PolicyGap.Template).ReplaceLineEndings("\n")));
+    Console.WriteLine($"wrote {PolicyGap.Output}");
+    return 0;
+}
 
 if (args.Length > 0)
     Console.Error.WriteLine($"unknown command: {args[0]}");

@@ -13,6 +13,7 @@ import json
 import math
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,12 +108,8 @@ def or_list(values):
     return " or ".join([", ".join(words[:-1]), words[-1]]) if len(words) > 1 else "".join(words)
 
 
-def load_dive(config, slug, key):
-    """Everything the documents say about one dive, with its closed forms checked against the report."""
-    spec = config["dives"][key]
-    solve = read_json(ROOT / "reports" / f"solve-{key.lower()}.json")
-    sim = read_json(ROOT / "reports" / f"simulate-{key.lower()}.json")
-    pool = read_pool(ROOT / "reports" / "pool" / key.lower() / "PoolReport.txt")
+def solve_facts(config, slug, spec, solve):
+    """What the documents say about one dive from its exact solve alone, with its coin law checked."""
     numerators = {entry["outcome"]: entry["numerator"] for entry in spec["landing"]}
     p = numerators["Crate"] / 1_000_000
     final = solve["final_crate_probabilities"]
@@ -123,6 +120,47 @@ def load_dive(config, slug, key):
     mean = sum(value * chance for value, chance in coins)
     agree(f"{slug} coin mean", solve["coin_mean"], mean)
     agree(f"{slug} coin variance", solve["coin_variance"], sum(chance * (value - mean) ** 2 for value, chance in coins))
+
+    e2 = solve["e_a2"]
+    # Free's Grand is too rare for one decimal, which would print its share of the RTP as nothing.
+    grand_share = grand * solve["grand_probability"] / solve["rtp"]
+    return {
+        "name": spec["name"],
+        "numerator": f"{numerators['Crate']:,}",
+        "p": f"{p:g}",
+        "clock": str(spec["startingClock"]),
+        "refill": str(spec.get("refillTo", "")),
+        "mu": fixed(solve["coin_mean"], 4),
+        "var": fixed(solve["coin_variance"], 4),
+        "rtp": percent(solve["rtp"], 4),
+        "rtp_long": percent(solve["rtp"], 6),
+        "gap": fixed(abs(solve["rtp"] - TARGET_RTP) * 100, 4),
+        "sd": fixed(solve["sd"], 2),
+        "sd_long": fixed(solve["sd"], 4),
+        "e2": fixed(e2, 4),
+        "hit": percent(solve["hit_frequency"], 2),
+        "hit_long": percent(solve["hit_frequency"], 4),
+        "nothing": percent(final[0], 2),
+        "spins": fixed(solve["mean_spins"], 2),
+        "spins_long": fixed(solve["mean_spins"], 6),
+        "crates": fixed(solve["mean_crates"], 2),
+        "crates_long": fixed(solve["mean_crates"], 4),
+        "grand_odds": whole(1 / solve["grand_probability"]),
+        "grand_p": f"{solve['grand_probability']:.4e}",
+        "grand_share_rtp": percent(grand_share, 1 if grand_share >= 0.001 else 2),
+        "grand_share_e2": percent(grand * grand * solve["grand_probability"] / e2, 1),
+        "max": whole(solve["reachable_max"]),
+    }
+
+
+def load_dive(config, slug, key):
+    """Everything the documents say about one dive, with its closed forms checked against the report."""
+    spec = config["dives"][key]
+    solve = read_json(ROOT / "reports" / f"solve-{key.lower()}.json")
+    sim = read_json(ROOT / "reports" / f"simulate-{key.lower()}.json")
+    pool = read_pool(ROOT / "reports" / "pool" / key.lower() / "PoolReport.txt")
+    p = next(entry["numerator"] for entry in spec["landing"] if entry["outcome"] == "Crate") / 1_000_000
+    final = solve["final_crate_probabilities"]
 
     clock = spec["startingClock"]
     limit = spec.get("tankLimit", 0)
@@ -139,43 +177,18 @@ def load_dive(config, slug, key):
     else:
         states = CELLS * sum(clock + most * used for used in range(limit + 1))
 
-    e2 = solve["e_a2"]
     seen = sim["final_crate_counts"][CELLS]
     expected = solve["grand_probability"] * sim["rounds"]
     mean_award = sim["mean_award"]
     low, high = pool["mean"][1:]
 
-    facts = {
-        "name": spec["name"],
-        "numerator": f"{numerators['Crate']:,}",
-        "p": f"{p:g}",
-        "clock": str(clock),
-        "refill": str(spec.get("refillTo", "")),
+    facts = solve_facts(config, slug, spec, solve)
+    facts |= {
         "tank_limit": str(limit),
         "tank_breaths": or_list(tank_values(spec)),
         "breath_ceiling": str(clock + most * limit),
         "states": str(states),
-        "mu": fixed(solve["coin_mean"], 4),
-        "var": fixed(solve["coin_variance"], 4),
-        "rtp": percent(solve["rtp"], 4),
-        "rtp_long": percent(solve["rtp"], 6),
-        "gap": fixed(abs(solve["rtp"] - TARGET_RTP) * 100, 4),
-        "sd": fixed(solve["sd"], 2),
-        "sd_long": fixed(solve["sd"], 4),
-        "e2": fixed(e2, 4),
-        "hit": percent(solve["hit_frequency"], 2),
-        "hit_long": percent(solve["hit_frequency"], 4),
-        "nothing": percent(final[0], 2),
-        "spins": fixed(solve["mean_spins"], 2),
-        "spins_long": fixed(solve["mean_spins"], 6),
         "spins_short": power_of_ten(clock - solve["mean_spins"]),
-        "crates": fixed(solve["mean_crates"], 2),
-        "crates_long": fixed(solve["mean_crates"], 4),
-        "grand_odds": whole(1 / solve["grand_probability"]),
-        "grand_p": f"{solve['grand_probability']:.4e}",
-        "grand_share_rtp": percent(grand * solve["grand_probability"] / solve["rtp"], 1),
-        "grand_share_e2": percent(grand * grand * solve["grand_probability"] / e2, 1),
-        "max": whole(solve["reachable_max"]),
         "rounds": whole(sim["rounds"]),
         "seed": str(sim["seed"]),
         "sim_rtp": percent(mean_award["simulated"], 4),
@@ -206,6 +219,54 @@ def load_dive(config, slug, key):
     return solve, sim, spec, facts
 
 
+POLICIES = [("optimal", "Best play"), ("heuristic", "Heuristic"), ("naive", "Naive"), ("always", "Always")]
+
+
+def load_free(config):
+    """Free Dive from its solve report, which holds four policies. Its figures are those of best play."""
+    spec = config["dives"]["Free"]
+    report = read_json(ROOT / "reports" / "solve-free.json")
+    policies = report["policies"]
+    solve = policies["optimal"] | {key: report[key] for key in ("reachable_max", "coin_mean", "coin_variance", "config_hash")}
+    facts = solve_facts(config, "free", spec, solve)
+
+    # Keeping 14 crates on the last breath is one spin of one cell, which fills the board with chance p.
+    p = Fraction(spec["landing"][0]["numerator"], 1_000_000)
+    for row in report["decisions"]:
+        if row["crates"] == CELLS - 1:
+            agree(f"free Keep at 14 crates as p (mu + Grand), {row['lowest']}", row["keep"],
+                  float(p * (Fraction(solve["coin_mean"]) + Fraction(config["grand"], 1000))))
+
+    # A state per crates, clock and jettisons left, and per list of the cheapest cash values, as long
+    # as the jettisons left allow: there are C(m + c, c) such lists of up to m values over c cash coins.
+    weights = config["weightTables"][spec["weightTable"]]
+    cash = sum(1 for weight in weights[:len(config["cashLadder"])] if weight)
+    clock = max(spec["startingClock"], spec["refillTo"], spec["jettisonRefillTo"])
+    states = sum(math.comb(min(j, n) + cash, cash) * clock for j in range(spec["jettisonLimit"] + 1) for n in range(CELLS))
+
+    facts |= {
+        "limit": str(spec["jettisonLimit"]),
+        "jettison_refill": str(spec["jettisonRefillTo"]),
+        "floor": face(next(units for units, weight in zip(config["cashLadder"], weights) if weight)),
+        "states": f"{states:,}",
+        "offers_states": str(len(report["decisions"])),
+        "declined": percent(policies["optimal"]["declined_share"], 1),
+        "offers": fixed(policies["optimal"]["offers"], 2),
+        "jettisons": fixed(policies["optimal"]["jettisons"], 2),
+        "naive_gap": fixed((policies["optimal"]["rtp"] - policies["naive"]["rtp"]) * 100, 2),
+    }
+    for name, _ in POLICIES:
+        facts[f"rtp_{name}"] = percent(policies[name]["rtp"], 4)
+    return solve, spec, facts, policies
+
+
+def policy_table(policies):
+    rows = [[label, percent(policies[name]["rtp"], 4), fixed(policies[name]["sd"], 2), percent(policies[name]["hit_frequency"], 2),
+             fixed(policies[name]["mean_spins"], 2), fixed(policies[name]["offers"], 3), fixed(policies[name]["jettisons"], 3),
+             percent(policies[name]["declined_share"], 1)] for name, label in POLICIES]
+    return table(["Policy", "RTP", "SD, in bets", "Hit frequency", "Mean spins", "Offers a round", "Jettisons a round", "Offers declined"], rows)
+
+
 def checks_table(sim):
     measures = [
         ("Mean award, as RTP", "mean_award", lambda x: percent(x, 4)),
@@ -227,6 +288,9 @@ def build(config):
         solves[slug], sims[slug], specs[slug], facts = load_dive(config, slug, key)
         names.update({f"{slug}.{name}": value for name, value in facts.items()})
         hashes |= {solves[slug]["config_hash"], sims[slug]["config_hash"]}
+    solves["free"], specs["free"], facts, policies = load_free(config)
+    names.update({f"free.{name}": value for name, value in facts.items()})
+    hashes.add(solves["free"]["config_hash"])
     if len(hashes) != 1:
         sys.exit("the solve and simulate reports come from different configs. Run scripts/reproduce.sh.")
     names["hash"] = hashes.pop()
@@ -239,12 +303,14 @@ def build(config):
     names["coins"] = coin_table(config)
     names["ladder"] = ladder_table(config)
     names["summary"] = summary_table(solves, sims, specs)
-    for slug, key in DIVES:
+    for slug in [slug for slug, _ in DIVES] + ["free"]:
         names[f"figures.{slug}"] = figures_table(names, slug)
         names[f"distribution.{slug}"] = distribution_table(solves[slug])
         names[f"landing.{slug}"] = landing_table(specs[slug])
         names[f"weights.{slug}"] = weight_table(config, specs[slug])
-        names[f"checks.{slug}"] = checks_table(sims[slug])
+        if slug in sims:
+            names[f"checks.{slug}"] = checks_table(sims[slug])
+    names["policies.free"] = policy_table(policies)
     return names
 
 
@@ -261,7 +327,8 @@ def ladder_table(config):
 
 
 def summary_table(solves, sims, specs):
-    columns = [slug for slug, _ in DIVES]
+    """One column per dive. Free's column is best play, and Free has no simulation yet."""
+    columns = [slug for slug, _ in DIVES] + ["free"]
     rows = [
         ("RTP, exact", lambda s, m: percent(s["rtp"], 4)),
         ("Standard deviation of a round, in bets", lambda s, m: fixed(s["sd"], 2)),
@@ -270,9 +337,10 @@ def summary_table(solves, sims, specs):
         ("Mean crates on the final board", lambda s, m: fixed(s["mean_crates"], 2)),
         ("Grand, 1 in", lambda s, m: whole(1 / s["grand_probability"])),
         ("Reachable maximum, in bets", lambda s, m: whole(s["reachable_max"])),
-        (f"RTP, simulated, {whole(sims['classic']['rounds'])} rounds, seed {sims['classic']['seed']}", lambda s, m: percent(m["mean_award"]["simulated"], 4)),
+        (f"RTP, simulated, {whole(sims['classic']['rounds'])} rounds, seed {sims['classic']['seed']}",
+         lambda s, m: percent(m["mean_award"]["simulated"], 4) if m else "not run yet"),
     ]
-    return table(["", *(specs[slug]["name"] for slug in columns)], [[label, *(show(solves[c], sims[c]) for c in columns)] for label, show in rows])
+    return table(["", *(specs[slug]["name"] for slug in columns)], [[label, *(show(solves[c], sims.get(c)) for c in columns)] for label, show in rows])
 
 
 def figures_table(names, slug):
