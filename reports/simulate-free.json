@@ -1,0 +1,681 @@
+{
+  "dive": "free",
+  "policies": {
+    "optimal": {
+      "dive": "free",
+      "rounds": 10000000,
+      "seed": 1,
+      "config_hash": "248FFF5892155A3FD5F5FED7FDAF7E6C0524ACE87A7D93F830015E8C68523D19",
+      "mean_award": {
+        "simulated": 0.9597201,
+        "exact": 0.9599630375928366,
+        "standard_error": 0.000977842985137844,
+        "critical": 2.5758293035488986,
+        "z": -0.248442333308165,
+        "within_three_se": true,
+        "low99": 0.9572013433846122,
+        "high99": 0.9622388566153878
+      },
+      "mean_award_by_batches": {
+        "simulated": 0.9597201,
+        "exact": 0.9599630375928366,
+        "standard_error": 0.0009609582535420075,
+        "critical": 2.626405457279879,
+        "z": -0.2528076448078995,
+        "within_three_se": true,
+        "low99": 0.9571962339986791,
+        "high99": 0.9622439660013208
+      },
+      "hit_frequency": {
+        "simulated": 0.5085336,
+        "exact": 0.5087048022412863,
+        "standard_error": 0.00015808991948190122,
+        "critical": 2.5758293035488986,
+        "z": -1.0829421752340485,
+        "within_three_se": true,
+        "low99": 0.5081263873528029,
+        "high99": 0.5089408126471971
+      },
+      "mean_spins": {
+        "simulated": 6.9759122,
+        "exact": 6.976773927239911,
+        "standard_error": 0.0013866233410921457,
+        "critical": 2.5758293035488986,
+        "z": -0.6214573304619847,
+        "within_three_se": true,
+        "low99": 6.97234049496503,
+        "high99": 6.97948390503497
+      },
+      "award_sd": 3.0922110270537644,
+      "exact_award_sd": 3.081897407209118,
+      "spin_variance": 19.227242900615447,
+      "final_crates": {
+        "statistic": 12.394224639547117,
+        "freedom": 14,
+        "limit": 36.123,
+        "passed": true
+      },
+      "final_crate_counts": [
+        4914664,
+        2008957,
+        1144422,
+        622021,
+        272491,
+        479376,
+        277927,
+        151221,
+        75101,
+        33788,
+        13567,
+        4732,
+        1386,
+        291,
+        52,
+        4
+      ],
+      "award": {
+        "statistic": 7.149797127233787,
+        "freedom": 11,
+        "limit": 31.264,
+        "passed": true
+      },
+      "award_buckets": [
+        {
+          "from": 0,
+          "to": 0,
+          "expected": 4915028,
+          "observed": 4914664
+        },
+        {
+          "from": 0.05,
+          "to": 0.5,
+          "expected": 1459249,
+          "observed": 1461765
+        },
+        {
+          "from": 0.55,
+          "to": 1,
+          "expected": 1079010,
+          "observed": 1079130
+        },
+        {
+          "from": 1.05,
+          "to": 1.5,
+          "expected": 640546,
+          "observed": 641088
+        },
+        {
+          "from": 1.55,
+          "to": 2,
+          "expected": 563985,
+          "observed": 562954
+        },
+        {
+          "from": 2.05,
+          "to": 2.5,
+          "expected": 378719,
+          "observed": 378158
+        },
+        {
+          "from": 2.55,
+          "to": 3,
+          "expected": 286456.99999999994,
+          "observed": 286039
+        },
+        {
+          "from": 3.05,
+          "to": 3.5,
+          "expected": 187606.99999999997,
+          "observed": 187142
+        },
+        {
+          "from": 3.55,
+          "to": 4,
+          "expected": 124747,
+          "observed": 125109
+        },
+        {
+          "from": 4.05,
+          "to": 5,
+          "expected": 159488.99999999997,
+          "observed": 158755
+        },
+        {
+          "from": 5.05,
+          "to": 6.5,
+          "expected": 115981,
+          "observed": 115834
+        },
+        {
+          "from": 6.55,
+          "to": 5000,
+          "expected": 89181.99999999988,
+          "observed": 89362
+        }
+      ],
+      "tickets_checked": 1000000,
+      "tickets_invalid": 0,
+      "first_invalid_ticket": null,
+      "policy": "optimal",
+      "reference_seed": 2,
+      "jettisons": {
+        "simulated": 0.7264924,
+        "exact": 0.7264172120899822,
+        "standard_error": 0.0002663948317269775,
+        "critical": 2.5758293035488986,
+        "z": 0.2822423750880947,
+        "within_three_se": true,
+        "low99": 0.7258062123861238,
+        "high99": 0.7271785876138763
+      },
+      "passed": true
+    },
+    "heuristic": {
+      "dive": "free",
+      "rounds": 10000000,
+      "seed": 1,
+      "config_hash": "248FFF5892155A3FD5F5FED7FDAF7E6C0524ACE87A7D93F830015E8C68523D19",
+      "mean_award": {
+        "simulated": 0.955476425,
+        "exact": 0.9556017355162867,
+        "standard_error": 0.0009911407135154491,
+        "critical": 2.5758293035488986,
+        "z": -0.12643060120319832,
+        "within_three_se": true,
+        "low99": 0.9529234157061865,
+        "high99": 0.9580294342938134
+      },
+      "mean_award_by_batches": {
+        "simulated": 0.955476425,
+        "exact": 0.9556017355162867,
+        "standard_error": 0.0008921284157398273,
+        "critical": 2.626405457279879,
+        "z": -0.14046242006853604,
+        "within_three_se": true,
+        "low99": 0.9531333340603064,
+        "high99": 0.9578195159396935
+      },
+      "hit_frequency": {
+        "simulated": 0.5085143,
+        "exact": 0.5087048022412863,
+        "standard_error": 0.00015808991948190122,
+        "critical": 2.5758293035488986,
+        "z": -1.205024595563606,
+        "within_three_se": true,
+        "low99": 0.5081070873528029,
+        "high99": 0.5089215126471971
+      },
+      "mean_spins": {
+        "simulated": 7.1612472,
+        "exact": 7.162583067331866,
+        "standard_error": 0.0014722905116902544,
+        "critical": 2.5758293035488986,
+        "z": -0.9073394966950749,
+        "within_three_se": true,
+        "low99": 7.1574548309566515,
+        "high99": 7.165039569043349
+      },
+      "award_sd": 3.134262136433252,
+      "exact_award_sd": 3.099544591785243,
+      "spin_variance": 21.67639350813151,
+      "final_crates": {
+        "statistic": 16.75263140185977,
+        "freedom": 14,
+        "limit": 36.123,
+        "passed": true
+      },
+      "final_crate_counts": [
+        4914857,
+        2008451,
+        1145445,
+        726373,
+        484802,
+        315904,
+        194742,
+        110328,
+        56610,
+        26461,
+        10914,
+        3727,
+        1100,
+        246,
+        35,
+        5
+      ],
+      "award": {
+        "statistic": 9.675326584407298,
+        "freedom": 11,
+        "limit": 31.264,
+        "passed": true
+      },
+      "award_buckets": [
+        {
+          "from": 0,
+          "to": 0,
+          "expected": 4915445,
+          "observed": 4914857
+        },
+        {
+          "from": 0.05,
+          "to": 0.5,
+          "expected": 1458967,
+          "observed": 1461418
+        },
+        {
+          "from": 0.55,
+          "to": 1,
+          "expected": 1112714,
+          "observed": 1114130
+        },
+        {
+          "from": 1.05,
+          "to": 1.5,
+          "expected": 665207.9999999999,
+          "observed": 664642
+        },
+        {
+          "from": 1.55,
+          "to": 2,
+          "expected": 554274,
+          "observed": 552971
+        },
+        {
+          "from": 2.05,
+          "to": 2.5,
+          "expected": 348552,
+          "observed": 347897
+        },
+        {
+          "from": 2.55,
+          "to": 3,
+          "expected": 277595,
+          "observed": 277488
+        },
+        {
+          "from": 3.05,
+          "to": 3.5,
+          "expected": 178249,
+          "observed": 178860
+        },
+        {
+          "from": 3.55,
+          "to": 4,
+          "expected": 122611,
+          "observed": 122053
+        },
+        {
+          "from": 4.05,
+          "to": 5,
+          "expected": 155734,
+          "observed": 155068
+        },
+        {
+          "from": 5.05,
+          "to": 6.5,
+          "expected": 119095.00000000001,
+          "observed": 119308
+        },
+        {
+          "from": 6.55,
+          "to": 5000,
+          "expected": 91555.99999999991,
+          "observed": 91308
+        }
+      ],
+      "tickets_checked": 1000000,
+      "tickets_invalid": 0,
+      "first_invalid_ticket": null,
+      "policy": "heuristic",
+      "reference_seed": 2,
+      "jettisons": {
+        "simulated": 0.8394002,
+        "exact": 0.8394599117237157,
+        "standard_error": 0.0002797418421501257,
+        "critical": 2.5758293035488986,
+        "z": -0.21345295811563303,
+        "within_three_se": true,
+        "low99": 0.838679632765561,
+        "high99": 0.8401207672344391
+      },
+      "passed": true
+    },
+    "naive": {
+      "dive": "free",
+      "rounds": 10000000,
+      "seed": 1,
+      "config_hash": "248FFF5892155A3FD5F5FED7FDAF7E6C0524ACE87A7D93F830015E8C68523D19",
+      "mean_award": {
+        "simulated": 0.918059725,
+        "exact": 0.9180376427887109,
+        "standard_error": 0.0008661437278412793,
+        "critical": 2.5758293035488986,
+        "z": 0.025494857930926138,
+        "within_three_se": true,
+        "low99": 0.9158286866047414,
+        "high99": 0.9202907633952586
+      },
+      "mean_award_by_batches": {
+        "simulated": 0.918059725,
+        "exact": 0.9180376427887109,
+        "standard_error": 0.0007690350488976954,
+        "critical": 2.626405457279879,
+        "z": 0.0287141806094897,
+        "within_three_se": true,
+        "low99": 0.9160399271507356,
+        "high99": 0.9200795228492644
+      },
+      "hit_frequency": {
+        "simulated": 0.6327888,
+        "exact": 0.6328793300267177,
+        "standard_error": 0.0001524280432373422,
+        "critical": 2.5758293035488986,
+        "z": -0.5939197590872368,
+        "within_three_se": true,
+        "low99": 0.6323961713795466,
+        "high99": 0.6331814286204535
+      },
+      "mean_spins": {
+        "simulated": 5.6182889,
+        "exact": 5.618582224488918,
+        "standard_error": 0.0009853315029478636,
+        "critical": 2.5758293035488986,
+        "z": -0.2976911709825044,
+        "within_three_se": true,
+        "low99": 5.615750854240996,
+        "high99": 5.620826945759003
+      },
+      "award_sd": 2.738986961047438,
+      "exact_award_sd": 2.769776910684549,
+      "spin_variance": 9.708781707014959,
+      "final_crates": {
+        "statistic": 19.126589659369575,
+        "freedom": 14,
+        "limit": 36.123,
+        "passed": true
+      },
+      "final_crate_counts": [
+        3672112,
+        2115863,
+        1540228,
+        1056216,
+        689581,
+        427375,
+        247775,
+        135330,
+        67495,
+        30025,
+        12171,
+        4224,
+        1256,
+        310,
+        38,
+        1
+      ],
+      "award": {
+        "statistic": 9.835991262307195,
+        "freedom": 11,
+        "limit": 31.264,
+        "passed": true
+      },
+      "award_buckets": [
+        {
+          "from": 0,
+          "to": 0,
+          "expected": 3673404,
+          "observed": 3672112
+        },
+        {
+          "from": 0.05,
+          "to": 0.25,
+          "expected": 1274102,
+          "observed": 1276413
+        },
+        {
+          "from": 0.3,
+          "to": 0.5,
+          "expected": 1087644,
+          "observed": 1087673
+        },
+        {
+          "from": 0.55,
+          "to": 0.75,
+          "expected": 694063.9999999999,
+          "observed": 694523
+        },
+        {
+          "from": 0.8,
+          "to": 1,
+          "expected": 685819,
+          "observed": 686824
+        },
+        {
+          "from": 1.05,
+          "to": 1.25,
+          "expected": 489997,
+          "observed": 490003
+        },
+        {
+          "from": 1.3,
+          "to": 1.5,
+          "expected": 384062,
+          "observed": 384657
+        },
+        {
+          "from": 1.55,
+          "to": 2,
+          "expected": 546626,
+          "observed": 544191
+        },
+        {
+          "from": 2.05,
+          "to": 2.5,
+          "expected": 370264.99999999994,
+          "observed": 370538
+        },
+        {
+          "from": 2.55,
+          "to": 3.25,
+          "expected": 333084,
+          "observed": 332558
+        },
+        {
+          "from": 3.3,
+          "to": 4.5,
+          "expected": 244086.00000000003,
+          "observed": 243796
+        },
+        {
+          "from": 4.55,
+          "to": 5000,
+          "expected": 216846.9999999998,
+          "observed": 216712
+        }
+      ],
+      "tickets_checked": 1000000,
+      "tickets_invalid": 0,
+      "first_invalid_ticket": null,
+      "policy": "naive",
+      "reference_seed": 2,
+      "jettisons": {
+        "simulated": 0,
+        "exact": 0,
+        "standard_error": 1E-07,
+        "critical": 2.5758293035488986,
+        "z": 0,
+        "within_three_se": true,
+        "low99": -2.5758293035488986E-07,
+        "high99": 2.5758293035488986E-07
+      },
+      "passed": true
+    },
+    "always": {
+      "dive": "free",
+      "rounds": 10000000,
+      "seed": 1,
+      "config_hash": "248FFF5892155A3FD5F5FED7FDAF7E6C0524ACE87A7D93F830015E8C68523D19",
+      "mean_award": {
+        "simulated": 0.82988,
+        "exact": 0.830151416315468,
+        "standard_error": 0.0010233782601219875,
+        "critical": 2.5758293035488986,
+        "z": -0.2652160262185522,
+        "within_three_se": true,
+        "low99": 0.8272439522889629,
+        "high99": 0.832516047711037
+      },
+      "mean_award_by_batches": {
+        "simulated": 0.82988,
+        "exact": 0.830151416315468,
+        "standard_error": 0.0010257338626908578,
+        "critical": 2.626405457279879,
+        "z": -0.26460695638534315,
+        "within_three_se": true,
+        "low99": 0.8271860069853119,
+        "high99": 0.832573993014688
+      },
+      "hit_frequency": {
+        "simulated": 0.3909254,
+        "exact": 0.3910975456604685,
+        "standard_error": 0.00015431793655917844,
+        "critical": 2.5758293035488986,
+        "z": -1.115525935006982,
+        "within_three_se": true,
+        "low99": 0.39052790333694765,
+        "high99": 0.3913228966630523
+      },
+      "mean_spins": {
+        "simulated": 7.6951821,
+        "exact": 7.697445707233709,
+        "standard_error": 0.0015233046861444614,
+        "critical": 2.5758293035488986,
+        "z": -1.4859845533844225,
+        "within_three_se": true,
+        "low99": 7.691258327151196,
+        "high99": 7.699105872848804
+      },
+      "award_sd": 3.236206209885746,
+      "exact_award_sd": 3.1935765570777517,
+      "spin_variance": 23.20457166829676,
+      "final_crates": {
+        "statistic": 11.148075064121695,
+        "freedom": 14,
+        "limit": 36.123,
+        "passed": true
+      },
+      "final_crate_counts": [
+        6090746,
+        1017426,
+        880316,
+        703736,
+        516055,
+        347215,
+        214791,
+        121489,
+        62166,
+        28753,
+        11738,
+        4059,
+        1216,
+        248,
+        40,
+        6
+      ],
+      "award": {
+        "statistic": 9.477366939792622,
+        "freedom": 11,
+        "limit": 31.264,
+        "passed": true
+      },
+      "award_buckets": [
+        {
+          "from": 0,
+          "to": 0,
+          "expected": 6089601.999999999,
+          "observed": 6090746
+        },
+        {
+          "from": 0.05,
+          "to": 0.25,
+          "expected": 359046,
+          "observed": 358917
+        },
+        {
+          "from": 0.3,
+          "to": 0.5,
+          "expected": 521307,
+          "observed": 522398
+        },
+        {
+          "from": 0.55,
+          "to": 1,
+          "expected": 790746,
+          "observed": 790581
+        },
+        {
+          "from": 1.05,
+          "to": 1.25,
+          "expected": 291723,
+          "observed": 291565
+        },
+        {
+          "from": 1.3,
+          "to": 1.5,
+          "expected": 296232,
+          "observed": 296729
+        },
+        {
+          "from": 1.55,
+          "to": 2,
+          "expected": 453889,
+          "observed": 452565
+        },
+        {
+          "from": 2.05,
+          "to": 2.5,
+          "expected": 318249.00000000006,
+          "observed": 318702
+        },
+        {
+          "from": 2.55,
+          "to": 3,
+          "expected": 236453.99999999997,
+          "observed": 235791
+        },
+        {
+          "from": 3.05,
+          "to": 3.75,
+          "expected": 220261,
+          "observed": 220915
+        },
+        {
+          "from": 3.8,
+          "to": 5,
+          "expected": 219947,
+          "observed": 218706
+        },
+        {
+          "from": 5.05,
+          "to": 5000,
+          "expected": 202543.99999999985,
+          "observed": 202385
+        }
+      ],
+      "tickets_checked": 1000000,
+      "tickets_invalid": 0,
+      "first_invalid_ticket": null,
+      "policy": "always",
+      "reference_seed": 2,
+      "jettisons": {
+        "simulated": 1.1133775,
+        "exact": 1.1136686008563117,
+        "standard_error": 0.0002894793820450884,
+        "critical": 2.5758293035488986,
+        "z": -1.0056013463039895,
+        "within_three_se": true,
+        "low99": 1.1126318505249548,
+        "high99": 1.114123149475045
+      },
+      "passed": true
+    }
+  }
+}

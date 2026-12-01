@@ -17,10 +17,10 @@ public static class Tuner
         var old = dive.Landing[crate].Numerator;
         var room = GameConfig.LandingDenominator - dive.Landing.Sum(entry => entry.Numerator) + old;
 
-        double Rtp(int numerator) => Solvers.Solve(id, config, dive with
+        double Rtp(int numerator) => Solvers.Rtp(id, config, dive with
         {
             Landing = [.. dive.Landing.Select((entry, at) => at == crate ? entry with { Numerator = numerator } : entry)],
-        }).Rtp;
+        });
 
         if (Rtp(room) < Target)
             throw new InvalidOperationException($"no crate numerator takes {id} to the target RTP");

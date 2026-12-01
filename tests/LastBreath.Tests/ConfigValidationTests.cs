@@ -155,4 +155,12 @@ public sealed class ConfigValidationTests
 
         Assert.Contains("no tank limit", Rejection(config));
     }
+
+    [Fact]
+    public void DiveThatJettisonsNeedsAClockToSetAfterAJettison()
+    {
+        var config = WithDive("Free", Default.Dives["Free"] with { JettisonRefillTo = null });
+
+        Assert.Contains("no refill after a jettison", Rejection(config));
+    }
 }

@@ -18,6 +18,7 @@ public sealed class RoundTests
     [InlineData("Classic", 3)]
     [InlineData("Static", 6)]
     [InlineData("Tank", 4)]
+    [InlineData("Free", 3)]
     public void RoundStartsEmptyWithTheDivesClock(string dive, int clock)
     {
         var round = NewRound(dive);

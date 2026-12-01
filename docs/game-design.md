@@ -3,11 +3,11 @@
 
 Last Breath is a hold-and-spin game with no base game. A bet buys one dive, which is a complete hold-and-spin round on a board of five columns and three rows. The board starts empty. There are no reels, paylines or bonus to trigger, so the round you pay for is the whole game. The theme is deep-sea salvage: a coin is a cargo crate, a respin is a breath of oxygen, and the clock counts the breaths you have left.
 
-I have built three dives, Classic, Drift and Tank. They all return about 96% of the bet in the long run, and they differ in how long a round lasts and how much it swings. The maths is in [math.md](math.md) and the exact figures are in [par-sheet.md](par-sheet.md). The numbers in this document are written by `scripts/generate_docs.py` from the config and the reports.
+I have built four dives, Classic, Drift, Tank and Free, and the client plays the first three so far. They all return about 96% of the bet in the long run, Free with best play, and they differ in how long a round lasts and how much it swings. The maths is in [math.md](math.md) and the exact figures are in [par-sheet.md](par-sheet.md). The numbers in this document are written by `scripts/generate_docs.py` from the config and the reports.
 
 ## How a round plays
 
-A round starts with an empty board and the dive's starting clock. On each spin every empty cell draws once. It lands a crate with a small chance or stays empty. A crate that lands stays in its cell until the round ends. After the spin the dive's clock rule runs, and that rule is the only thing that sets the dives apart. The round ends when the board is full or the clock reaches zero. If the board fills, any breaths left are lost.
+A round starts with an empty board and the dive's starting clock. On each spin every empty cell draws once. It lands a crate with a small chance or stays empty. A crate that lands stays in its cell until the round ends. After the spin the dive's clock rule runs. The clock rules, the coin tables and Free's choice to jettison a crate are what set the dives apart. The round ends when the board is full or the clock reaches zero. If the board fills, any breaths left are lost.
 
 The award is the sum of the coins on the board, plus the Grand if the board is full. It is paid once, at the end of the round. The bet is chosen before the round and stays fixed. The bets are 0.20, 0.40, 1.00, 2.00, 4.00, 10.00 credits.
 
@@ -34,7 +34,7 @@ A crate holds one coin. The coin is drawn from a weight table, and each dive use
 
 The Grand is not a coin. It is a prize of 1,000 bets that is paid on top of the board when all 15 cells are full. No award can pass 5,000 bets, and the largest award that can happen is 2,500 bets in Classic and Tank and 1,300 in Drift, so the cap never applies. The weight tables are in [par-sheet.md](par-sheet.md).
 
-## The three dives
+## The dives
 
 **Classic Dive.** The clock starts at 3 breaths. Whenever at least one crate lands, the clock goes back to 3. A spin that lands nothing costs one breath, so the round ends after 3 dead spins in a row. Each crate is a relief because it refills the air. A round pays nothing in 21.03% of cases.
 
@@ -42,30 +42,34 @@ The Grand is not a coin. It is a prize of 1,000 bets that is paid on top of the 
 
 **Tank Dive.** The clock starts at 4 breaths and nothing refills it, so every spin costs one. Air tanks land in empty cells like crates but hold no coin. A tank adds 1, 2 or 3 breaths and clears from its cell in the same spin. A round takes at most 3 tanks, and a tank drawn after the third counts as nothing. A round is short, about 5.01 spins, and a tank that lands on the last breath can save it.
 
-|  | Classic Dive | Drift Dive | Tank Dive |
-| --- | ---: | ---: | ---: |
-| RTP, exact | 96.0019% | 96.0004% | 96.0004% |
-| Standard deviation of a round, in bets | 6.29 | 1.54 | 4.41 |
-| Hit frequency | 78.97% | 99.95% | 99.86% |
-| Mean spins | 7.40 | 6.00 | 5.01 |
-| Mean crates on the final board | 3.13 | 6.01 | 5.74 |
-| Grand, 1 in | 32,541 | 904,262 | 65,370 |
-| Reachable maximum, in bets | 2,500 | 1,300 | 2,500 |
-| RTP, simulated, 10,000,000 rounds, seed 1 | 96.2052% | 96.0002% | 96.1743% |
+**Free Dive.** The Classic clock, with one choice inside the round. When the clock is down to its last breath, the player may throw away the cheapest cash crate on the board for one more breath, up to 2 times a round. Jackpot coins are never thrown away. The coins come from the heavy table, whose cheapest crate is worth 0.25x, close to what one more breath is worth, so the choice is a real one. Best play keeps 34.1% of the offers it meets and returns 95.9963%, against 91.8038% for a player who never jettisons. The crates are fewer and bigger than in Classic, and a round pays nothing in 49.13% of cases. [free-dive.md](free-dive.md) has the value of each answer at every offer.
 
-Standard deviation orders the dives as Drift, Tank and Classic, from lowest to highest. The client labels them Low, Low to medium and Medium in that order.
+|  | Classic Dive | Drift Dive | Tank Dive | Free Dive |
+| --- | ---: | ---: | ---: | ---: |
+| RTP, exact | 96.0019% | 96.0004% | 96.0004% | 95.9963% |
+| Standard deviation of a round, in bets | 6.29 | 1.54 | 4.41 | 3.08 |
+| Hit frequency | 78.97% | 99.95% | 99.86% | 50.87% |
+| Mean spins | 7.40 | 6.00 | 5.01 | 6.98 |
+| Mean crates on the final board | 3.13 | 6.01 | 5.74 | 1.35 |
+| Grand, 1 in | 32,541 | 904,262 | 65,370 | 2,624,299 |
+| Reachable maximum, in bets | 2,500 | 1,300 | 2,500 | 2,500 |
+| RTP, simulated, 10,000,000 rounds, seed 1 | 96.2052% | 96.0002% | 96.1743% | 95.9720% |
+
+The Free Dive column is best play. Standard deviation orders the dives as Drift, Free, Tank and Classic, from lowest to highest. The client labels Drift, Tank and Classic Low, Low to medium and Medium.
 
 ## The Grand
 
-A full board needs all 15 cells filled, and a cell fills only when a crate happens to land on it. The Grand comes about 1 round in 32,541 in Classic, 1 in 65,370 in Tank and 1 in 904,262 in Drift. It adds only 3.2%, 1.6% and 0.1% of the RTP, so it is a small part of the return. It is a large part of the swing. The term it adds to $E[A^2]$ is 75.8% of the total in Classic and 75.1% in Tank, against 33.7% in Drift, which is why Classic and Tank swing so much even though most rounds are small.
+A full board needs all 15 cells filled, and a cell fills only when a crate happens to land on it. The Grand comes about 1 round in 32,541 in Classic, 1 in 65,370 in Tank, 1 in 904,262 in Drift and 1 in 2,624,299 in Free. It adds only 3.2%, 1.6%, 0.1% and 0.04% of the RTP, so it is a small part of the return. It is a large part of the swing. The term it adds to $E[A^2]$ is 75.8% of the total in Classic and 75.1% in Tank, against 33.7% in Drift, which is why Classic and Tank swing so much even though most rounds are small.
 
 ## Design notes
 
-Boards are sparse by design. Every bet buys a whole round, so the round itself has to return about 96% of the bet. The average coin is worth 0.2970, 0.1595 and 0.1645 of the bet in the three dives, far below one bet, and a final board holds on average only 3.13, 6.01 and 5.74 crates out of 15 cells. Busy boards would pay far more than the bet. A hold-and-spin feature that follows a base game can afford busy boards, because it is only part of the return. Here it is all of it, so the chance that a cell fills is small.
+Boards are sparse by design. Every bet buys a whole round, so the round itself has to return about 96% of the bet. The average coin is worth 0.2970, 0.1595, 0.1645 and 0.5496 of the bet in Classic, Drift, Tank and Free, far below one bet, and a final board holds on average only 3.13, 6.01, 5.74 and 1.35 crates out of 15 cells. Busy boards would pay far more than the bet. A hold-and-spin feature that follows a base game can afford busy boards, because it is only part of the return. Here it is all of it, so the chance that a cell fills is small.
 
-The one number I tuned is each dive's crate chance. It is frozen at the integer, out of 1,000,000, that puts the exact RTP closest to 96%, and a test checks that no neighbouring integer is closer. The ladder, the shapes of the weight tables, the Grand, the clock rules and the tank limit are design choices that I made and did not derive.
+The one number I tuned is each dive's crate chance. It is frozen at the integer, out of 1,000,000, that puts the exact RTP closest to 96%, for Free under best play, and a test checks that no neighbouring integer is closer. The ladder, the shapes of the weight tables, the Grand, the clock rules and the tank limit are design choices that I made and did not derive.
 
-A round starts on an empty board, so a round can pay nothing. That happens in 21.03% of Classic rounds, 0.05% of Drift rounds and 0.14% of Tank rounds. I chose this over placing starting coins on the board, because those coins would need a draw of their own, and that draw would be a hidden base game.
+A round starts on an empty board, so a round can pay nothing. That happens in 21.03% of Classic rounds, 0.05% of Drift rounds, 0.14% of Tank rounds and 49.13% of Free rounds with best play, where a jettison can also empty the board. I chose this over placing starting coins on the board, because those coins would need a draw of their own, and that draw would be a hidden base game.
+
+A jettison is a real choice only when the crate it costs is worth about as much as the breath it buys. That is why Free has a coin table of its own, the heavy table, with no crate below 0.25x. [free-dive.md](free-dive.md) shows where the line falls.
 
 The tank limit is a rule and also a convenience for the maths. Without it a tank that adds one breath can leave a state unchanged, and the exact solve would need a linear system on an unbounded state space. [math.md](math.md) explains this under Tank.
 
@@ -87,4 +91,4 @@ The page itself never scrolls. From a phone to a wide screen the selection and t
 
 The dive cards of the maths view and the Math panel read their figures from the reports when the site is built, so they show the numbers in [par-sheet.md](par-sheet.md). The Math panel also shows the seed of the most recent round, and `lab play --dive <dive> --seed <seed>` replays that round in the console. Opening the site with `?seed=<number>` makes the rounds repeatable, which the browser tests use.
 
-The browser tests run in Chromium by default, and setting `E2E_BROWSERS=all` runs them in Firefox and in WebKit, the engine behind Safari, where they pass as well. I have not tried the client on a real Mac or iPhone, and I have not tried it with a screen reader. Free, Wreck and Crew are not built, and nothing in this repository computes them.
+The browser tests run in Chromium by default, and setting `E2E_BROWSERS=all` runs them in Firefox and in WebKit, the engine behind Safari, where they pass as well. I have not tried the client on a real Mac or iPhone, and I have not tried it with a screen reader. Free is built, solved and checked, but the client does not offer it yet. Wreck and Crew are not built, and nothing in this repository computes them.

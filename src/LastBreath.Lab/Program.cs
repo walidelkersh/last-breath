@@ -12,24 +12,36 @@ const string usage = """
     usage: lab <command>
 
     commands:
-      play --dive <classic|static|tank> --seed <number>
-          Plays one round and prints every spin. Static is the Drift dive.
+      play --dive <classic|static|tank|free> --seed <number> [--policy <optimal|heuristic|naive|always>]
+          Plays one round and prints every spin. Static is the Drift dive. Free answers each
+          jettison offer by the policy, best play by default.
           Amounts are units, where one unit is a thousandth of the bet.
-      solve --dive <classic,static,tank> | --all
+      solve --dive <classic,static,tank,free> | --all  [--policy <optimal|heuristic|naive|always|all>]
           Solves each dive exactly and writes reports/solve-<dive>.json.
-          Money in a report is a multiple of the bet.
-      simulate --dive <classic,static,tank> --rounds <number> --seed <number>
+          Money in a report is a multiple of the bet. The Free report holds all four ways of
+          answering a jettison offer and the value of each answer at every offer; --policy only
+          picks which of them are printed, and defaults to all.
+      simulate --dive <classic,static,tank,free> --rounds <number> --seed <number> [--policy <optimal|heuristic|naive|always|all>]
           Plays the rounds with the real engine and checks the result against the exact solve:
           the mean award, hit frequency and mean spins within 3 standard errors, and chi-squares
           of the final crate count and of 12 award buckets. The first million rounds are also
           turned into tickets and validated. Writes reports/simulate-<dive>.json and exits 1
-          if any check fails.
-      export-pool --dive <classic,static,tank> --tickets <number> [--seed <number>]
+          if any check fails. Free runs each policy in turn, all four by default, checks its
+          jettisons a round too, and tests its award buckets against a second run of the same
+          length from the next seed, because Free has no exact award law.
+      export-pool --dive <classic,static,tank,free> --tickets <number> [--seed <number>] [--policy <optimal|heuristic|naive|always>]
           Plays the rounds, turns each into a ticket, validates every ticket and fails unless all pass.
           Writes reports/pool/<dive>/TicketPool.json and PoolReport.txt. The seed defaults to 96706.
-      tune --dive <classic,static,tank>
+          A Free pool answers every offer by the policy, best play by default, and goes to
+          reports/pool/free/<policy>/.
+      tune --dive <classic,static,tank,free>
           Searches the exact solver for the integer crate numerator that puts each dive closest to a
-          96% RTP, and reports the old and new numerator. It does not change the config.
+          96% RTP, Free under optimal play, and reports the old and new numerator. It does not change
+          the config.
+      policy-gap
+          Solves Free Dive under its four policies and writes docs/free-dive.md from the template
+          scripts/templates/free-dive.md: what each answer to a jettison offer is worth, where best
+          play draws the line, and where its gain over never jettisoning comes from.
     """;
 
 if (args is ["-h" or "--help"])
@@ -53,6 +65,13 @@ if (args is ["export-pool", ..])
 if (args is ["tune", ..])
     return Tune();
 
+if (args is ["policy-gap"])
+{
+    File.WriteAllText(PolicyGap.Output, PolicyGap.Render(ConfigLoader.LoadDefault(), File.ReadAllText(PolicyGap.Template).ReplaceLineEndings("\n")));
+    Console.WriteLine($"wrote {PolicyGap.Output}");
+    return 0;
+}
+
 if (args.Length > 0)
     Console.Error.WriteLine($"unknown command: {args[0]}");
 Console.Error.WriteLine(usage);
@@ -69,6 +88,7 @@ string? KeyOf(string name) => name.ToLowerInvariant() switch
     "classic" => "Classic",
     "static" or "drift" => "Static",
     "tank" => "Tank",
+    "free" => "Free",
     _ => null,
 };
 
@@ -92,6 +112,16 @@ string[]? ChosenDives()
     return keys!;
 }
 
+// The policies named in --policy, the fallback when it is missing, or null once the problem has been printed.
+string[]? ChosenPolicies(string fallback, bool allowAll)
+{
+    var policy = Option("--policy") ?? fallback;
+    if (allowAll && policy == "all") return FreePolicy.Names;
+    if (FreePolicy.Names.Contains(policy)) return [policy];
+    Console.Error.WriteLine($"unknown policy: {policy}");
+    return null;
+}
+
 int Play()
 {
     if (ChosenDives() is not { } chosen) return 1;
@@ -100,16 +130,19 @@ int Play()
         Console.Error.WriteLine(usage);
         return 1;
     }
+    if (ChosenPolicies(FreePolicy.Optimal, allowAll: false) is not [var policy]) return 1;
 
     var config = ConfigLoader.LoadDefault();
     var dive = config.Dives[key];
-    var round = Engines.For(key)(config, dive, new Pcg32Random(seed));
+    var round = Engines.For(key, policy)(config, dive, new Pcg32Random(seed));
     var clockName = key == "Static" ? "spins" : "breaths";
 
-    Console.WriteLine($"{dive.Name}, seed {seed}");
+    Console.WriteLine($"{dive.Name}, seed {seed}{(key == "Free" ? $", {policy} policy" : "")}");
     for (var spin = 1; spin <= round.Turns.Count; spin++)
     {
         var turn = round.Turns[spin - 1];
+        if (turn.Jettison is { } crate)
+            Console.WriteLine($"jettisoned {crate.Units} from cell {crate.Index}, {clockName} set to {config.Dives[key].JettisonRefillTo}");
         Console.WriteLine($"spin {spin}: won {turn.TurnWin}, {clockName} left {turn.ClockAfter}");
         foreach (var tank in turn.AirTanks)
             Console.WriteLine($"  air tank +{tank.Outcome.Breaths()} landed in cell {tank.Index} and cleared");
@@ -130,11 +163,24 @@ int Solve()
     var keys = args.Contains("--all") ? [.. config.Dives.Keys] : ChosenDives();
     if (keys is null) return 1;
 
-    var solved = keys.Select(key => (Name: key.ToLowerInvariant(), Solution: Solvers.Solve(key, config, config.Dives[key]))).ToList();
+    var policy = Option("--policy") ?? "all";
+    if (policy != "all" && !FreePolicy.Names.Contains(policy))
+    {
+        Console.Error.WriteLine($"unknown policy: {policy}");
+        return 1;
+    }
 
     Directory.CreateDirectory("reports");
-    foreach (var (name, solution) in solved)
+    foreach (var key in keys)
     {
+        if (key == "Free")
+        {
+            SolveFree(config, policy == "all" ? FreePolicy.Names : [policy]);
+            continue;
+        }
+
+        var name = key.ToLowerInvariant();
+        var solution = Solvers.Solve(key, config, config.Dives[key]);
         var report = new
         {
             dive = name,
@@ -159,6 +205,55 @@ int Solve()
     return 0;
 }
 
+// The report always holds all four policies and every offer; --policy only picks what is printed.
+void SolveFree(GameConfig config, string[] printed)
+{
+    var solution = FreeSolver.Solve(config, config.Dives["Free"]);
+    var report = new
+    {
+        dive = "free",
+        policies = solution.Policies.ToDictionary(entry => entry.Key, entry => new
+        {
+            rtp = entry.Value.Rtp,
+            e_a2 = entry.Value.SecondMoment,
+            sd = entry.Value.Sd,
+            hit_frequency = entry.Value.HitFrequency,
+            mean_spins = entry.Value.MeanSpins,
+            grand_probability = entry.Value.GrandProbability,
+            final_crate_probabilities = entry.Value.FinalCrates,
+            mean_crates = entry.Value.MeanCrates,
+            offers = entry.Value.Offers,
+            jettisons = entry.Value.Jettisons,
+            declined_share = entry.Value.DeclinedShare,
+        }),
+        decisions = solution.Decisions.Select(decision => new
+        {
+            crates = decision.Offer.Crates,
+            jettisons_left = decision.Offer.JettisonsLeft,
+            lowest = decision.Offer.Lowest,
+            keep = decision.Keep,
+            jettison = decision.Jettison,
+            action = decision.Jettisons ? "jettison" : "keep",
+            occupancy = decision.Occupancy,
+            occupancy_naive = decision.NaiveOccupancy,
+        }),
+        reachable_max = solution.ReachableMax,
+        coin_mean = solution.CoinMean,
+        coin_variance = solution.CoinVariance,
+        config_hash = config.Hash(),
+    };
+    var path = Path.Combine("reports", "solve-free.json");
+    File.WriteAllText(path, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+
+    foreach (var name in printed)
+    {
+        var figures = solution.Policies[name];
+        Console.WriteLine($"free, {name}: rtp {figures.Rtp:F6}, sd {figures.Sd:F4}, hit {figures.HitFrequency:P3}, spins {figures.MeanSpins:F4}, " +
+            $"offers {figures.Offers:F4}, jettisons {figures.Jettisons:F4}, declined {figures.DeclinedShare:P2}, grand 1 in {1 / figures.GrandProbability:N0}");
+    }
+    Console.WriteLine($"free: max {solution.ReachableMax:N0}x, {solution.Decisions.Length} offers in the table, wrote {path}");
+}
+
 int Simulate()
 {
     if (ChosenDives() is not { } keys) return 1;
@@ -169,11 +264,13 @@ int Simulate()
         return 1;
     }
 
+    if (ChosenPolicies("all", allowAll: true) is not { } policies) return 1;
+
     var config = ConfigLoader.LoadDefault();
     Directory.CreateDirectory("reports");
 
     // Each dive has its own stream, so running them side by side changes nothing but the time.
-    var runs = keys.AsParallel().AsOrdered().Select(key =>
+    var runs = keys.Where(key => key != "Free").AsParallel().AsOrdered().Select(key =>
     {
         var clock = Stopwatch.StartNew();
         var report = Simulator.Run(key, config, Solvers.Solve(key, config, config.Dives[key]), rounds, seed);
@@ -184,26 +281,52 @@ int Simulate()
     {
         var path = Path.Combine("reports", $"simulate-{report.Dive}.json");
         File.WriteAllText(path, report.ToJson());
+        Print($"{config.Dives[key].Name}, {report.Rounds:N0} rounds, seed {report.Seed}, {seconds:F1} s", report);
+        Console.WriteLine($"  {(report.Passed ? "all checks pass" : "A CHECK FAILED")}, wrote {path}");
+    }
+    var passed = runs.All(run => run.Report.Passed);
 
-        Console.WriteLine($"{config.Dives[key].Name}, {report.Rounds:N0} rounds, seed {report.Seed}, {seconds:F1} s");
+    // Free plays its policies one after another, each a main run and a second run for the award buckets.
+    if (keys.Contains("Free"))
+    {
+        var solution = FreeSolver.Solve(config, config.Dives["Free"]);
+        var reports = new Dictionary<string, SimulationReport>();
+        foreach (var policy in policies)
+        {
+            var clock = Stopwatch.StartNew();
+            var report = reports[policy] = Simulator.RunFree(config, solution, policy, rounds, seed);
+            Print($"{config.Dives["Free"].Name}, {policy}, {report.Rounds:N0} rounds, seed {report.Seed} and seed {report.ReferenceSeed} " +
+                $"for the award buckets, {clock.Elapsed.TotalSeconds:F1} s", report);
+            Console.WriteLine($"  {(report.Passed ? "all checks pass" : "A CHECK FAILED")}");
+            passed &= report.Passed;
+        }
+        var path = Path.Combine("reports", "simulate-free.json");
+        File.WriteAllText(path, SimulationReport.ToJson("free", reports));
+        Console.WriteLine($"wrote {path}");
+    }
+
+    return passed ? 0 : 1;
+
+    static void Print(string title, SimulationReport report)
+    {
+        Console.WriteLine(title);
         Console.WriteLine($"  {"",-24}{"simulated",12}{"exact",12}{"SE",11}{"z",8}");
         PrintMeasure("mean award", report.MeanAward);
         PrintMeasure("mean award, 100 batches", report.MeanAwardByBatches);
         PrintMeasure("hit frequency", report.HitFrequency);
         PrintMeasure("mean spins", report.MeanSpins);
+        if (report.Jettisons is { } jettisons)
+            PrintMeasure("jettisons a round", jettisons);
         Console.WriteLine($"  99% CI of the mean: textbook {report.MeanAward.Low99:F6} to {report.MeanAward.High99:F6}, " +
             $"batch means {report.MeanAwardByBatches.Low99:F6} to {report.MeanAwardByBatches.High99:F6}");
         Console.WriteLine($"  award SD {report.AwardSd:F4} (exact {report.ExactAwardSd:F4}), spins variance {report.SpinVariance:F6}");
         PrintChiSquare("final crate count", report.FinalCrates);
-        PrintChiSquare("award in 12 buckets", report.Award);
+        PrintChiSquare(report.ReferenceSeed is null ? "award in 12 buckets" : "award in 12 buckets, against the second run", report.Award);
         Console.WriteLine($"  tickets: {report.TicketsChecked - report.TicketsInvalid:N0} of {report.TicketsChecked:N0} rounds validate" +
             (report.FirstInvalidTicket is null ? "" : $", the first failure was {report.FirstInvalidTicket}"));
         Console.WriteLine("  bucket edges, in multiples of the bet, both ends included: " +
             string.Join(", ", report.AwardBuckets.Select(bucket => $"{bucket.From:0.##} to {bucket.To:0.##}")));
-        Console.WriteLine($"  {(report.Passed ? "all checks pass" : "A CHECK FAILED")}, wrote {path}");
     }
-
-    return runs.All(run => run.Report.Passed) ? 0 : 1;
 
     static void PrintMeasure(string name, Measure measure) =>
         Console.WriteLine($"  {name,-24}{measure.Simulated,12:F6}{measure.Exact,12:F6}{measure.StandardError,11:G3}{measure.Z,8:F2}  {(measure.WithinThreeSe ? "pass" : "FAIL")}");
@@ -222,16 +345,20 @@ int ExportPool()
         Console.Error.WriteLine(usage);
         return 1;
     }
+    if (ChosenPolicies(FreePolicy.Optimal, allowAll: false) is not [var policy]) return 1;
 
     var config = ConfigLoader.LoadDefault();
     foreach (var key in keys)
     {
-        var directory = Path.Combine("reports", "pool", key.ToLowerInvariant());
-        var exact = Solvers.Solve(key, config, config.Dives[key]);
+        var free = key == "Free";
+        var directory = free ? Path.Combine("reports", "pool", "free", policy) : Path.Combine("reports", "pool", key.ToLowerInvariant());
+        IExact exact = free
+            ? FreeSolver.Solve(config, config.Dives[key]).Policies[policy]
+            : Solvers.Solve(key, config, config.Dives[key]);
         try
         {
-            var report = PoolExport.Write(key, config, exact, PoolExport.Play(key, config, count, seed), seed, directory);
-            Console.WriteLine($"{report.DiveName}: {report.Valid} of {report.Count} valid, mean TotalWin {report.MeanTotalWin.Simulated:F4} " +
+            var report = PoolExport.Write(key, config, exact, PoolExport.Play(key, config, count, seed, free ? policy : null), seed, directory);
+            Console.WriteLine($"{report.DiveName}{(free ? $", {policy}" : "")}: {report.Valid} of {report.Count} valid, mean TotalWin {report.MeanTotalWin.Simulated:F4} " +
                 $"against exact {report.MeanTotalWin.Exact:F4}, hit frequency {report.HitFrequency.Simulated:F5}, wrote {directory}");
         }
         catch (InvalidDataException failure)
@@ -251,9 +378,10 @@ int Tune()
     foreach (var key in keys)
     {
         var tuning = Tuner.Tune(key, config);
+        var under = key == "Free" ? " under optimal play" : "";
         var change = tuning.New == tuning.Old ? "unchanged" : "changed";
         Console.WriteLine($"{config.Dives[key].Name}: numerator {tuning.Old:N0} to {tuning.New:N0} ({change}), " +
-            $"RTP {tuning.RtpBefore * 100:F6}% to {tuning.RtpAfter * 100:F6}%, " +
+            $"RTP{under} {tuning.RtpBefore * 100:F6}% to {tuning.RtpAfter * 100:F6}%, " +
             $"distance from 96% {Math.Abs(tuning.RtpBefore - Tuner.Target) * 100:F6} pp to {Math.Abs(tuning.RtpAfter - Tuner.Target) * 100:F6} pp");
     }
     return 0;

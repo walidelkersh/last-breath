@@ -1,9 +1,20 @@
 namespace LastBreath.Core.Analysis;
 
+// The exact figures a simulation or a ticket pool is checked against. Money is a multiple of the bet.
+public interface IExact
+{
+    double Rtp { get; }
+    double Sd { get; }
+    double HitFrequency { get; }
+    double MeanSpins { get; }
+    double[] FinalCrates { get; }
+    double GrandProbability { get; }
+}
+
 // The exact result of one dive. Money is a multiple of the bet.
 // In Classic, Drift and Tank the award depends only on the final crate count N, because crate tiers
 // are i.i.d. and independent of where and when they land, so everything follows from P(N = m).
-public sealed class Solution
+public sealed class Solution : IExact
 {
     private readonly int[] _coinUnits;
     private readonly double[] _coinChances;

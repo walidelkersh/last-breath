@@ -40,6 +40,8 @@ public sealed record DiveConfig
     public required int StartingClock { get; init; }
     public int? RefillTo { get; init; }
     public int? TankLimit { get; init; }
+    public int? JettisonLimit { get; init; }
+    public int? JettisonRefillTo { get; init; }
 
     public double Chance(Outcome outcome) =>
         (double)Landing.Where(entry => entry.Outcome == outcome).Sum(entry => entry.Numerator) / GameConfig.LandingDenominator;

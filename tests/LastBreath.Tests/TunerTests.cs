@@ -12,7 +12,7 @@ public sealed class TunerTests
     {
         var dive = config.Dives[id];
         var landing = dive.Landing.Select((entry, at) => at == 0 ? entry with { Numerator = numerator } : entry);
-        return Solvers.Solve(id, config, dive with { Landing = [.. landing] }).Rtp;
+        return Solvers.Rtp(id, config, dive with { Landing = [.. landing] });
     }
 
     private static GameConfig WithCrate(string id, int numerator) =>
@@ -31,6 +31,7 @@ public sealed class TunerTests
     [InlineData("Classic")]
     [InlineData("Static")]
     [InlineData("Tank")]
+    [InlineData("Free")]
     public void TheConfigNumeratorIsTheClosestIntegerToTheTarget(string id)
     {
         var numerator = Default.Dives[id].Landing[0].Numerator;
@@ -49,6 +50,7 @@ public sealed class TunerTests
     [InlineData("Classic", 20_000)]
     [InlineData("Static", 50_000)]
     [InlineData("Tank", 60_000)]
+    [InlineData("Free", 15_000)]
     public void ASearchFromAnotherNumeratorFindsTheSameOne(string id, int start)
     {
         var tuning = Tuner.Tune(id, WithCrate(id, start));
@@ -96,6 +98,21 @@ public sealed class TunerTests
 
         Assert.Equal(rtps.Order(), rtps);
         Assert.Equal(rtps.Length, rtps.Distinct().Count());
+    }
+
+    // Free under best play stops rising near a certain crate: once the board fills before the clock runs
+    // low, the offers vanish, and with them the swap of a quarter-bet crate for an average one. The RTP
+    // peaks near 800,000 and falls back to the naive figure at 1,000,000, far from the 96% the tuner seeks.
+    [Fact]
+    public void FreeRtpRisesWithTheCrateNumeratorUpToSixHundredThousand()
+    {
+        var rtps = new[] { 1_000, 5_000, 20_000, 50_000, 90_000, 150_000, 300_000, 600_000 }
+            .Select(numerator => Rtp(Default, "Free", numerator))
+            .ToArray();
+
+        Assert.Equal(rtps.Order(), rtps);
+        Assert.Equal(rtps.Length, rtps.Distinct().Count());
+        Assert.True(Rtp(Default, "Free", 980_000) < Rtp(Default, "Free", 900_000));
     }
 
     [Fact]

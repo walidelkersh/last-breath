@@ -39,6 +39,38 @@ public sealed class SimulatorTests(ITestOutputHelper output)
         Assert.Equal((Rounds, 0), (report.TicketsChecked, report.TicketsInvalid));
     }
 
+    // Seeds as for the engine-against-solver tests of Free. Naive play never jettisons, which once made
+    // its jettison check divide by a standard error of zero.
+    [Theory]
+    [InlineData(FreePolicy.Optimal, 404UL)]
+    [InlineData(FreePolicy.Heuristic, 505UL)]
+    [InlineData(FreePolicy.Naive, 606UL)]
+    public void AFreeRunPassesItsOwnChecksUnderAPolicy(string policy, ulong seed)
+    {
+        var report = Simulator.RunFree(Default, FreeSolver.Solve(Default, Default.Dives["Free"]), policy, Rounds, seed);
+
+        output.WriteLine($"{policy}: mean z {report.MeanAward.Z:F2}, hit z {report.HitFrequency.Z:F2}, spins z {report.MeanSpins.Z:F2}, " +
+            $"jettisons z {report.Jettisons!.Z:F2}, crates chi-square {report.FinalCrates.Statistic:F2}, " +
+            $"award chi-square against the second run {report.Award.Statistic:F2} on {report.Award.Freedom} df");
+
+        Assert.True(report.Passed);
+        Assert.Equal((policy, seed + 1), (report.Policy, report.ReferenceSeed));
+        Assert.Equal(Rounds, report.AwardBuckets.Sum(bucket => bucket.Observed));
+        Assert.Equal(Rounds, report.AwardBuckets.Sum(bucket => bucket.Expected), 1e-6);
+        Assert.Equal((Rounds, 0), (report.TicketsChecked, report.TicketsInvalid));
+        Assert.Contains($"\"policy\": \"{policy}\"", report.ToJson());
+    }
+
+    [Fact]
+    public void TheOtherDivesReportsCarryNoFreeFields()
+    {
+        var json = Simulator.Run("Tank", Default, Exact("Tank"), Rounds, 303).ToJson();
+
+        Assert.DoesNotContain("policy", json);
+        Assert.DoesNotContain("reference_seed", json);
+        Assert.DoesNotContain("jettisons", json);
+    }
+
     [Fact]
     public void ARoundCountThatDoesNotDivideIntoBatchesStillPlaysEveryRound()
     {
@@ -94,7 +126,7 @@ public sealed class SimulatorTests(ITestOutputHelper output)
     [Fact]
     public void ADiveWithoutAnEngineOrSolverIsRefused()
     {
-        Assert.Throws<ArgumentException>(() => Engines.For("Free"));
-        Assert.Throws<ArgumentException>(() => Solvers.Solve("Free", Default, Default.Dives["Classic"]));
+        Assert.Throws<ArgumentException>(() => Engines.For("Wreck"));
+        Assert.Throws<ArgumentException>(() => Solvers.Solve("Wreck", Default, Default.Dives["Classic"]));
     }
 }

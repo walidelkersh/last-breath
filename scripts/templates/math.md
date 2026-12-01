@@ -1,10 +1,10 @@
 # The math of Last Breath
 
-This document sets out the rules of the three dives I have built as maths, the exact figures that follow from them, and how I checked those figures. The script `scripts/generate_docs.py` writes every number in it from `config/dives.json` and from `reports/`, for config version {{version}}. Money is in bets unless I say otherwise. [par-sheet.md](par-sheet.md) has the full tables, and [game-design.md](game-design.md) has the rules in plain words.
+This document sets out the rules of the four dives I have built as maths, the exact figures that follow from them, and how I checked those figures. The script `scripts/generate_docs.py` writes every number in it from `config/dives.json` and from `reports/`, for config version {{version}}. Money is in bets unless I say otherwise. [par-sheet.md](par-sheet.md) has the full tables, and [game-design.md](game-design.md) has the rules in plain words.
 
 ## What the dives share
 
-A round starts on an empty board of {{cells}} cells. On every spin each empty cell draws once, and the draws are independent. A cell lands a crate with the dive's probability $p$ and otherwise stays empty. A crate stays in its cell for the rest of the round, so cells only fill up. The round ends when the board is full or the clock runs out. A full board pays the Grand of {{grand}} bets on top of the coins on the board. Tank has one more outcome, the air tank, which I describe in its own section.
+A round starts on an empty board of {{cells}} cells. On every spin each empty cell draws once, and the draws are independent. A cell lands a crate with the dive's probability $p$ and otherwise stays empty. A crate stays in its cell for the rest of the round, so cells only fill up. The round ends when the board is full or the clock runs out. A full board pays the Grand of {{grand}} bets on top of the coins on the board. Tank has one more outcome, the air tank, and Free adds a choice, the jettison. I describe both in their own sections.
 
 A crate holds a coin. The coin is drawn from the dive's weight table, and that draw is independent of whether, where and when the crate landed. The clock only asks whether something landed and never what it was worth. These two facts make the number $N$ of crates on the final board independent of the coin values, so the award is
 
@@ -12,7 +12,7 @@ A crate holds a coin. The coin is drawn from the dive's weight table, and that d
 A = \sum_{i=1}^{N} V_i + G\,\mathbf{1}[N = 15],
 ```
 
-where the $V_i$ are independent coin values with mean $\mu$ and variance $\sigma^2$, and $G$ is the Grand. Everything below follows from the law of $N$. Given $N = m$ the coins add to a sum with mean $m\mu$ and variance $m\sigma^2$, and a full board adds $G$ to it. Taking expectations gives the RTP and the second moment:
+where the $V_i$ are independent coin values with mean $\mu$ and variance $\sigma^2$, and $G$ is the Grand. In Classic, Drift and Tank everything below follows from the law of $N$. Free is the exception, and its section explains why. Given $N = m$ the coins add to a sum with mean $m\mu$ and variance $m\sigma^2$, and a full board adds $G$ to it. Taking expectations gives the RTP and the second moment:
 
 ```math
 \begin{aligned}
@@ -30,11 +30,11 @@ A state only has to remember what the future depends on. Every empty cell draws 
 
 ### The coin tables
 
-Weights are out of 100,000. Classic draws from the mixed table, Drift from the shallow table and Tank from the light table. The shallow table has no Major.
+Weights are out of 100,000. Classic draws from the mixed table, Drift from the shallow table, Tank from the light table and Free from the heavy table. The shallow table has no Major, and the heavy table has no crate below {{free.floor}}.
 
 {{coins}}
 
-The coin mean $\mu$ is {{classic.mu}} for the mixed table, {{drift.mu}} for the shallow table and {{tank.mu}} for the light table. The variances $\sigma^2$ are {{classic.var}}, {{drift.var}} and {{tank.var}}.
+The coin mean $\mu$ is {{classic.mu}} for the mixed table, {{drift.mu}} for the shallow table, {{tank.mu}} for the light table and {{free.mu}} for the heavy table. The variances $\sigma^2$ are {{classic.var}}, {{drift.var}}, {{tank.var}} and {{free.var}}.
 
 ## Classic
 
@@ -146,23 +146,70 @@ The Grand carries {{tank.grand_share_rtp}} of the RTP and {{tank.grand_share_e2}
 
 The mean award is {{tank.sim_dist}} standard errors from the exact RTP, and its 99% interval is {{tank.sim_low}} to {{tank.sim_high}}. The chi-square of the final crate count is {{tank.chi_crates}} on {{tank.chi_crates_df}} degrees of freedom, against a limit of {{tank.chi_crates_limit}} at the 0.001 level. The chi-square of the award in {{tank.buckets}} buckets is {{tank.chi_award}} on {{tank.chi_award_df}} degrees of freedom, against {{tank.chi_award_limit}}. The first {{tank.tickets_checked}} rounds were turned into tickets and validated, and {{tank.tickets_invalid}} failed. The pool export of {{tank.pool_tickets}} tickets with seed {{tank.pool_seed}} had {{tank.pool_valid}} valid, and its mean win was {{tank.pool_mean}} against the exact {{tank.pool_exact}}, inside the 99% interval {{tank.pool_low}} to {{tank.pool_high}}.
 
+## Free
+
+Free uses the Classic clock: {{free.clock}} breaths, back to {{free.refill}} whenever a crate lands. Each empty cell lands a crate with probability $p$, which is {{free.numerator}} in 1,000,000, or {{free.p}}, and the coins come from the heavy table. Free adds one choice. Before a spin on the last breath, if jettisons are left and the board holds a cash crate, the player may throw away the cheapest cash crate. The clock then goes to {{free.jettison_refill}} instead of staying at 1, so the jettison buys one more breath, and a round allows {{free.limit}} of them. Jackpot coins are never thrown away. [free-dive.md](free-dive.md) studies the choice in full: the value of each answer at every offer, the rule best play follows and where its gain comes from.
+
+**Why the law of $N$ is not enough.** A jettison always takes the cheapest crate, so the crates left at the end are not a random sample of the coin law. The award no longer follows from the final crate count, and I solve $E[A]$ and $E[A^2]$ directly. A round still pays something exactly when its final board holds a crate, so the hit frequency is still $1 - P(N = 0)$.
+
+**State space.** A state is $(n, o, j, L)$: crates on the board, breaths left, jettisons left, and $L$, the tiers of the $\min(j, c)$ cheapest cash crates, where $c$ counts the cash crates. At most $j$ more crates can go, and each one is the cheapest at its time, so $L$ decides every future jettison. Every other crate only adds its value to the award, so the award still to come does not depend on it. That gives {{free.states}} states. A test solves the same game over the full composition of the board, the count of every tier, which is 490,314 boards, and the two agree within $10^{-12}$ under every policy.
+
+**Recursion.** Let $F(s)$ be the expected award still to come from state $s$, counted from the board as it stands, and $M(s)$ its second moment. The solver folds the $e = 15 - n$ empty cells of a spin one at a time over the crates landed and the new $L$. For each outcome it carries the chance $P$ and the chance-weighted sum $S_1$ and square $S_2$ of the value that landed. An outcome that leads to state $s'$ adds
+
+```math
+F(s) \mathrel{+}= S_1 + P\,F(s'), \qquad M(s) \mathrel{+}= S_2 + 2 S_1 F(s') + P\,M(s'),
+```
+
+with $F(s') = G$ and $M(s') = G^2$ when the board fills, and $0$ when the clock runs out. At an offer the player compares keeping with jettisoning the cheapest crate, worth $v$:
+
+```math
+K = F_{\text{spin}}(n, 1, j, L), \qquad J = -v + F(n - 1,\ {{free.jettison_refill}},\ j - 1,\ L \text{ without its first entry}),
+```
+
+and the second moment of a jettison is $v^2 - 2v\,F' + M'$, where $F'$ and $M'$ belong to the state after it. Every move raises $n$, lowers $o$ or lowers $j$, so one pass with $j$ ascending, $n$ descending and $o$ ascending solves a policy. Best play takes the larger of $K$ and $J$ and keeps on a tie. The other three policies fix the answer in advance: the heuristic jettisons a crate worth {{free.floor}} or less, naive play never jettisons and the last policy always does. A second pass forward from the empty board gives the chance that a round meets each offer.
+
+**A check by hand.** With 14 crates on the last breath, keeping is one spin of the last empty cell, which fills the board with chance $p$, so $K = p(\mu + G)$. The script that writes this document stops if any such offer in the report differs from that by more than $10^{-12}$.
+
+**Exact figures, best play.** The crate chance is the integer numerator that puts best play closest to 96%.
+
+{{figures.free}}
+
+**The four policies.**
+
+{{policies.free}}
+
+Never jettisoning returns {{free.rtp_naive}}, so the choice is worth {{free.naive_gap}} percentage points to a player who makes it well. Best play declines {{free.declined}} of the offers it meets, counted by how often each comes up.
+
+**Final crate distribution, best play.**
+
+{{distribution.free}}
+
+**Checks.** The Python check below agrees with the report on every figure of every policy and on all {{free.offers_states}} offers. The simulated figures come from {{free.rounds}} rounds of the real engine under each policy, with seed {{free.seed}}. Free has no exact award law to cut award buckets from, so each policy also plays a second run of the same length with seed {{free.reference_seed}}. The 12 buckets are cut from that second run, and a two-sample chi-square compares the two runs, dividing each squared difference by the sum of the two counts. Every other check is against the exact figures, and that includes the jettisons a round. The middle columns give each simulated figure's distance from the exact one in standard errors.
+
+{{checks.free}}
+
+The first {{free.tickets_checked}} rounds of each main run were turned into tickets and validated, and {{free.tickets_invalid}} failed. The pool export of {{free.pool_tickets}} tickets with seed {{free.pool_seed}} ran once for each policy a pool can be played with, and every ticket validated:
+
+{{pools.free}}
+
 ## How I checked the figures
 
 I used four checks, and each one catches a different kind of mistake.
 
-The exact solver is C# in `src/LastBreath.Core/Analysis`, and `lab solve --all` writes its results to `reports/solve-<dive>.json`. Its tests include hand-worked cases, the Drift closed form against its induction, Tank against Classic as described above, and each solver against 200,000 rounds of its own engine.
+The exact solver is C# in `src/LastBreath.Core/Analysis`, and `lab solve --all` writes its results to `reports/solve-<dive>.json`. Its tests include hand-worked cases, the Drift closed form against its induction, Tank against Classic as described above, Free against the full composition of the board, and each solver against 200,000 rounds of its own engine.
 
-`scripts/independent_check.py` recomputes the same figures in Python with `fractions.Fraction`, using only the standard library and none of the C# code. It uses different methods. It pushes probability forward from the empty board until every round has ended, and it counts the crates and tanks that land on a spin with a multinomial over the empty cells, where the solver folds the cells one at a time. It compares the RTP, $E[A^2]$, the hit frequency, the mean spins, the Grand probability and all 16 crate probabilities with the reports, and it fails on any difference above $10^{-12}$. The continuous integration run does this on every push to the main branch and on every pull request.
+`scripts/independent_check.py` recomputes the same figures in Python with `fractions.Fraction`, using only the standard library and none of the C# code. It uses different methods. It pushes probability forward from the empty board until every round has ended, and it counts the crates and tanks that land on a spin with a multinomial over the empty cells, where the solver folds the cells one at a time. For Free it pushes each policy forward, takes the cheapest crates after a spin from order statistics of the crates that land, and finds best play from a separate top-down recursion. It compares the RTP, $E[A^2]$, the hit frequency, the mean spins, the Grand probability and all 16 crate probabilities with the reports, and for Free also the offers, the jettisons and the value, chance and answer at every offer. It fails on any difference above $10^{-12}$. The continuous integration run does this on every push to the main branch and on every pull request.
 
-`lab simulate` plays the real engines from one PCG32 stream and compares the result with the exact solve. It requires the mean award, the hit frequency and the mean spins to be within 3 standard errors, and the two chi-squares to be under their limits. The mean award is tested twice, once with the textbook standard error and once with the standard error of 100 batch means. The first {{classic.tickets_checked}} rounds of each run are also converted to tickets and checked against the rules of their dive. The validator replays the board, the clock and the totals of every turn.
+`lab simulate` plays the real engines from one PCG32 stream and compares the result with the exact solve. For Free it plays each policy in turn, checks the jettisons a round as well, and tests the award buckets against a second run, because Free has no exact award law. It requires the mean award, the hit frequency and the mean spins to be within 3 standard errors, and the two chi-squares to be under their limits. The mean award is tested twice, once with the textbook standard error and once with the standard error of 100 batch means. The first {{classic.tickets_checked}} rounds of each run are also converted to tickets and checked against the rules of their dive. The validator replays the board, the clock and the totals of every turn.
 
-`lab export-pool` plays {{pool_tickets}} tickets from seed {{pool_seed}}, validates each one and refuses to write the pool unless all of them pass. The pool is too large to track, so only the report next to it is in the repository.
+`lab export-pool` plays {{pool_tickets}} tickets from seed {{pool_seed}}, validates each one and refuses to write the pool unless all of them pass. A Free pool answers every offer by one policy, and each ticket names the policy and records every jettison. The pool is too large to track, so only the report next to it is in the repository.
 
-To redo most of it, run `bash scripts/reproduce.sh`. It regenerates the solve reports, runs the Python check, runs the simulation with seed {{seed}}, and rewrites these documents. It does not rerun the pool export, which takes `lab export-pool --dive classic,static,tank --tickets {{pool_tickets}}`.
+To redo most of it, run `bash scripts/reproduce.sh`. It regenerates the solve reports, runs the Python check, runs the simulation with seed {{seed}}, writes [free-dive.md](free-dive.md) with `lab policy-gap`, and rewrites these documents. It does not rerun the pool export, which takes `lab export-pool --dive classic,static,tank --tickets {{pool_tickets}}`, and for Free `lab export-pool --dive free --policy <policy> --tickets {{pool_tickets}}` once for each policy.
 
 ## What these checks do not show
 
 - The {{rounds}}-round runs use one seed per dive, and the reports hold one run each. The result of a single seed is one draw from a distribution, not an estimate of its spread.
 - The Grand carries most of the variance in Classic and Tank. The Grand term $G^2 P(N = 15)$ makes up {{classic.grand_share_e2}} of $E[A^2]$ in Classic and {{tank.grand_share_e2}} in Tank, against {{drift.grand_share_e2}} in Drift. A single seed's mean can therefore sit a standard error or so from the exact figure, and the Classic and Tank means do: {{classic.sim_dist}} and {{tank.sim_dist}} standard errors away. The Classic run saw {{classic.grands_seen}} Grands against {{classic.grands_expected}} expected, and the Tank run saw {{tank.grands_seen}} against {{tank.grands_expected}}. The simulated standard deviations are {{classic.sim_sd}} and {{tank.sim_sd}}, above the exact {{classic.sd_long}} and {{tank.sd_long}}, which fits the extra Grands.
 - The engines, the solvers and the Python check all follow one reading of the rules, which is mine. If I read a rule wrongly, they would agree with each other and all be wrong. The checks show that the code does what I meant, and they cannot show that I meant the right thing.
-- Free, Wreck and Crew are not built, so this document covers three dives only.
+- Free has no exact award law, so its award buckets are tested against a second run of the same engine. That test catches a run that strays, and it cannot catch a mistake the engine makes in both runs. The mean award, hit frequency, spins, jettisons and crate counts are still checked against the exact solve.
+- Wreck and Crew are not built, so this document covers four dives only.

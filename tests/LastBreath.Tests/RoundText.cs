@@ -6,8 +6,9 @@ namespace LastBreath.Tests;
 internal static class RoundText
 {
     // "win/clock" for each turn, for example "0/2 700/3". Air tanks follow as "(+2@9)": breaths and cell.
+    // A crate jettisoned before the spin follows as "(-250@4)": its units and cell.
     public static string Turns(Round round) =>
-        string.Join(' ', round.Turns.Select(turn => $"{turn.TurnWin}/{turn.ClockAfter}{Tanks(turn)}"));
+        string.Join(' ', round.Turns.Select(turn => $"{turn.TurnWin}/{turn.ClockAfter}{Tanks(turn)}{Jettison(turn)}"));
 
     // "cell:units" for each occupied cell of the final board.
     public static string Cells(Round round) =>
@@ -18,4 +19,6 @@ internal static class RoundText
     private static string Tanks(Turn turn) => turn.AirTanks.Length == 0
         ? ""
         : $"({string.Join(',', turn.AirTanks.Select(tank => $"+{tank.Outcome.Breaths()}@{tank.Index}"))})";
+
+    private static string Jettison(Turn turn) => turn.Jettison is { } crate ? $"(-{crate.Units}@{crate.Index})" : "";
 }

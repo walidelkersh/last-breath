@@ -21,8 +21,13 @@ public sealed class Ticket
     public ulong Seed { get; set; }
     public string ConfigHash { get; set; } = "";
 
-    // A round does not know which dive played it, so the caller names it by its key in the config.
-    public static Ticket FromRound(string featureName, Round round, string ticketId, ulong seed, string configHash)
+    // Free Dive only: how the jettison offers were answered. Left out of the JSON for the other dives.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Policy { get; set; }
+
+    // A round does not know which dive played it, so the caller names it by its key in the config,
+    // and a Free round does not know who answered its offers, so the caller names the policy too.
+    public static Ticket FromRound(string featureName, Round round, string ticketId, ulong seed, string configHash, string? policy = null)
     {
         if (!round.IsOver)
             throw new ArgumentException("only a finished round can become a ticket", nameof(round));
@@ -37,6 +42,7 @@ public sealed class Ticket
             GrandWin = round.GrandWin,
             Seed = seed,
             ConfigHash = configHash,
+            Policy = policy,
         };
     }
 
