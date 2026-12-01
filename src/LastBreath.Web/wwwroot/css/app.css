@@ -1212,6 +1212,14 @@ picture img {
     line-height: 1.1;
 }
 
+/* Big win and the new find share one line. */
+.plate-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6em;
+}
+
 /* The number is in the sans face with lining, tabular figures: the old-style figures of the serif read as letters. */
 .plate-win {
     color: var(--amber);

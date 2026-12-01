@@ -87,30 +87,51 @@ public sealed record Run(decimal Balance, int Dives, decimal Bet, decimal Return
     }
 }
 
-// What the page keeps between visits about the runs that ended: the counts, the best round ever and the last runs, newest first.
+// What the page keeps between visits: the counts of the runs that ended, the best round ever and the last runs, newest first, and the finds.
 public sealed record Log(int Runs, int Goals, int Dives, BestRound? Best, Run[] Last)
 {
     public const int Kept = 10;
 
     public static Log Empty => new(0, 0, 0, null, []);
 
+    // Finds are kept for every round that settles, in a run that ends or in one that is left, so they are not a part of the run. A log stored before
+    // there were finds has none, and the empty list is what that gives.
+    public Find[] Finds { get; init; } = [];
+
     // Whether the best round of this run is better than the best one so far.
     public bool Beats(Run run) => run.Best is { } best && best.Multiple > (Best?.Multiple ?? 0);
 
-    public Log Add(Run run) => new(
-        Runs + 1,
-        Goals + (run.End == RunEnd.Goal ? 1 : 0),
-        Dives + run.Dives,
-        Beats(run) ? run.Best : Best,
-        [run, .. Last.Take(Kept - 1)]);
+    public Log Add(Run run) => this with
+    {
+        Runs = Runs + 1,
+        Goals = Goals + (run.End == RunEnd.Goal ? 1 : 0),
+        Dives = Dives + run.Dives,
+        Best = Beats(run) ? run.Best : Best,
+        Last = [run, .. Last.Take(Kept - 1)],
+    };
+
+    // The find on that dive, or null when it has never landed.
+    public Find? Landed(string dive, string name) => Finds.FirstOrDefault(find => find.Dive == dive && find.Name == name);
+
+    // A round that landed these finds on that dive. A repeat adds one to its count and keeps the date of the first.
+    public Log Record(string dive, string[] names, DateTimeOffset when) => this with
+    {
+        Finds =
+        [
+            .. Finds.Where(find => find.Dive != dive || !names.Contains(find.Name)),
+            .. names.Select(name => Landed(dive, name) is { } had ? had with { Count = had.Count + 1 } : new Find(dive, name, 1, when)),
+        ],
+    };
 
     public string Save() => JsonSerializer.Serialize(this, Saves.Default.Log);
 
+    // Finds that are damaged cost the player the finds and nothing else.
     public static Log Load(string? json, GameConfig config)
     {
         try
         {
-            if (json is not null && JsonSerializer.Deserialize(json, Saves.Default.Log) is { } log && log.Valid(config)) return log;
+            if (json is not null && JsonSerializer.Deserialize(json, Saves.Default.Log) is { } log && log.Valid(config))
+                return log.ValidFinds(config) ? log : log with { Finds = [] };
         }
         catch (JsonException)
         {
@@ -120,7 +141,13 @@ public sealed record Log(int Runs, int Goals, int Dives, BestRound? Best, Run[] 
 
     private bool Valid(GameConfig config) =>
         Runs >= 0 && Goals >= 0 && Goals <= Runs && Dives >= 0 && (Best is null || Best.Valid(config))
-        && Last is { Length: <= Kept } && Last.Length <= Runs && Last.All(run => run.Over && run.Valid(config));
+        && Last is { Length: <= Kept } && Last.Length <= Runs && Last.All(run => run is not null && run.Over && run.Valid(config));
+
+    // Each find is of a dive and a name that exist, has landed, and is there once. A first landing is after 1970, which a missing date is not.
+    private bool ValidFinds(GameConfig config) =>
+        Finds is not null
+        && Finds.All(find => find is not null && find.Dive is { } dive && config.Dives.ContainsKey(dive) && Find.Names.Contains(find.Name) && find.Count > 0 && find.First > DateTimeOffset.UnixEpoch)
+        && Finds.Select(find => (find.Dive, find.Name)).Distinct().Count() == Finds.Length;
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

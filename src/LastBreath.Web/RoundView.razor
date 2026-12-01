@@ -64,7 +64,14 @@
                         <h3 id="summary-title" class="sr-only">Round over</h3>
                         @if (outcome.BigWin) { <svg class="plate-medal" viewBox="0 0 115 100" aria-hidden="true" focusable="false"><use href="#medal-major" /></svg> }
                         <div class="plate-figures">
-                            @if (outcome.BigWin) { <p class="big-win">Big win</p> }
+                            @* The find sits beside Big win, because most finds are a big win and a third line would not fit the plate. *@
+                            @if (outcome.BigWin || FindLine is not null)
+                            {
+                                <div class="plate-lead">
+                                    @if (outcome.BigWin) { <p class="big-win">Big win</p> }
+                                    @if (FindLine is { } found) { <p class="note" data-testid="new-find">@found</p> }
+                                </div>
+                            }
                             @if (outcome.Units == 0)
                             {
                                 <p class="plate-zero">Surfaced with nothing</p>
@@ -256,6 +263,9 @@
     [Parameter] public bool Maths { get; set; }
     [Parameter] public bool CanDiveAgain { get; set; }
 
+    // The finds of this round that the player never had on this dive, as they stood before the round settled.
+    [Parameter] public string[] NewFinds { get; set; } = [];
+
     // The round that has just settled ended the run, so the next step is the debrief and not another dive.
     [Parameter] public bool RunOver { get; set; }
 
@@ -265,6 +275,8 @@
     [Parameter] public EventCallback<decimal> Finished { get; set; }
     [Parameter] public EventCallback DiveAgain { get; set; }
     [Parameter] public EventCallback ChangeDive { get; set; }
+
+    private string? FindLine => Narration.NewFinds(NewFinds);
 
     private DiveInfo info => Dives.First(dive => dive.Id == DiveId);
 
@@ -415,7 +427,7 @@
         countWin = Celebrates && !skipped;
         WinCountMs = countWin ? CelebrationMs : 0;
         StateHasChanged();
-        await Announce.InvokeAsync(Narration.Result(Config, Bet, outcome, skipped));
+        await Announce.InvokeAsync(Narration.Result(Config, Bet, outcome, skipped) + (FindLine is { } found ? $" {found}" : ""));
         await Finished.InvokeAsync(Settlement.Credits(outcome.Units, Bet));
         if (Moment is not null) _ = SettleMoment(ReduceMotion ? StillMomentMs : BigMomentMs);
     }

@@ -39,7 +39,7 @@
             @if (round is not null)
             {
                 <RoundView @ref="roundView" @key="roundNumber" Round="round" DiveId="@selectedDive" Bet="roundBet" Session="session" ReduceMotion="reduceMotion"
-                           Maths="maths" CanDiveAgain="run.Balance >= bet" RunOver="run.Over"
+                           Maths="maths" CanDiveAgain="run.Balance >= bet" RunOver="run.Over" NewFinds="newFinds"
                            Announce="Say" Finished="Settle" DiveAgain="StartRound" ChangeDive="ChangeDive" />
             }
             else if (run.Over)
@@ -99,6 +99,8 @@
     private string selectedDive = "Classic";
     private decimal bet = 1.00m;
     private decimal roundBet;
+    private string[] roundFinds = [];
+    private string[] newFinds = [];
     private Round? round;
     private int roundNumber;
     private ulong? fixedSeed;
@@ -186,6 +188,9 @@
         lastSeedDive = selectedDive;
         round = Engines.For(selectedDive)(Config, Config.Dives[selectedDive], new Pcg32Random(seed));
         roundBet = bet;
+        // What is new is decided now, before the round settles and the finds are counted.
+        roundFinds = Replay.Summary(Config, round).Finds;
+        newFinds = [.. roundFinds.Where(name => log.Landed(selectedDive, name) is null)];
         roundActive = true;
         returned = false;
         roundNumber++;
@@ -201,6 +206,11 @@
         countedFrom = run.Balance;
         roundActive = false;
         session.Add(diveName, roundBet, win);
+        if (roundFinds.Length > 0)
+        {
+            log = log.Record(selectedDive, roundFinds, DateTimeOffset.UtcNow);
+            await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
+        }
         await Save(run.Settle(diveName, win, smallestBet));
         if (run.Over) Say($"{announcement} {Debrief.Heading(run)}");
     }

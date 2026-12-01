@@ -86,6 +86,14 @@ public static class Narration
         return $"{(breaths.Length == 1 ? "Air tank" : "Air tanks")}, {plus}{string.Join($" and {plus}", breaths)} {(breaths.Sum() == 1 ? "breath" : "breaths")}";
     }
 
+    // The line on the result plate for finds the player never had on this dive, or null when there are none.
+    public static string? NewFinds(string[] names) => names.Length switch
+    {
+        0 => null,
+        1 => $"New find: {names[0]}.",
+        _ => $"New finds: {string.Join(", ", names[..^1])} and {names[^1]}.",
+    };
+
     public static string Result(GameConfig config, decimal bet, RoundSummary outcome, bool skipped)
     {
         var jackpots = outcome.Jackpots.Length == 0 ? "none" : string.Join(", ", outcome.Jackpots);

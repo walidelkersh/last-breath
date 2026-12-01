@@ -24,6 +24,9 @@ public sealed record RoundSummary(int Spins, int Crates, string[] Jackpots, bool
 
     public bool BigWin => Units >= BigWinUnits;
 
+    // The finds the round landed, each once and in the order of their worth. A round with two Minis is one find.
+    public string[] Finds => [.. Find.Names.Where(name => name == "Grand" ? Grand : Jackpots.Contains(name))];
+
     // One bet. The result plate has four states: nothing, less than the bet, the bet or more, and a big win.
     public const int BetUnits = 1_000;
 
