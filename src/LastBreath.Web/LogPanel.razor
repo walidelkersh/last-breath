@@ -1,5 +1,6 @@
 @inject IJSRuntime JS
 @inject GameConfig Config
+@inject IReadOnlyList<DiveInfo> Dives
 
 <dialog @ref="dialog" class="math log" aria-labelledby="log-title">
     <div class="math-head">
@@ -57,6 +58,44 @@
                 </table>
             </section>
         }
+
+        <section aria-labelledby="finds-title">
+            <h3 id="finds-title">Finds</h3>
+            <table class="finds">
+                <caption class="sr-only">Finds by dive</caption>
+                <thead>
+                    <tr>
+                        <td><span class="sr-only">Dive</span></td>
+                        @foreach (var name in Find.Names)
+                        {
+                            <th scope="col">@name</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var dive in Dives)
+                    {
+                        <tr>
+                            <th scope="row">@dive.Name</th>
+                            @foreach (var name in Find.Names)
+                            {
+                                <td>
+                                    @if (Log.Landed(dive.Id, name) is { } found)
+                                    {
+                                        <span class="find got" data-testid="find-@dive.Id-@name" title="First found @found.First.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)">@found.Count</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="find" data-testid="find-@dive.Id-@name"><span class="sr-only">Not found. </span>@Chance(dive, name)</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="finds-note">A number counts the dives that landed that find, and 1 in N is the chance that a dive does.</p>
+        </section>
     </div>
 </dialog>
 
@@ -64,6 +103,14 @@
     private ElementReference dialog;
 
     [Parameter, EditorRequired] public Log Log { get; set; } = default!;
+
+    // What a find that has not landed shows: the chance of a dive landing it, a word for a dive that cannot, or a dash when the chance is not known exactly.
+    private string Chance(DiveInfo dive, string name) => Find.Chance(Config, dive, name) switch
+    {
+        null => "—",
+        0 => "Not here",
+        { } chance => $"1 in {Format.Whole((long)Math.Round(1 / chance))} dives",
+    };
 
     // The opener is the control to give focus back to when the log closes, if nothing had focus.
     public async Task Open(ElementReference opener) => await JS.InvokeVoidAsync("lastBreath.openDialog", dialog, opener);

@@ -167,4 +167,71 @@ public sealed class FindTests
     {
         Assert.Equal(0, Log.Load("{\"runs\":4,\"goals\":1,\"dives\":120,\"best\":null,\"last\":[null]}", Config).Runs);
     }
+
+    // A dive whose rounds have 0, 1 or 2 crates with the chances in the report, and a Mini that is 400 of every 100,000 crates in the Classic weights.
+    // The chance of at least one Mini is 0.3 × 0.004 + 0.2 × (1 − 0.996²) = 0.0012 + 0.2 × 0.007984 = 0.0027968, worked out by hand.
+    private const string Solve = """
+        { "dive": "x", "rtp": 0.96, "sd": 6.5, "hit_frequency": 0.5, "mean_spins": 7.5,
+          "grand_probability": 0.0001, "mean_crates": 0.7,
+          "final_crate_probabilities": [0.5, 0.3, 0.2] }
+        """;
+
+    private const string Simulate = """
+        { "dive": "x", "rounds": 1000, "seed": 1, "spin_variance": 2.0,
+          "mean_award": { "simulated": 0.97, "exact": 0.96, "z": 1.5, "within_three_se": true } }
+        """;
+
+    private static DiveInfo Dive(string id) => new(id, Config.Dives[id].Name, "", "", "", 1, Catalog.Parse(Solve, Simulate));
+
+    [Fact]
+    public void TheChanceOfAJackpotCoinIsTheChanceOfAtLeastOneInTheCratesOfADive()
+    {
+        Assert.Equal(0.0027968, Find.Chance(Config, Dive("Classic"), "Mini")!.Value, 12);
+        // Minor is 80 and Major 20 of the 100,000: 0.3 × 0.0008 + 0.2 × (1 − 0.9992²), and 0.3 × 0.0002 + 0.2 × (1 − 0.9998²).
+        Assert.Equal(0.000559872, Find.Chance(Config, Dive("Classic"), "Minor")!.Value, 12);
+        Assert.Equal(0.000139992, Find.Chance(Config, Dive("Classic"), "Major")!.Value, 12);
+    }
+
+    [Fact]
+    public void TheChanceOfTheGrandIsTheFullBoardChanceOfTheReport()
+    {
+        Assert.Equal(0.0001, Find.Chance(Config, Dive("Classic"), "Grand"));
+    }
+
+    [Fact]
+    public void ADiveWithoutAFindInItsWeightsHasChanceZeroForIt()
+    {
+        Assert.Equal(0, Find.Chance(Config, Dive("Static"), "Major"));
+        Assert.True(Find.Chance(Config, Dive("Static"), "Minor") > 0);
+    }
+
+    [Fact]
+    public void ADiveWithBosunsHasNoExactChanceForACoinButKeepsTheGrand()
+    {
+        var crew = Config.Dives["Classic"] with { Landing = [new LandingEntry { Outcome = Outcome.Bosun, Numerator = 20_000 }] };
+        var config = Config with { Dives = new Dictionary<string, DiveConfig>(Config.Dives) { ["Classic"] = crew } };
+
+        Assert.Null(Find.Chance(config, Dive("Classic"), "Mini"));
+        Assert.Equal(0.0001, Find.Chance(config, Dive("Classic"), "Grand"));
+    }
+
+    // The same chances worked out by a second program from the reports, and checked against three million simulated rounds of each dive,
+    // where Classic's Mini came 37,180 times, which is 0.01239 against 0.01240 here.
+    [Theory]
+    [InlineData("Classic", "Mini", 81)]
+    [InlineData("Classic", "Minor", 400)]
+    [InlineData("Classic", "Major", 1599)]
+    [InlineData("Classic", "Grand", 32541)]
+    [InlineData("Static", "Mini", 139)]
+    [InlineData("Static", "Minor", 666)]
+    [InlineData("Tank", "Mini", 146)]
+    [InlineData("Tank", "Minor", 697)]
+    [InlineData("Tank", "Major", 3483)]
+    [InlineData("Tank", "Grand", 65370)]
+    public void TheShippedDivesLandAFindOnceInAboutThisManyDives(string id, string name, long every)
+    {
+        var chance = Find.Chance(Config, Catalog.Load(Config).First(info => info.Id == id), name)!.Value;
+
+        Assert.Equal(every, (long)Math.Round(1 / chance));
+    }
 }
