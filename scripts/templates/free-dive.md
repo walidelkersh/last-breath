@@ -69,9 +69,10 @@ The first two rows are the same position with a different crate. Throwing away a
 - The solver's state keeps only the cheapest crates. A test solves the same game over the full composition of the board, the count of every tier, which is 490,314 boards with nothing compressed. The RTP and $E[A^2]$ of all four policies agree within $10^{-12}$.
 - `scripts/independent_check.py` works the dive out again in exact fractions, by other methods. It pushes each policy forward from the empty board, takes the cheapest crates after a spin from order statistics of the crates that land, and finds best play from a separate top-down recursion. It matches `reports/solve-free.json` within $10^{-12}$ on every figure of every policy, and on the values, the chances and the answer at all {{states}} offers.
 - A test plays 200,000 rounds of the engine under best play and under the heuristic, and checks the mean award, the hit frequency and the final crate count against the solve.
+- `lab simulate` plays 10 million rounds under each policy, and `lab export-pool` writes a pool of validated tickets for best play, the heuristic and naive play. [math.md](math.md) gives the results.
 
 ## What this does not show
 
-- Free Dive has no 10-million-round simulation and no ticket pool yet, and the client does not offer it yet.
+- The client does not offer Free Dive yet.
 - Best play assumes the player knows the exact value of each answer. The heuristic is the simple rule a player might use instead, and it returns {{rtp.heuristic}}.
 - The engine, the solver and the Python check all follow one reading of the rules, which is mine.

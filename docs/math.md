@@ -312,7 +312,22 @@ Never jettisoning returns 91.8038%, so the choice is worth 4.19 percentage point
 | 6 | 0.02785508 | 14 | 0.00000473 |
 | 7 | 0.01509916 | 15 | 0.00000038 |
 
-**Checks.** Free has no simulation or ticket pool yet. Its figures rest on the exact solver, the full-composition test, a test that plays 200,000 rounds of the engine under best play and under the heuristic, and the Python check below, which agrees with the report on every figure of every policy and on all 335 offers.
+**Checks.** The Python check below agrees with the report on every figure of every policy and on all 335 offers. The simulated figures come from 10,000,000 rounds of the real engine under each policy, with seed 1. Free has no exact award law to cut award buckets from, so each policy also plays a second run of the same length with seed 2. The 12 buckets are cut from that second run, and a two-sample chi-square compares the two runs, dividing each squared difference by the sum of the two counts. Every other check is against the exact figures, and that includes the jettisons a round. The middle columns give each simulated figure's distance from the exact one in standard errors.
+
+| Policy | RTP, exact | RTP, simulated | Mean award | Hit frequency | Mean spins | Jettisons a round | Final crates, chi-square | Award against the second run, chi-square |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Best play | 95.9963% | 95.9720% | -0.25 | -1.08 | -0.62 | +0.28 | 12.39 on 14, limit 36.12 | 7.15 on 11, limit 31.26 |
+| Heuristic | 95.5602% | 95.5476% | -0.13 | -1.21 | -0.91 | -0.21 | 16.75 on 14, limit 36.12 | 9.68 on 11, limit 31.26 |
+| Naive | 91.8038% | 91.8060% | +0.03 | -0.59 | -0.30 | 0.00 | 19.13 on 14, limit 36.12 | 9.84 on 11, limit 31.26 |
+| Always | 83.0151% | 82.9880% | -0.27 | -1.12 | -1.49 | -1.01 | 11.15 on 14, limit 36.12 | 9.48 on 11, limit 31.26 |
+
+The first 1,000,000 rounds of each main run were turned into tickets and validated, and 0 failed. The pool export of 100,000 tickets with seed 96706 ran once for each policy a pool can be played with, and every ticket validated:
+
+| Policy | Valid tickets | Mean win | Exact | 99% interval | Jettisons a ticket | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Best play | 100,000 | 0.9651 | 0.9600 | 0.9398 to 0.9905 | 0.7284 | 0.7264 |
+| Heuristic | 100,000 | 0.9628 | 0.9556 | 0.9372 to 0.9884 | 0.8403 | 0.8395 |
+| Naive | 100,000 | 0.9285 | 0.9180 | 0.9053 to 0.9518 | 0.0000 | 0.0000 |
 
 ## How I checked the figures
 
@@ -322,16 +337,16 @@ The exact solver is C# in `src/LastBreath.Core/Analysis`, and `lab solve --all` 
 
 `scripts/independent_check.py` recomputes the same figures in Python with `fractions.Fraction`, using only the standard library and none of the C# code. It uses different methods. It pushes probability forward from the empty board until every round has ended, and it counts the crates and tanks that land on a spin with a multinomial over the empty cells, where the solver folds the cells one at a time. For Free it pushes each policy forward, takes the cheapest crates after a spin from order statistics of the crates that land, and finds best play from a separate top-down recursion. It compares the RTP, $E[A^2]$, the hit frequency, the mean spins, the Grand probability and all 16 crate probabilities with the reports, and for Free also the offers, the jettisons and the value, chance and answer at every offer. It fails on any difference above $10^{-12}$. The continuous integration run does this on every push to the main branch and on every pull request.
 
-`lab simulate` plays the real engines from one PCG32 stream and compares the result with the exact solve. It does not play Free yet. It requires the mean award, the hit frequency and the mean spins to be within 3 standard errors, and the two chi-squares to be under their limits. The mean award is tested twice, once with the textbook standard error and once with the standard error of 100 batch means. The first 1,000,000 rounds of each run are also converted to tickets and checked against the rules of their dive. The validator replays the board, the clock and the totals of every turn.
+`lab simulate` plays the real engines from one PCG32 stream and compares the result with the exact solve. For Free it plays each policy in turn, checks the jettisons a round as well, and tests the award buckets against a second run, because Free has no exact award law. It requires the mean award, the hit frequency and the mean spins to be within 3 standard errors, and the two chi-squares to be under their limits. The mean award is tested twice, once with the textbook standard error and once with the standard error of 100 batch means. The first 1,000,000 rounds of each run are also converted to tickets and checked against the rules of their dive. The validator replays the board, the clock and the totals of every turn.
 
-`lab export-pool` plays 100,000 tickets from seed 96706, validates each one and refuses to write the pool unless all of them pass. The pool is too large to track, so only the report next to it is in the repository.
+`lab export-pool` plays 100,000 tickets from seed 96706, validates each one and refuses to write the pool unless all of them pass. A Free pool answers every offer by one policy, and each ticket names the policy and records every jettison. The pool is too large to track, so only the report next to it is in the repository.
 
-To redo most of it, run `bash scripts/reproduce.sh`. It regenerates the solve reports, runs the Python check, runs the simulation with seed 1, writes [free-dive.md](free-dive.md) with `lab policy-gap`, and rewrites these documents. It does not rerun the pool export, which takes `lab export-pool --dive classic,static,tank --tickets 100,000`.
+To redo most of it, run `bash scripts/reproduce.sh`. It regenerates the solve reports, runs the Python check, runs the simulation with seed 1, writes [free-dive.md](free-dive.md) with `lab policy-gap`, and rewrites these documents. It does not rerun the pool export, which takes `lab export-pool --dive classic,static,tank --tickets 100,000`, and for Free `lab export-pool --dive free --policy <policy> --tickets 100,000` once for each policy.
 
 ## What these checks do not show
 
 - The 10,000,000-round runs use one seed per dive, and the reports hold one run each. The result of a single seed is one draw from a distribution, not an estimate of its spread.
 - The Grand carries most of the variance in Classic and Tank. The Grand term $G^2 P(N = 15)$ makes up 75.8% of $E[A^2]$ in Classic and 75.1% in Tank, against 33.7% in Drift. A single seed's mean can therefore sit a standard error or so from the exact figure, and the Classic and Tank means do: 1.00 and 1.18 standard errors away. The Classic run saw 325 Grands against 307.3 expected, and the Tank run saw 176 against 153.0. The simulated standard deviations are 6.4380 and 4.6554, above the exact 6.2945 and 4.4090, which fits the extra Grands.
 - The engines, the solvers and the Python check all follow one reading of the rules, which is mine. If I read a rule wrongly, they would agree with each other and all be wrong. The checks show that the code does what I meant, and they cannot show that I meant the right thing.
-- Free has no simulation and no ticket pool yet, so its figures rest on the exact solver, its tests and the Python check.
+- Free has no exact award law, so its award buckets are tested against a second run of the same engine. That test catches a run that strays, and it cannot catch a mistake the engine makes in both runs. The mean award, hit frequency, spins, jettisons and crate counts are still checked against the exact solve.
 - Wreck and Crew are not built, so this document covers four dives only.

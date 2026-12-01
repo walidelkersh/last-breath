@@ -8,7 +8,7 @@ The RTP is the expected award of one round as a share of the bet, and the standa
 
 {{summary}}
 
-The Free Dive column is best play, which its crate chance is tuned to. The simulated row is one run per dive with seed {{seed}}. It checks the engine against the exact rows, and it is not a figure of the game. Free has not been simulated yet.
+The Free Dive column is best play, which its crate chance is tuned to. The simulated row is one run per dive with seed {{seed}}. It checks the engine against the exact rows, and it is not a figure of the game.
 
 ## Classic Dive
 

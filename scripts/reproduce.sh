@@ -10,6 +10,7 @@ lab() { dotnet run --project src/LastBreath.Lab -c Release -- "$@"; }
 lab solve --all
 "$python" -I scripts/independent_check.py --dives classic,static,tank,free
 lab simulate --dive classic,static,tank --rounds 10000000 --seed 1
+lab simulate --dive free --rounds 10000000 --seed 1
 lab policy-gap
 "$python" -I scripts/generate_docs.py
 "$python" -I scripts/art/build_art.py --check

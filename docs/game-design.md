@@ -53,7 +53,7 @@ The Grand is not a coin. It is a prize of 1,000 bets that is paid on top of the 
 | Mean crates on the final board | 3.13 | 6.01 | 5.74 | 1.35 |
 | Grand, 1 in | 32,541 | 904,262 | 65,370 | 2,624,299 |
 | Reachable maximum, in bets | 2,500 | 1,300 | 2,500 | 2,500 |
-| RTP, simulated, 10,000,000 rounds, seed 1 | 96.2052% | 96.0002% | 96.1743% | not run yet |
+| RTP, simulated, 10,000,000 rounds, seed 1 | 96.2052% | 96.0002% | 96.1743% | 95.9720% |
 
 The Free Dive column is best play. Standard deviation orders the dives as Drift, Free, Tank and Classic, from lowest to highest. The client labels Drift, Tank and Classic Low, Low to medium and Medium.
 

@@ -33,7 +33,7 @@ def read_json(path):
     return json.loads("\n".join(line for line in lines if not line.lstrip().startswith("//")))
 
 
-def read_pool(path):
+def read_pool(path, free=False):
     """The numbers in the first lines of a pool report, which has no JSON form."""
     text = path.read_text(encoding="utf-8")
     patterns = {
@@ -43,6 +43,8 @@ def read_pool(path):
         "mean": r"^mean TotalWin\s+([\d.]+), standard error [\d.]+, 99% CI ([\d.]+) to ([\d.]+)$",
         "exact": r"^exact mean\s+([\d.]+), inside the interval: (yes|no)$",
     }
+    if free:
+        patterns["jettisons"] = r"^jettisons\s+([\d.]+) a ticket, exact ([\d.]+)$"
     found = {}
     for name, pattern in patterns.items():
         match = re.search(pattern, text, re.MULTILINE)
@@ -257,7 +259,55 @@ def load_free(config):
     }
     for name, _ in POLICIES:
         facts[f"rtp_{name}"] = percent(policies[name]["rtp"], 4)
-    return solve, spec, facts, policies
+
+    # One simulation per policy, and one pool per policy a player can be exported with.
+    sims = read_json(ROOT / "reports" / "simulate-free.json")["policies"]
+    pools = {name: read_pool(ROOT / "reports" / "pool" / "free" / name / "PoolReport.txt", free=True) for name in POOLED}
+    for name, _ in POLICIES:
+        agree(f"free {name} rtp in the simulate report", sims[name]["mean_award"]["exact"], policies[name]["rtp"])
+    for field in ("rounds", "seed", "reference_seed", "tickets_checked"):
+        if len({sims[name][field] for name, _ in POLICIES}) != 1:
+            sys.exit(f"the Free policies do not share one {field}")
+    if len({(pool["tickets"], pool["seed"]) for pool in pools.values()}) != 1:
+        sys.exit("the Free pools do not share one length and seed")
+    best = sims["optimal"]["mean_award"]
+    facts |= {
+        "rounds": whole(sims["optimal"]["rounds"]),
+        "seed": str(sims["optimal"]["seed"]),
+        "reference_seed": str(sims["optimal"]["reference_seed"]),
+        "sim_rtp": percent(best["simulated"], 4),
+        "sim_dist": f"{abs(best['z']):.2f}",
+        "tickets_checked": whole(sims["optimal"]["tickets_checked"]),
+        "tickets_invalid": str(sum(sims[name]["tickets_invalid"] for name, _ in POLICIES)),
+        "pool_tickets": whole(int(pools["optimal"]["tickets"][0])),
+        "pool_seed": pools["optimal"]["seed"][0],
+    }
+    return solve, spec, facts, policies, sims, pools
+
+
+# The policies a Free pool is exported with, as in a ticket a player could hold.
+POOLED = ["optimal", "heuristic", "naive"]
+
+
+def free_checks_table(sims):
+    def z(name, key):
+        return signed(sims[name][key]["z"])
+
+    def chi(test):
+        return f"{fixed(test['statistic'], 2)} on {test['freedom']}, limit {fixed(test['limit'], 2)}"
+
+    rows = [[label, percent(sims[name]["mean_award"]["exact"], 4), percent(sims[name]["mean_award"]["simulated"], 4),
+             z(name, "mean_award"), z(name, "hit_frequency"), z(name, "mean_spins"), z(name, "jettisons"),
+             chi(sims[name]["final_crates"]), chi(sims[name]["award"])] for name, label in POLICIES]
+    return table(["Policy", "RTP, exact", "RTP, simulated", "Mean award", "Hit frequency", "Mean spins", "Jettisons a round",
+                  "Final crates, chi-square", "Award against the second run, chi-square"], rows)
+
+
+def free_pool_table(pools):
+    labels = dict(POLICIES)
+    rows = [[labels[name], whole(int(pool["valid"][0])), pool["mean"][0], pool["exact"][0], f"{pool['mean'][1]} to {pool['mean'][2]}",
+             pool["jettisons"][0], pool["jettisons"][1]] for name, pool in pools.items()]
+    return table(["Policy", "Valid tickets", "Mean win", "Exact", "99% interval", "Jettisons a ticket", "Exact"], rows)
 
 
 def policy_table(policies):
@@ -288,14 +338,15 @@ def build(config):
         solves[slug], sims[slug], specs[slug], facts = load_dive(config, slug, key)
         names.update({f"{slug}.{name}": value for name, value in facts.items()})
         hashes |= {solves[slug]["config_hash"], sims[slug]["config_hash"]}
-    solves["free"], specs["free"], facts, policies = load_free(config)
+    solves["free"], specs["free"], facts, policies, free_sims, pools = load_free(config)
     names.update({f"free.{name}": value for name, value in facts.items()})
-    hashes.add(solves["free"]["config_hash"])
+    hashes |= {solves["free"]["config_hash"], *(sim["config_hash"] for sim in free_sims.values())}
+    sims["free"] = free_sims["optimal"]
     if len(hashes) != 1:
         sys.exit("the solve and simulate reports come from different configs. Run scripts/reproduce.sh.")
     names["hash"] = hashes.pop()
     for name in ("rounds", "seed", "pool_tickets", "pool_seed"):
-        values = {names[f"{slug}.{name}"] for slug, _ in DIVES}
+        values = {names[f"{slug}.{name}"] for slug in [*(slug for slug, _ in DIVES), "free"]}
         if len(values) != 1:
             sys.exit(f"the dives do not share one {name}: {sorted(values)}")
         names[name] = values.pop()
@@ -308,9 +359,11 @@ def build(config):
         names[f"distribution.{slug}"] = distribution_table(solves[slug])
         names[f"landing.{slug}"] = landing_table(specs[slug])
         names[f"weights.{slug}"] = weight_table(config, specs[slug])
-        if slug in sims:
+        if slug != "free":
             names[f"checks.{slug}"] = checks_table(sims[slug])
     names["policies.free"] = policy_table(policies)
+    names["checks.free"] = free_checks_table(free_sims)
+    names["pools.free"] = free_pool_table(pools)
     return names
 
 
@@ -327,7 +380,7 @@ def ladder_table(config):
 
 
 def summary_table(solves, sims, specs):
-    """One column per dive. Free's column is best play, and Free has no simulation yet."""
+    """One column per dive. Free's column is best play."""
     columns = [slug for slug, _ in DIVES] + ["free"]
     rows = [
         ("RTP, exact", lambda s, m: percent(s["rtp"], 4)),
@@ -338,9 +391,9 @@ def summary_table(solves, sims, specs):
         ("Grand, 1 in", lambda s, m: whole(1 / s["grand_probability"])),
         ("Reachable maximum, in bets", lambda s, m: whole(s["reachable_max"])),
         (f"RTP, simulated, {whole(sims['classic']['rounds'])} rounds, seed {sims['classic']['seed']}",
-         lambda s, m: percent(m["mean_award"]["simulated"], 4) if m else "not run yet"),
+         lambda s, m: percent(m["mean_award"]["simulated"], 4)),
     ]
-    return table(["", *(specs[slug]["name"] for slug in columns)], [[label, *(show(solves[c], sims.get(c)) for c in columns)] for label, show in rows])
+    return table(["", *(specs[slug]["name"] for slug in columns)], [[label, *(show(solves[c], sims[c]) for c in columns)] for label, show in rows])
 
 
 def figures_table(names, slug):

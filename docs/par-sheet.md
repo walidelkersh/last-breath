@@ -16,9 +16,9 @@ The RTP is the expected award of one round as a share of the bet, and the standa
 | Mean crates on the final board | 3.13 | 6.01 | 5.74 | 1.35 |
 | Grand, 1 in | 32,541 | 904,262 | 65,370 | 2,624,299 |
 | Reachable maximum, in bets | 2,500 | 1,300 | 2,500 | 2,500 |
-| RTP, simulated, 10,000,000 rounds, seed 1 | 96.2052% | 96.0002% | 96.1743% | not run yet |
+| RTP, simulated, 10,000,000 rounds, seed 1 | 96.2052% | 96.0002% | 96.1743% | 95.9720% |
 
-The Free Dive column is best play, which its crate chance is tuned to. The simulated row is one run per dive with seed 1. It checks the engine against the exact rows, and it is not a figure of the game. Free has not been simulated yet.
+The Free Dive column is best play, which its crate chance is tuned to. The simulated row is one run per dive with seed 1. It checks the engine against the exact rows, and it is not a figure of the game.
 
 ## Classic Dive
 

@@ -1,0 +1,69 @@
+Ticket pool, Free Dive. Amounts are multiples of the bet.
+tickets          100000
+seed             96706
+policy           heuristic
+config hash      248FFF5892155A3FD5F5FED7FDAF7E6C0524ACE87A7D93F830015E8C68523D19
+valid            100000 of 100000
+
+mean TotalWin    0.9628, standard error 0.0100, 99% CI 0.9372 to 0.9884
+exact mean       0.9556, inside the interval: yes
+hit frequency    0.50992, exact 0.50870
+mean turns       7.1711, exact 7.1626
+jettisons        0.8403 a ticket, exact 0.8395
+Grand tickets    0, expected 0.03
+largest ticket   109.00 (Free-96706-248FFF58-0048839)
+final crate count: chi-square 7.60 on 12 df, limit 32.909 (0.001 level)
+
+award histogram, both ends included
+      from        to   tickets
+      0.00      0.00     49008
+      0.05      0.50     14651
+      0.55      1.00     11204
+      1.05      1.50      6736
+      1.55      2.00      5541
+      2.05      2.50      3402
+      2.55      3.00      2802
+      3.05      3.50      1732
+      3.55      4.25      1574
+      4.30      5.00      1207
+      5.05      6.50      1204
+      6.55   5000.00       939
+
+average win by turn
+  turn   tickets    mean win
+     1    100000      0.1853
+     2    100000      0.1813
+     3    100000      0.1761
+     4     63459      0.1596
+     5     59488      0.1608
+     6     51550      0.1596
+     7     44091      0.1557
+     8     38014      0.1424
+     9     33098      0.1578
+    10     28195      0.1460
+    11     23439      0.1384
+    12     19065      0.1648
+    13     15121      0.1336
+    14     11636      0.1252
+    15      8832      0.1606
+    16      6445      0.1144
+    17      4656      0.1129
+    18      3296      0.1002
+    19      2238      0.1166
+    20      1554      0.0838
+    21      1063      0.0746
+    22       687      0.0844
+    23       447      0.0582
+    24       283      0.0901
+    25       185      0.0486
+    26       101      0.0916
+    27        65      0.0385
+    28        37      0.0541
+    29        26      0.0577
+    30        15      0.0667
+    31        10      0.0750
+    32         5      0.0000
+    33         3      0.1667
+    34         2      0.0000
+    35         1      0.0000
+    36         1      0.0000
