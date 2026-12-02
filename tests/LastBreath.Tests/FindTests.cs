@@ -205,6 +205,17 @@ public sealed class FindTests
         Assert.True(Find.Chance(Config, Dive("Static"), "Minor") > 0);
     }
 
+    // A jettison takes cash crates and never a jackpot coin, so the crate count of the report does not give the chance of a coin on the final board.
+    // The Grand is still the full board chance of the report, which is the one of best play: 1 in 2,624,299.
+    [Fact]
+    public void FreeDiveHasNoExactChanceForACoinButKeepsTheGrand()
+    {
+        var free = Catalog.Load(Config).Single(info => info.Id == "Free");
+
+        Assert.All(new[] { "Mini", "Minor", "Major" }, name => Assert.Null(Find.Chance(Config, free, name)));
+        Assert.Equal(2_624_299, (long)Math.Round(1 / Find.Chance(Config, free, "Grand")!.Value));
+    }
+
     [Fact]
     public void ADiveWithBosunsHasNoExactChanceForACoinButKeepsTheGrand()
     {

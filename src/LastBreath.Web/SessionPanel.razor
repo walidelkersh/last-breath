@@ -42,7 +42,7 @@
         <li class="legend-big"><svg viewBox="0 0 115 100" aria-hidden="true" focusable="false"><use href="#medal-major" /></svg>Big win, 10× or more</li>
     </ul>
 
-    <p class="note">The @Dive.Name returns @Format.Percent(Dive.Figures.Rtp) over millions of rounds. A short session says little.</p>
+    <p class="note">The @Dive.Name returns @Format.Percent(Dive.Figures.Rtp)@(Dive.Figures.Naive is { } naive ? $" with best play and {Format.Percent(naive.Rtp)} if you never jettison," : "") over millions of rounds. A short session says little.</p>
 </section>
 
 @code {

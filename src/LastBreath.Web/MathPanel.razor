@@ -19,7 +19,7 @@
                         <td></td>
                         @foreach (var dive in Dives)
                         {
-                            <th scope="col">@dive.Name</th>
+                            <th scope="col">@dive.Name@if (dive.Figures.Policies.Count > 0) {<span class="sub">best play</span>}</th>
                         }
                     </tr>
                 </thead>
@@ -43,6 +43,35 @@
             </table>
         </section>
 
+        @* Free has no single return, because the player's answers change it. The table above shows best play, and these are the four ways of answering. *@
+        @foreach (var dive in Dives.Where(dive => dive.Figures.Policies.Count > 0))
+        {
+            <section aria-labelledby="policies-@dive.Id">
+                <h3 id="policies-@dive.Id">@dive.Name by how the offers are answered</h3>
+                <p>@dive.Name has no single return, because the player's answers change it. The figures above are for best play. The cheapest crate policy jettisons a crate worth 0.25 of the bet or less.</p>
+                <table data-testid="policies">
+                    <caption class="sr-only">Exact figures of @dive.Name for each way of answering its offers</caption>
+                    <thead>
+                        <tr>
+                            <td></td>
+                            @foreach (var policy in dive.Figures.Policies)
+                            {
+                                <th scope="col">@PolicyName(policy.Name)</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-testid="policy-rtp"><th scope="row">RTP, exact</th>@Policies(dive, policy => Format.Percent(policy.Rtp, 4))</tr>
+                        <tr><th scope="row">SD, in bets</th>@Policies(dive, policy => Format.Number(policy.Sd))</tr>
+                        <tr><th scope="row">Hit frequency</th>@Policies(dive, policy => Format.Percent(policy.HitFrequency))</tr>
+                        <tr><th scope="row">Mean spins</th>@Policies(dive, policy => Format.Number(policy.MeanSpins))</tr>
+                        <tr><th scope="row">Jettisons a round</th>@Policies(dive, policy => Format.Number(policy.Jettisons))</tr>
+                        <tr><th scope="row">Offers kept</th>@Policies(dive, policy => Format.Percent(policy.DeclinedShare, 1))</tr>
+                    </tbody>
+                </table>
+            </section>
+        }
+
         <section aria-labelledby="seed-title">
             <h3 id="seed-title">Session seed</h3>
             <p class="seed">
@@ -51,6 +80,10 @@
                     <code data-testid="seed">@seed</code>
                     <span class="sub">The seed of the most recent round, a @Dives.First(dive => dive.Id == id).Name. The lab replays it with</span>
                     <code class="command" data-testid="command" tabindex="0">play --dive @LabName(id) --seed @seed</code>
+                    @if (id == "Free")
+                    {
+                        <span class="sub">The lab answers the offers with best play, so a round where you answered differently plays out differently.</span>
+                    }
                 }
                 else
                 {
@@ -82,11 +115,30 @@
     [Parameter] public ulong? Seed { get; set; }
     [Parameter] public string? SeedDiveId { get; set; }
 
+    private static string PolicyName(string policy) => policy switch
+    {
+        "optimal" => "Best play",
+        "heuristic" => "Cheapest crate",
+        "naive" => "Never jettison",
+        "always" => "Always jettison",
+        _ => policy,
+    };
+
     // The lab knows the dive Static as drift as well, which is what the page calls it.
     private static string LabName(string id) => id == "Static" ? "drift" : id.ToLowerInvariant();
 
     // The opener is the control to give focus back to when the panel closes, if nothing had focus. It is null when the panel was opened by its key.
     public async Task Open(ElementReference? opener) => await JS.InvokeVoidAsync("lastBreath.openDialog", dialog, opener);
+
+    private RenderFragment Policies(DiveInfo dive, Func<Policy, string> value) => builder =>
+    {
+        foreach (var policy in dive.Figures.Policies)
+        {
+            builder.OpenElement(0, "td");
+            builder.AddContent(1, value(policy));
+            builder.CloseElement();
+        }
+    };
 
     private RenderFragment Cells(Func<DiveInfo, string> value) => builder =>
     {

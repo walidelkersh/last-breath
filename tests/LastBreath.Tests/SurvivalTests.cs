@@ -14,7 +14,7 @@ public sealed class SurvivalTests
     {
         var config = ConfigLoader.LoadDefault();
         var dive = Catalog.Load(config).First(info => info.Id == id);
-        return (config, dive, Survival.For(config, dive));
+        return (config, dive, Survival.For(config, dive)!);
     }
 
     [Theory]
@@ -97,6 +97,14 @@ public sealed class SurvivalTests
         Assert.Equal(exact, survival.Below(RoundSummary.BetUnits), 6);
         Assert.Equal(7, (int)Math.Round(survival.Below(RoundSummary.BetUnits) * 10, MidpointRounding.AwayFromZero));
         Assert.Equal(leavingOutNothing, survival.AtLeast(1) - survival.AtLeast(RoundSummary.BetUnits), 6);
+    }
+
+    [Fact]
+    public void FreeDiveHasNoExactAwardLawSoItGetsNoDistribution()
+    {
+        var config = ConfigLoader.LoadDefault();
+
+        Assert.Null(Survival.For(config, Catalog.Load(config).First(info => info.Id == "Free")));
     }
 
     [Fact]

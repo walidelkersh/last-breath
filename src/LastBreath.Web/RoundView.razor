@@ -13,7 +13,8 @@
             {
                 var tile = TileAt(index);
                 var rich = tile.Art?.StartsWith("crate-high", StringComparison.Ordinal) == true || tile.Kind is "mini" or "minor" or "major";
-                <div class="tile tile-@tile.Kind @(tile.Kind == "empty" ? "" : "tile-drawn") @RingClass(tile.Kind is "mini" or "minor" or "major", tile.IsNew) @(rich && tile.IsNew && tile.Kind != "crate" ? "spotlight" : "")" role="img" aria-label="@tile.Name" title="@tile.Tip"
+                var leaving = LeavingAt(index);
+                <div class="tile tile-@tile.Kind @(tile.Kind == "empty" && leaving is null ? "" : "tile-drawn") @RingClass(tile.Kind is "mini" or "minor" or "major", tile.IsNew) @(rich && tile.IsNew && tile.Kind != "crate" ? "spotlight" : "") @(index == offerCell && offer is not null ? "offered" : "")" role="img" aria-label="@tile.Name" title="@tile.Tip"
                      style="@(Celebrates && tile.Kind != "empty" ? $"--order: {LitBefore(index)}" : null)">
                     <svg class="well" viewBox="0 0 115 100" aria-hidden="true" focusable="false"><use href="#well-@WellPattern[index]" /></svg>
                     @if (tile.IsNew && !ReduceMotion)
@@ -36,6 +37,14 @@
                                 <span class="sparkle" aria-hidden="true"></span>
                             }
                             <span class="tile-plate"><span class="tile-value">@tile.Value</span></span>
+                        </span>
+                    }
+                    @* A crate that is jettisoned sinks out of its cell for the beat before the spin. With reduced motion it is simply gone. *@
+                    @if (leaving is { } gone)
+                    {
+                        <span class="coin anim-out" aria-hidden="true">
+                            <svg class="art" viewBox="0 0 115 100" aria-hidden="true" focusable="false" style="--tilt: @Tilts[index * 7 % Tilts.Length]"><use href="#@CrateArt(gone.Units, index)" /></svg>
+                            <span class="tile-plate"><span class="tile-value">@Format.Credits(Settlement.Credits(gone.Units, Bet))</span></span>
                         </span>
                     }
                 </div>
@@ -106,6 +115,7 @@
                             @switch (DiveId)
                             {
                                 case "Classic":
+                                case "Free":
                                     for (var i = 0; i < dive.RefillTo; i++)
                                     {
                                         <svg class="pip bottle @(lastBreath && i == 0 && !ReduceMotion ? "pulse" : "")" aria-hidden="true" focusable="false"><use href="#@(Bottle(i < clock, lastBreath))" /></svg>
@@ -130,6 +140,17 @@
                         {
                             <span class="gain @(ReduceMotion ? "" : "anim-fly")" data-testid="gain" @key="shown">+@gain</span>
                         }
+                        @* The jettisons left are a group of their own behind a divider, like the spare tanks of Tank: a crate for each, faded when it is used. *@
+                        @if (DiveId == "Free")
+                        {
+                            <span class="tanks" aria-hidden="true">
+                                <span class="tanks-name">Jettisons</span>
+                                @for (var i = 0; i < dive.JettisonLimit; i++)
+                                {
+                                    <svg class="pip jettison-pip @(i < jettisonsLeft ? "" : "spent")" viewBox="0 0 115 100" focusable="false"><use href="#crate-low-a" /></svg>
+                                }
+                            </span>
+                        }
                         @* The spare tanks are a group of their own behind a divider, so they never read as breaths. *@
                         @if (DiveId == "Tank")
                         {
@@ -150,19 +171,45 @@
             </div>
         </div>
 
-        <ul class="prizes" aria-label="Jackpots">
-            @foreach (var prize in Prizes())
+        @* The offer of Free Dive is a panel under the board, never over it. It takes the place of the jackpots under the board while it waits, so the
+           stage keeps its size and the board does not move for it. *@
+        <div class="beneath">
+            @if (offer is { } asked)
             {
-                <li class="prize @(prize.Hit ? "hit" : "") @(prize.Label == "Grand" ? "grand" : "") @(prize.IsNew && !ReduceMotion ? "anim-in" : "") @RingClass(prize.Hit, prize.IsNew)" aria-label="@prize.Name" title="@prize.Tip">
-                    <svg class="medal" viewBox="0 0 115 100" aria-hidden="true" focusable="false"><use href="#medal-@(prize.Label.ToLowerInvariant())" /></svg>
-                    <span class="prize-text">
-                        <span class="prize-name">@prize.Label</span>
-                        <span class="prize-value">@prize.Value</span>
-                        @if (prize.Hit) { <span class="prize-state"><span class="badge">@prize.State</span></span> }
-                    </span>
-                </li>
+                <section class="offer" aria-labelledby="offer-text">
+                    <div class="offer-copy">
+                        <p id="offer-text" class="offer-text">@Narration.Ask(Bet, asked.Lowest[0], offerCell)</p>
+                        @if (advice is { } decision)
+                        {
+                            <p class="offer-advice" data-testid="advice">@Narration.Values(decision)<span class="unit"> in bets</span></p>
+                        }
+                    </div>
+                    <div class="offer-actions">
+                        <span class="choice">
+                            <button type="button" class="@(advice is { Jettisons: true } ? "recommended" : "")" @onclick="() => Answer(true)" aria-keyshortcuts="J">Jettison</button>
+                            @if (advice is { Jettisons: true }) { <span class="badge" data-testid="recommended">Recommended</span> }
+                        </span>
+                        <span class="choice">
+                            <button type="button" class="@(advice is { Jettisons: false } ? "recommended" : "")" @ref="keepButton" @onclick="() => Answer(false)" aria-keyshortcuts="K">Keep</button>
+                            @if (advice is { Jettisons: false }) { <span class="badge" data-testid="recommended">Recommended</span> }
+                        </span>
+                    </div>
+                </section>
             }
-        </ul>
+            <ul class="prizes" aria-label="Jackpots">
+                @foreach (var prize in Prizes())
+                {
+                    <li class="prize @(prize.Hit ? "hit" : "") @(prize.Label == "Grand" ? "grand" : "") @(prize.IsNew && !ReduceMotion ? "anim-in" : "") @RingClass(prize.Hit, prize.IsNew)" aria-label="@prize.Name" title="@prize.Tip">
+                        <svg class="medal" viewBox="0 0 115 100" aria-hidden="true" focusable="false"><use href="#medal-@(prize.Label.ToLowerInvariant())" /></svg>
+                        <span class="prize-text">
+                            <span class="prize-name">@prize.Label</span>
+                            <span class="prize-value">@prize.Value</span>
+                            @if (prize.Hit) { <span class="prize-state"><span class="badge">@prize.State</span></span> }
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
     </div>
 
     @if (Maths)
@@ -182,6 +229,10 @@
                     <dl>
                         <div><dt>Spins</dt><dd>@outcome.Spins</dd></div>
                         <div><dt>Crates</dt><dd>@outcome.Crates</dd></div>
+                        @if (outcome.Jettisons > 0)
+                        {
+                            <div><dt>Jettisoned</dt><dd>@outcome.Jettisons</dd></div>
+                        }
                         @if (outcome.Jackpots.Length > 0)
                         {
                             <div><dt>Jackpots</dt><dd>@string.Join(", ", outcome.Jackpots)</dd></div>
@@ -236,15 +287,28 @@
     // A big win that plays out counts its number up from nothing while the coins on the board light one after another.
     private const int CelebrationMs = 1600;
 
-    private readonly CancellationTokenSource stop = new();
+    // Cancelled by Skip, which in Free Dive only cuts the pause it is in, so Free gives it a fresh one each time it stops to ask.
+    private CancellationTokenSource stop = new();
     private DiveConfig dive = default!;
     private Spin[] spins = [];
     private RoundSummary outcome = default!;
+    private string[] newFinds = [];
     private int shown;
     private bool finished;
     private bool focusSummary;
     private bool countWin;
     private int countedUnits;
+
+    // Free Dive. The offer that waits for an answer and the cell of the crate it is about, the answer once it comes, and the board for the beat
+    // between a jettison and its spin.
+    private Offer? offer;
+    private int offerCell;
+    private TaskCompletionSource<bool>? answer;
+    private Spin? dropped;
+    private bool skipping;
+    private bool focusOffer;
+    private bool focusSkip;
+    private ElementReference keepButton;
     private ElementReference skipButton;
     private ElementReference summary;
     private ElementReference boardRef;
@@ -263,8 +327,14 @@
     [Parameter] public bool Maths { get; set; }
     [Parameter] public bool CanDiveAgain { get; set; }
 
-    // The finds of this round that the player never had on this dive, as they stood before the round settled.
-    [Parameter] public string[] NewFinds { get; set; } = [];
+    // Which of the finds of a round the player never had on this dive, as the log stood before the round settled. Free Dive does not know its finds
+    // until the round is over.
+    [Parameter] public Func<string[], string[]> Unseen { get; set; } = names => names;
+
+    // The round of Free Dive, played a spin at a time, and the table of what each answer is worth when the player has asked for advice. A round
+    // of any other dive is played out already, in Round.
+    [Parameter] public FreeRound? Free { get; set; }
+    [Parameter] public Advice? Table { get; set; }
 
     // The round that has just settled ended the run, so the next step is the debrief and not another dive.
     [Parameter] public bool RunOver { get; set; }
@@ -276,11 +346,14 @@
     [Parameter] public EventCallback DiveAgain { get; set; }
     [Parameter] public EventCallback ChangeDive { get; set; }
 
-    private string? FindLine => Narration.NewFinds(NewFinds);
+    private string? FindLine => Narration.NewFinds(newFinds);
 
     private DiveInfo info => Dives.First(dive => dive.Id == DiveId);
 
-    private string? OddsLine => Odds.Line(info.Name, info.Figures.Rtp, outcome.Units, Survival.For(Config, info));
+    // Free Dive has no exact award law to say how likely a result is, so its plate has no line.
+    private string? OddsLine => Survival.For(Config, info) is { } law ? Odds.Line(info.Name, info.Figures.Rtp, outcome.Units, law) : null;
+
+    private Decision? advice => offer is { } asked ? Table?.At(asked) : null;
 
     private string PlateTimes => outcome.Kind == "under"
         ? $"Returned {Format.Credits(Settlement.Credits(outcome.Units, Bet))} of your {Format.Credits(Bet)} bet"
@@ -295,7 +368,7 @@
             if (finished || shown == 0) return 1;
             var most = DiveId switch
             {
-                "Classic" => dive.RefillTo ?? dive.StartingClock,
+                "Classic" or "Free" => dive.RefillTo ?? dive.StartingClock,
                 "Static" => dive.StartingClock,
                 _ => dive.StartingClock + spins.Take(shown).Sum(spin => spin.AirTanks.Sum(tank => tank.Outcome.Breaths())),
             };
@@ -308,9 +381,13 @@
     // A jackpot that lands gives one pulse of a ring, on its tile and on its card. With reduced motion the ring is there, still, for as long as the jackpot is.
     private string RingClass(bool jackpot, bool isNew) => !jackpot ? "" : ReduceMotion ? "ring-static" : isNew ? "anim-ring" : "";
 
-    private Spin? current => shown > 0 ? spins[shown - 1] : null;
+    private Spin? current => dropped ?? (shown > 0 ? spins[shown - 1] : null);
     private int clock => current?.ClockAfter ?? dive.StartingClock;
     private int tanksLeft => current?.TanksLeft ?? dive.TankLimit ?? 0;
+    private int jettisonsLeft => current?.JettisonsLeft ?? dive.JettisonLimit ?? 0;
+
+    // The crate that is on its way out of this cell, drawn for the beat after a jettison. None with reduced motion.
+    private Jettisoned? LeavingAt(int index) => dropped?.Jettison is { } crate && crate.Index == index && !ReduceMotion ? crate : null;
     private int units => current?.BoardUnits ?? 0;
     private int gain => current?.AirTanks.Sum(tank => tank.Outcome.Breaths()) ?? 0;
     private bool lastBreath => clock == 1 && !finished;
@@ -341,6 +418,10 @@
             case "Classic":
                 <p class="clock-text">Oxygen <strong>@clock of @dive.RefillTo</strong></p>
                 break;
+            case "Free":
+                <p class="clock-text">Oxygen <strong>@clock of @dive.RefillTo</strong></p>
+                <p class="clock-text">Jettisons left <strong>@jettisonsLeft of @dive.JettisonLimit</strong></p>
+                break;
             case "Static":
                 <p class="clock-text">Spins left <strong>@clock of @dive.StartingClock</strong></p>
                 break;
@@ -355,8 +436,7 @@
     {
         dive = Config.Dives[DiveId];
         spins = Replay.Of(Round, dive);
-        outcome = Replay.Summary(Config, Round);
-        _ = Play();
+        _ = Free is null ? Play() : PlayFree();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -372,6 +452,17 @@
             var from = Settlement.Credits(countedUnits, Bet);
             countedUnits = units;
             if (!ReduceMotion) await JS.InvokeVoidAsync("lastBreath.countUp", totalValue, from, Settlement.Credits(units, Bet), JackpotLanded ? JackpotCountMs : CountMs);
+        }
+        // Focus goes to Keep when an offer opens, so that Enter never throws a crate away, and back to Skip when it has been answered.
+        if (focusOffer && offer is not null)
+        {
+            focusOffer = false;
+            await keepButton.FocusAsync(preventScroll: true);
+        }
+        if (focusSkip && !finished)
+        {
+            focusSkip = false;
+            await skipButton.FocusAsync(preventScroll: true);
         }
         if (focusSummary)
         {
@@ -406,11 +497,107 @@
         }
     }
 
+    // The round of Free Dive is played a spin at a time and stops at each offer until the player answers it.
+    private async Task PlayFree()
+    {
+        try
+        {
+            await Wait(Pacing.StartMs);
+            while (!Round.IsOver)
+            {
+                var jettison = false;
+                if (Free!.Offer is { } asked)
+                {
+                    jettison = await Ask(asked);
+                    if (jettison) await Drop();
+                    else await Say("You kept the crate.", Pacing.KeepMs);
+                }
+
+                Free.Spin(jettison);
+                dropped = null;
+                spins = Replay.Of(Round, dive);
+                shown = spins.Length;
+                momentEnded = false;
+                if (skipping) continue;
+
+                StateHasChanged();
+                await Announce.InvokeAsync(Narration.Landing(Config, DiveId, Bet, spins[shown - 1]));
+                await Wait(Pacing.Pause(spins[shown - 1], prompt: Free.Offer is not null));
+            }
+            await Finish(skipped: skipping);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    // Skip is the only thing that cuts a pause short. It stops at an offer and never answers it.
+    private async Task Wait(int ms)
+    {
+        if (skipping) return;
+        try
+        {
+            await Task.Delay(ms, stop.Token);
+        }
+        catch (OperationCanceledException) when (skipping)
+        {
+        }
+    }
+
+    private async Task Say(string message, int ms)
+    {
+        StateHasChanged();
+        await Announce.InvokeAsync(message);
+        await Wait(ms);
+    }
+
+    // Opens the offer, waits for J, K or a button and closes it again. The skip that brought the round here ends, so the rest of the round plays out at its own pace.
+    private async Task<bool> Ask(Offer asked)
+    {
+        skipping = false;
+        stop.Dispose();
+        stop = new CancellationTokenSource();
+        offer = asked;
+        momentEnded = true;
+        offerCell = FreeDive.LowestCash(Round.Board);
+        answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        focusOffer = true;
+        StateHasChanged();
+        await Announce.InvokeAsync($"{Narration.Ask(Bet, asked.Lowest[0], offerCell)} J jettisons, K keeps." + (advice is { } decision ? $" Recommended: {(decision.Jettisons ? "jettison" : "keep")}. {Narration.Values(decision)} bets." : ""));
+
+        var jettison = await answer.Task;
+        offer = null;
+        answer = null;
+        focusSkip = true;
+        return jettison;
+    }
+
+    // The answer of the player: from a button, or from J and K. It does nothing when no offer is open.
+    public void Answer(bool jettison) => answer?.TrySetResult(jettison);
+
+    // The crate goes and the breath comes in, and the board holds the two for a beat before the spin.
+    private async Task Drop()
+    {
+        var crate = new Jettisoned(offerCell, Round.Board[offerCell].Units);
+        dropped = Replay.Dropped(spins[shown - 1], crate, dive.JettisonRefillTo!.Value);
+        StateHasChanged();
+        await Wait(Pacing.JettisonMs);
+    }
+
     public async Task Skip()
     {
         if (finished)
         {
             await EndMoment();
+            return;
+        }
+        if (Free is not null)
+        {
+            if (offer is null)
+            {
+                skipping = true;
+                await stop.CancelAsync();
+            }
             return;
         }
         await stop.CancelAsync();
@@ -420,6 +607,8 @@
 
     private async Task Finish(bool skipped)
     {
+        outcome = Replay.Summary(Config, Round);
+        newFinds = Unseen(outcome.Finds);
         finished = true;
         focusSummary = true;
         skippedEnd = skipped;
@@ -456,6 +645,7 @@
     public void Dispose()
     {
         disposed = true;
+        answer?.TrySetCanceled();
         stop.Dispose();
     }
 
@@ -463,7 +653,7 @@
 
     private Tile TileAt(int index)
     {
-        var place = $"Column {index / Board.Rows + 1}, row {index % Board.Rows + 1}";
+        var place = Narration.Place(index);
         var tank = current?.AirTanks.Where(landed => landed.Index == index).Select(landed => (Landed?)landed).FirstOrDefault();
         if (tank is { } airTank)
         {
@@ -477,8 +667,9 @@
         var label = Narration.Label(Config, cell);
         var multiple = Format.Multiple(cell.Units);
         var credits = Format.Credits(Settlement.Credits(cell.Units, Bet));
+        var offered = index == offerCell && offer is not null ? ". Up for jettison" : "";
         return new Tile(label.ToLowerInvariant(), credits,
-            $"{place}: {label}, {credits} credits, {multiple} times the bet", $"{multiple}× bet",
+            $"{place}: {label}, {credits} credits, {multiple} times the bet{offered}", $"{multiple}× bet",
             current!.NewCells.Contains(index), cell.Kind == CellKind.Cash ? CrateArt(cell.Units, index) : $"medal-{label.ToLowerInvariant()}");
     }
 
@@ -504,7 +695,7 @@
     private IEnumerable<Prize> Prizes()
     {
         var cells = current?.Cells ?? new Cell[Board.Size];
-        var before = shown > 1 ? spins[shown - 2].Cells : new Cell[Board.Size];
+        var before = dropped is not null ? spins[shown - 1].Cells : shown > 1 ? spins[shown - 2].Cells : new Cell[Board.Size];
         (string Label, int Units)[] jackpots =
         [
             ("Mini", Config.Jackpots.Mini), ("Minor", Config.Jackpots.Minor), ("Major", Config.Jackpots.Major),

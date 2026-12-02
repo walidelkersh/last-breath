@@ -12,11 +12,16 @@ public static class Pacing
     public const int JackpotMs = 1600;
     public const int LastBreathMs = 1500;
 
-    public static int Pause(Spin spin)
+    // After an answer to a jettison offer, before the spin: the crate that goes leaves its cell and the breath comes in, or the answer is kept.
+    public const int JettisonMs = 700;
+    public const int KeepMs = 300;
+
+    // When a prompt comes next the player takes the time they need, so the hold of the last breath is left out, and the spin stays only for what it held.
+    public static int Pause(Spin spin, bool prompt = false)
     {
         var jackpot = spin.NewCells.Any(index => spin.Cells[index].Kind == CellKind.Jackpot);
         var landed = spin.NewCells.Length > 0 || spin.AirTanks.Length > 0;
         var pause = jackpot ? JackpotMs : landed ? CratesMs : NothingMs;
-        return spin.ClockAfter == 1 ? Math.Max(pause, LastBreathMs) : pause;
+        return spin.ClockAfter == 1 && !prompt ? Math.Max(pause, LastBreathMs) : pause;
     }
 }

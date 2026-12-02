@@ -51,6 +51,33 @@ public sealed class PacingTests
         Assert.Equal(1600, Pacing.Pause(Spin(1, OnBoard((3, new Cell(CellKind.Jackpot, 5_000))), [3])));
     }
 
+    // At an offer the player answers in their own time, so the beat of the last breath would only make them wait for the question.
+    [Fact]
+    public void BeforeAPromptTheLastBreathIsNotHeldAndTheSpinStaysForWhatItHeld()
+    {
+        var crate = OnBoard((3, new Cell(CellKind.Cash, 250)));
+        var jackpot = OnBoard((3, new Cell(CellKind.Jackpot, 5_000)));
+
+        Assert.Equal(450, Pacing.Pause(Spin(1, OnBoard(), []), prompt: true));
+        Assert.Equal(800, Pacing.Pause(Spin(1, crate, [3]), prompt: true));
+        Assert.Equal(1600, Pacing.Pause(Spin(1, jackpot, [3]), prompt: true));
+        Assert.Equal(1500, Pacing.Pause(Spin(1, crate, [3])));
+    }
+
+    [Fact]
+    public void ABreathThatIsNotTheLastIsPacedTheSameWithOrWithoutAPrompt()
+    {
+        var crate = OnBoard((3, new Cell(CellKind.Cash, 250)));
+
+        Assert.Equal(Pacing.Pause(Spin(2, crate, [3])), Pacing.Pause(Spin(2, crate, [3]), prompt: true));
+    }
+
+    [Fact]
+    public void TheBeatAfterAnAnswerIsShorterThanAnySpin()
+    {
+        Assert.True(Pacing.KeepMs < Pacing.JettisonMs && Pacing.JettisonMs < Pacing.CratesMs);
+    }
+
     [Fact]
     public void TheStartIsShorterThanAnyPauseThatFollowsACrate()
     {

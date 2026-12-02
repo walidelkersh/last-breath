@@ -1,4 +1,5 @@
 using LastBreath.Core;
+using LastBreath.Core.Analysis;
 
 namespace LastBreath.Web;
 
@@ -14,11 +15,23 @@ public static class Narration
 
     public static string Credits(int units, decimal bet) => $"{Format.Credits(Settlement.Credits(units, bet))} credits";
 
+    // The cell as a tile is named. In a sentence it reads in lower case after the first word.
+    public static string Place(int index) => $"Column {index / Board.Rows + 1}, row {index % Board.Rows + 1}";
+
+    // What the offer of a jettison asks, in the same words on the page and in the live region. The crate is named by its value and its cell.
+    public static string Ask(decimal bet, int units, int index) =>
+        $"Last breath. Drop your {Format.Credits(Settlement.Credits(units, bet))} crate ({Place(index).ToLowerInvariant()}) for one more breath?";
+
+    // The value of each answer to an offer in bets, as the solver's table has them.
+    public static string Values(Decision decision) =>
+        $"Keep: {Format.Signed(decision.Keep)} · Jettison: {Format.Signed(decision.Jettison)}";
+
     public static string Landing(GameConfig config, string diveId, decimal bet, Spin spin)
     {
         var parts = new[]
         {
             $"Spin {spin.Number}.",
+            Thrown(bet, spin) is { } thrown ? $"{thrown}." : null,
             Placed(config, bet, spin) is { } placed ? $"Landed: {placed}." : "Nothing landed.",
             Tanks(spin) is { } tanks ? $"{tanks}." : null,
             $"Board {Credits(spin.BoardUnits, bet)}.",
@@ -31,17 +44,19 @@ public static class Narration
     public static string Brief(GameConfig config, decimal bet, Spin spin)
     {
         var parts = new List<string>();
+        if (spin.Jettison is { } thrown) parts.Add($"Dropped crate, {Format.Credits(Settlement.Credits(thrown.Units, bet))}");
         var crates = spin.NewCells.Where(index => spin.Cells[index].Kind == CellKind.Cash).ToArray();
         if (crates.Length > 0)
             parts.Add($"{Plural(crates.Length, "crate")}, {Format.Credits(Settlement.Credits(crates.Sum(index => spin.Cells[index].Units), bet))}");
         parts.AddRange(spin.NewCells.Where(index => spin.Cells[index].Kind == CellKind.Jackpot)
             .Select(index => $"{Label(config, spin.Cells[index])}, {Format.Credits(Settlement.Credits(spin.Cells[index].Units, bet))}"));
         if (Tanks(spin, spoken: false) is { } tanks) parts.Add(tanks);
+        if (spin.Jettison is not null && parts.Count == 1) parts.Add("nothing landed");
         return parts.Count == 0 ? "Nothing landed" : string.Join("; ", parts);
     }
 
-    // A spin that landed nothing at all, not even an air tank.
-    public static bool IsEmpty(Spin spin) => spin.NewCells.Length == 0 && spin.AirTanks.Length == 0;
+    // A spin that landed nothing at all, not even an air tank, and threw nothing away.
+    public static bool IsEmpty(Spin spin) => spin.NewCells.Length == 0 && spin.AirTanks.Length == 0 && spin.Jettison is null;
 
     public sealed record TickerRow(string Key, string Label, string What);
 
@@ -64,6 +79,10 @@ public static class Narration
             yield return new TickerRow($"empty{first}", first == last ? $"Spin {first}" : $"Spins {first} to {last}", "Nothing landed");
         }
     }
+
+    private static string? Thrown(decimal bet, Spin spin) => spin.Jettison is { } crate
+        ? $"Jettisoned a crate worth {Credits(crate.Units, bet)} from {Place(crate.Index).ToLowerInvariant()}"
+        : null;
 
     private static string? Placed(GameConfig config, decimal bet, Spin spin)
     {
@@ -94,13 +113,16 @@ public static class Narration
         _ => $"New finds: {string.Join(", ", names[..^1])} and {names[^1]}.",
     };
 
+    // What the result of a Free Dive round says of the crates the player threw away. It is left out when none went.
+    public static string Jettisons(int count) => $"{Plural(count, "crate")} jettisoned this round.";
+
     public static string Result(GameConfig config, decimal bet, RoundSummary outcome, bool skipped)
     {
         var jackpots = outcome.Jackpots.Length == 0 ? "none" : string.Join(", ", outcome.Jackpots);
         var grand = outcome.Grand ? $"Grand won, {Credits(config.Grand, bet)}" : "Grand not won";
         var times = Format.Multiple(outcome.Units);
         return $"{(skipped ? "Skipped to the end. " : "")}Round over after {Plural(outcome.Spins, "spin")}. "
-            + $"Crates {outcome.Crates}, jackpots {jackpots}. {grand}. "
+            + $"Crates {outcome.Crates}, jackpots {jackpots}. {(outcome.Jettisons > 0 ? $"{Jettisons(outcome.Jettisons)} " : "")}{grand}. "
             + $"Total win {Credits(outcome.Units, bet)}, {times} times the bet.";
     }
 
@@ -111,6 +133,7 @@ public static class Narration
         return diveId switch
         {
             "Classic" => $"Oxygen {spin.ClockAfter} of {dive.RefillTo}.{last}",
+            "Free" => $"Oxygen {spin.ClockAfter} of {dive.RefillTo}.{last} Jettisons left {spin.JettisonsLeft}.",
             "Static" => $"Spins left {spin.ClockAfter} of {dive.StartingClock}.",
             _ => $"Air {spin.ClockAfter}. Spare tanks {spin.TanksLeft} of {dive.TankLimit}.{last}",
         };

@@ -38,8 +38,8 @@
         <main>
             @if (round is not null)
             {
-                <RoundView @ref="roundView" @key="roundNumber" Round="round" DiveId="@selectedDive" Bet="roundBet" Session="session" ReduceMotion="reduceMotion"
-                           Maths="maths" CanDiveAgain="run.Balance >= bet" RunOver="run.Over" NewFinds="newFinds"
+                <RoundView @ref="roundView" @key="roundNumber" Round="round" Free="free" Table="AdviceTable()" DiveId="@selectedDive" Bet="roundBet"
+                           Session="session" ReduceMotion="reduceMotion" Maths="maths" CanDiveAgain="run.Balance >= bet" RunOver="run.Over" Unseen="Unseen"
                            Announce="Say" Finished="Settle" DiveAgain="StartRound" ChangeDive="ChangeDive" />
             }
             else if (run.Over)
@@ -59,13 +59,21 @@
             <p>Demo with play money. Nothing is paid out.</p>
             <details class="keys">
                 <summary>Keys</summary>
-                <p>1 to 3 choose a dive. S skips to the end of a round. M opens the math. Escape closes the math, the log or this list. Space or Enter presses the button in focus.</p>
+                <p>1 to 4 choose a dive. S skips to the end of a round. When Free Dive asks about a crate, S stops there, J jettisons it and K keeps it. M opens the math. Escape closes the math, the log or this list. Space or Enter presses the button in focus.</p>
             </details>
             <label class="toggle">
                 <input type="checkbox" checked="@reduceMotion" disabled="@systemReducesMotion" @onchange="ToggleMotion" />
                 Reduce motion
                 @if (systemReducesMotion) { <span>(set by your system)</span> }
             </label>
+            @* The advice is a maths control, so a player in the default view does not see it. *@
+            @if (maths)
+            {
+                <label class="toggle">
+                    <input type="checkbox" checked="@advice" @onchange="ToggleAdvice" />
+                    Show solver advice
+                </label>
+            }
             <span class="foot-buttons">
                 <button type="button" class="quiet" @ref="logButton" @onclick="OpenLog">Log</button>
                 <button type="button" class="quiet" disabled="@roundActive" @onclick="NewRun">New run</button>
@@ -84,12 +92,14 @@
     private const string BetKey = "lastbreath.bet";
     private const string MotionKey = "lastbreath.reduce";
     private const string MathsKey = "lastbreath.maths";
+    private const string AdviceKey = "lastbreath.advice";
     private const string RunKey = "lastbreath.run";
     private const string LogKey = "lastbreath.log";
 
     private readonly Session session = new();
     private bool ready;
     private bool maths;
+    private bool advice;
     private bool systemReducesMotion;
     private bool reduceMotionChoice;
     private bool returned;
@@ -99,9 +109,9 @@
     private string selectedDive = "Classic";
     private decimal bet = 1.00m;
     private decimal roundBet;
-    private string[] roundFinds = [];
-    private string[] newFinds = [];
     private Round? round;
+    private FreeRound? free;
+    private Advice? table;
     private int roundNumber;
     private ulong? fixedSeed;
     private string announcement = "";
@@ -140,6 +150,7 @@
         systemReducesMotion = await JS.InvokeAsync<bool>("lastBreath.prefersReducedMotion");
         reduceMotionChoice = await JS.InvokeAsync<string?>("lastBreath.read", MotionKey) == "1";
         maths = await JS.InvokeAsync<string?>("lastBreath.read", MathsKey) == "1";
+        advice = await JS.InvokeAsync<string?>("lastBreath.read", AdviceKey) == "1";
         await JS.InvokeVoidAsync("lastBreath.listenKeys", DotNetObjectReference.Create(this));
         ready = true;
         _ = WarmUp();
@@ -152,10 +163,14 @@
         await Task.Delay(1500);
         foreach (var info in Dives)
         {
-            Survival.For(Config, info);
-            await Task.Delay(300);
+            if (Survival.For(Config, info) is not null) await Task.Delay(300);
         }
+        AdviceTable();
     }
+
+    // The advice of Free Dive is shown in the maths view with the checkbox on, and it is read once, from the report, after the first frame or when
+    // a round first needs it. A player of the other view never pays for it. The page does not solve the dive itself, which freezes it for seconds.
+    private Advice? AdviceTable() => maths && advice ? table ??= Advice.Load() : null;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -186,11 +201,12 @@
             : ulong.Parse(await JS.InvokeAsync<string>("lastBreath.randomSeed"), CultureInfo.InvariantCulture);
         lastSeed = seed;
         lastSeedDive = selectedDive;
-        round = Engines.For(selectedDive)(Config, Config.Dives[selectedDive], new Pcg32Random(seed));
+        var dive = Config.Dives[selectedDive];
+        var random = new Pcg32Random(seed);
+        // The player answers the offers of Free Dive as it goes, so that round is played a spin at a time. The others are played out at once.
+        free = selectedDive == "Free" ? new FreeRound(Config, dive, random) : null;
+        round = free?.Round ?? Engines.For(selectedDive)(Config, dive, random);
         roundBet = bet;
-        // What is new is decided now, before the round settles and the finds are counted.
-        roundFinds = Replay.Summary(Config, round).Finds;
-        newFinds = [.. roundFinds.Where(name => log.Landed(selectedDive, name) is null)];
         roundActive = true;
         returned = false;
         roundNumber++;
@@ -210,9 +226,10 @@
         if (run.Over) Say($"{announcement} {Debrief.Heading(run)}");
 
         // After the run is saved: an await before it lets the page render with the win not yet in the balance, and the count-up of the header would miss it.
-        if (roundFinds.Length > 0)
+        var finds = Replay.Summary(Config, round!).Finds;
+        if (finds.Length > 0)
         {
-            log = log.Record(selectedDive, roundFinds, DateTimeOffset.UtcNow);
+            log = log.Record(selectedDive, finds, DateTimeOffset.UtcNow);
             await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
         }
     }
@@ -230,6 +247,9 @@
         }
         await JS.InvokeVoidAsync("lastBreath.write", RunKey, run.Save());
     }
+
+    // What is new is decided when the round ends, before it settles and the finds are counted.
+    private string[] Unseen(string[] names) => [.. names.Where(name => log.Landed(selectedDive, name) is null)];
 
     private void ChangeDive()
     {
@@ -259,6 +279,12 @@
         await JS.InvokeVoidAsync("lastBreath.write", MathsKey, maths ? "1" : "0");
     }
 
+    private async Task ToggleAdvice(ChangeEventArgs change)
+    {
+        advice = change.Value is true;
+        await JS.InvokeVoidAsync("lastBreath.write", AdviceKey, advice ? "1" : "0");
+    }
+
     private async Task OpenMath()
     {
         if (math is not null) await math.Open(maths ? mathButton : null);
@@ -276,6 +302,10 @@
             await Pick(Dives[number - 1].Id);
         else if (key.Equals("s", StringComparison.OrdinalIgnoreCase) && roundView is not null)
             await roundView.Skip();
+        else if (key.Equals("j", StringComparison.OrdinalIgnoreCase) && roundView is not null)
+            roundView.Answer(true);
+        else if (key.Equals("k", StringComparison.OrdinalIgnoreCase) && roundView is not null)
+            roundView.Answer(false);
         else if (key.Equals("m", StringComparison.OrdinalIgnoreCase))
             await OpenMath();
         StateHasChanged();

@@ -12,6 +12,13 @@ public static class Format
 
     public static string Number(double value, int digits = 2) => value.ToString("F" + digits, Culture);
 
+    // A change with its sign, for a value that can fall below zero: +0.374 and −0.229, with a true minus sign.
+    public static string Signed(double value, int digits = 3)
+    {
+        var rounded = Math.Round(value, digits);
+        return (rounded < 0 ? "−" : "+") + Math.Abs(rounded).ToString("F" + digits, Culture);
+    }
+
     public static string Whole(long value) => value.ToString("N0", Culture);
 
     // A value in units as a multiple of the bet: 250 units is 0.25, 100,000 is 100.

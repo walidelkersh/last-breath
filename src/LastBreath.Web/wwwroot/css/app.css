@@ -574,6 +574,13 @@ button.quiet:disabled {
     display: block;
 }
 
+.loose {
+    fill: none;
+    stroke: var(--on-board);
+    stroke-width: 1.4;
+    opacity: 0.7;
+}
+
 /* The air tank is a picture laid over the drawing, 88 by 88 at 108, 36 of 300 by 150. The render has margins of its own, and this box rests it on the
    seabed between the bottles and the crate. */
 .pic-tank {
@@ -682,6 +689,10 @@ button.quiet:disabled {
     flex-direction: column;
     padding-top: var(--s2);
     border-top: 1px solid var(--line);
+}
+
+.fact-wide {
+    grid-column: 1 / -1;
 }
 
 .fact-name {
@@ -805,6 +816,11 @@ button.quiet:disabled {
     flex-direction: column;
     justify-content: center;
     gap: var(--s4);
+}
+
+/* An offer makes the round taller when it opens, so where the round is a column the board keeps its place at the top. */
+.round:has(.offer) {
+    justify-content: flex-start;
 }
 
 /* The stage is the container of everything drawn on it, so tiles, plates, outlines and the prize strip scale with its width. */
@@ -1113,9 +1129,18 @@ picture img {
     margin-inline: -0.2em;
 }
 
-.tank-pip.spent {
+.tank-pip.spent,
+.jettison-pip.spent {
     opacity: 0.3;
     filter: grayscale(1);
+}
+
+.jettison-pip {
+    --ow: clamp(2px, 0.35cqw, 4px);
+    flex: none;
+    width: clamp(1.7rem, 3.2cqw, 3.2rem);
+    height: clamp(1.5rem, 2.8cqw, 2.8rem);
+    margin-inline: 0.05em;
 }
 
 .gain {
@@ -1303,6 +1328,102 @@ picture img {
     .odds {
         flex-basis: 9em;
         font-size: var(--text-xs);
+    }
+}
+
+/* The offer of Free Dive is a panel under the board, never over it. It takes the place of the jackpots while it waits, in the same cell, so the stage
+   keeps its size and the board does not move. On a phone, where the jackpots are taller than one row of words, the cell is as tall as the panel. */
+.beneath {
+    display: grid;
+}
+
+.beneath > * {
+    grid-area: 1 / 1;
+}
+
+.beneath:has(.offer) .prizes {
+    visibility: hidden;
+}
+
+.offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--s4);
+    padding: var(--s1) var(--s3);
+    background: var(--surface-2);
+    border: 2px solid var(--accent-edge);
+    border-radius: clamp(var(--r2), 1cqw, 1.25rem);
+    font-size: clamp(var(--text-sm), 1.5cqw, 1.25rem);
+    line-height: 1.25;
+}
+
+.offer p {
+    margin: 0;
+}
+
+.offer-advice {
+    color: var(--muted);
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+}
+
+.offer-advice .unit {
+    font-size: 0.85em;
+}
+
+.offer-actions {
+    display: flex;
+    gap: var(--s3);
+}
+
+/* A badge hangs on the top edge of the button it recommends, as the badge of a jackpot hangs on its card. */
+.choice {
+    position: relative;
+    display: flex;
+}
+
+.choice button {
+    min-width: 6.5rem;
+    font-size: inherit;
+}
+
+.choice button.recommended {
+    border-color: var(--accent-edge);
+    box-shadow: 0 0 0 1px var(--accent-edge);
+}
+
+.choice .badge {
+    position: absolute;
+    top: 0;
+    right: 0.5em;
+    font-size: var(--text-xs);
+    transform: translateY(-70%);
+}
+
+/* The crate that is offered is outlined on the board with a dashed amber line, which is a shape and does not depend on the colour. */
+.tile.offered {
+    outline: 3px dashed var(--amber);
+    outline-offset: calc(var(--cell-gap) / -2.5);
+}
+
+/* On a narrow board the buttons take a row of their own under the question. */
+@container (max-width: 30rem) {
+    .offer {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: var(--s2);
+    }
+
+    .offer-actions {
+        margin-top: var(--s4);
+    }
+
+    .choice {
+        flex: 1;
+    }
+
+    .choice button {
+        width: 100%;
     }
 }
 
@@ -2091,6 +2212,16 @@ code {
     animation-name: card-in;
 }
 
+@keyframes tile-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(28%) rotate(7deg) scale(0.88); }
+}
+
+.anim-out {
+    pointer-events: none;
+    animation: tile-out 0.6s ease-in forwards;
+}
+
 .splash {
     position: absolute;
     inset: 0;
@@ -2667,9 +2798,34 @@ code {
 }
 
 @media (min-width: 46rem) {
-    .cards,
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .steps {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 56rem) {
+    .cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Four across on a wide screen is wide enough for the premise to stand on one line, and for the facts to take the room they need. */
+@media (min-width: 72rem) {
+    .facts {
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-between;
+    }
+
+    .select h2 {
+        max-width: none;
+    }
+
+    .step-pic {
+        width: clamp(6.5rem, 9vw, 9rem);
     }
 }
 
@@ -2907,6 +3063,28 @@ code {
         --cell-gap: 0.3rem;
     }
 
+    /* The offer is as low as the jackpots it stands in for: the question beside its two small buttons. */
+    .offer {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-block: 0.15rem;
+        font-size: var(--text-xs);
+    }
+
+    .offer-actions {
+        margin-top: 0;
+        gap: var(--s2);
+    }
+
+    .choice {
+        flex: none;
+    }
+
+    .choice button {
+        width: auto;
+        min-width: 4.5rem;
+        min-height: 2rem;
+    }
+
     /* Wide tiles give the board the width the height cannot, so the result and both buttons fit on one row. */
     .tile {
         aspect-ratio: 1.45 / 1;
@@ -3088,7 +3266,11 @@ code {
         padding-top: 0;
     }
 
-    .cards,
+    .cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--s2);
+    }
+
     .steps {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--s2);
@@ -3099,8 +3281,22 @@ code {
         padding: var(--s1) var(--s1) var(--s2);
     }
 
+    .card-top {
+        gap: var(--s1);
+    }
+
     .name {
-        font-size: var(--text-base);
+        font-size: var(--text-sm);
+    }
+
+    .mark {
+        width: 0.9rem;
+        height: 0.9rem;
+    }
+
+    .wave {
+        width: 1.15rem;
+        height: 0.6rem;
     }
 
     .rule,

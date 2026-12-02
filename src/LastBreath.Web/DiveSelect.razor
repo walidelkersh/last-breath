@@ -13,7 +13,7 @@
                            aria-keyshortcuts="@key" />
                     <span class="card-body">
                         <span class="pic-frame">
-                            @* Each card is a place on the seabed: a wreck for Classic, a current for Drift and a weed bed for Tank. *@
+                            @* Each card is a place on the seabed: a wreck for Classic, a current for Drift, a weed bed for Tank, and for Free the bottles with a crate that has come loose. *@
                             <svg class="pic" viewBox="0 0 300 150" aria-hidden="true" focusable="false">
                                 <use href="#panel" />
                                 @switch (dive.Id)
@@ -33,6 +33,18 @@
                                         <use href="#crate-low-a" x="8" y="20" width="92" height="80" transform="rotate(-10 54 60)" />
                                         <use href="#crate-low-b" x="106" y="44" width="86" height="75" transform="rotate(7 149 81)" />
                                         <use href="#crate-mid-b" x="196" y="10" width="96" height="84" transform="rotate(-5 244 52)" />
+                                        break;
+                                    case "Free":
+                                        <use href="#frond" x="262" y="36" width="36" height="98" />
+                                        <use href="#seabed" x="0" y="110" width="300" height="40" />
+                                        <use href="#bottle-full" x="22" y="64" width="26" height="52" />
+                                        <use href="#bottle-full" x="52" y="64" width="26" height="52" />
+                                        <use href="#bottle-low" x="82" y="64" width="26" height="52" />
+                                        <use href="#crate-mid-b" x="120" y="54" width="92" height="80" />
+                                        <use href="#crate-low-a" x="188" y="6" width="68" height="59" transform="rotate(17 222 36)" />
+                                        <circle class="loose" cx="196" cy="70" r="3.2" />
+                                        <circle class="loose" cx="206" cy="60" r="2.2" />
+                                        <circle class="loose" cx="194" cy="50" r="1.8" />
                                         break;
                                     default:
                                         <use href="#frond" x="0" y="34" width="34" height="94" />
@@ -69,7 +81,15 @@
                             <span class="facts" id="facts-@dive.Id">
                                 <span class="fact"><span class="fact-name">Hit frequency</span> <span class="fact-value">@Format.Percent(dive.Figures.HitFrequency)</span></span>
                                 <span class="fact"><span class="fact-name">Typical length</span> <span class="fact-value">@dive.Figures.TypicalLength</span></span>
-                                <span class="fact"><span class="fact-name">RTP</span> <span class="fact-value">@Format.Percent(dive.Figures.Rtp)</span></span>
+                                @if (dive.Figures.Naive is { } naive)
+                                {
+                                    @* Free has no single return: it depends on how the player answers. *@
+                                    <span class="fact fact-wide"><span class="fact-name">RTP</span> <span class="fact-value">@Format.Percent(dive.Figures.Rtp) with best play · @Format.Percent(naive.Rtp) if you never jettison</span></span>
+                                }
+                                else
+                                {
+                                    <span class="fact"><span class="fact-name">RTP</span> <span class="fact-value">@Format.Percent(dive.Figures.Rtp)</span></span>
+                                }
                             </span>
                         }
                     </span>

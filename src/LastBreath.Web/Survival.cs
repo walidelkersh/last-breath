@@ -54,8 +54,11 @@ public sealed class Survival
 
     public int Length => _atLeast.Length;
 
-    public static Survival For(GameConfig config, DiveInfo info)
+    // Null for a dive with no exact award law. In Free Dive the player's answers change the distribution of the award, and a jettison takes a crate
+    // out of the count the convolution starts from, so the final crate probabilities of the report do not give the chance of an award.
+    public static Survival? For(GameConfig config, DiveInfo info)
     {
+        if (config.Dives[info.Id].JettisonLimit is not null) return null;
         if (Built.TryGetValue(info.Id, out var built)) return built;
         var solution = new Solution(config, config.Dives[info.Id], [.. info.Figures.FinalCrates], info.Figures.MeanSpins);
         return Built[info.Id] = new Survival(solution.AwardDistribution());

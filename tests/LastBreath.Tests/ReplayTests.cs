@@ -36,6 +36,118 @@ public sealed class ReplayTests
         Assert.Equal(50, spins[5].BoardUnits);
     }
 
+    // A 250 in cell 0 on the first spin, two dead spins down to the last breath, then the offer is answered with a jettison: the 250 goes, the
+    // breaths are set to 2 and the spin lands a 500 in the very cell that was vacated. Three dead spins follow, and the second offer is kept.
+    private static Round FreeRoundThatJettisonsOnce()
+    {
+        int[] rolls =
+        [
+            .. Rolls.Crate(), .. Rolls.Miss(14),
+            .. Rolls.Miss(14), .. Rolls.Miss(14),
+            .. Rolls.Crate(60_250), .. Rolls.Miss(14),
+            .. Rolls.Miss(14), .. Rolls.Miss(14), .. Rolls.Miss(14),
+        ];
+        return FreeDive.Play(Default, Default.Dives["Free"], new ScriptedRandom(rolls), offer => offer.JettisonsLeft == 2);
+    }
+
+    [Fact]
+    public void AJettisonTurnEmptiesTheCellBeforeTheSpinSoANewCrateInItCountsAsLanded()
+    {
+        var round = FreeRoundThatJettisonsOnce();
+        var spins = Replay.Of(round, Default.Dives["Free"]);
+
+        Assert.Equal("250/3 0/2 0/1 500/3(-250@0) 0/2 0/1 0/0", RoundText.Turns(round));
+        Assert.Null(spins[2].Jettison);
+        Assert.Equal(new Jettisoned(0, 250), spins[3].Jettison);
+        Assert.Equal([0], spins[3].NewCells);
+        Assert.Equal(500, spins[3].BoardUnits);
+        Assert.Equal((2, 3), (spins[3].ClockBefore, spins[3].ClockAfter));
+        Assert.Equal([2, 2, 2, 1, 1, 1, 1], spins.Select(spin => spin.JettisonsLeft));
+        Assert.Equal(1, Replay.Summary(Default, round).Jettisons);
+    }
+
+    [Fact]
+    public void AJettisonTurnIsSaidInPlainWordsWithTheCellAndTheBreathsAndJettisonsLeft()
+    {
+        var spins = Replay.Of(FreeRoundThatJettisonsOnce(), Default.Dives["Free"]);
+
+        Assert.Equal(
+            "Spin 3. Nothing landed. Board 0.25 credits. Oxygen 1 of 3. Last breath. Jettisons left 2.",
+            Narration.Landing(Default, "Free", 1.00m, spins[2]));
+        Assert.Equal(
+            "Spin 4. Jettisoned a crate worth 0.25 credits from column 1, row 1. Landed: 1 crate worth 0.50 credits. Board 0.50 credits. Oxygen 3 of 3. Jettisons left 1.",
+            Narration.Landing(Default, "Free", 1.00m, spins[3]));
+        Assert.Equal(
+            "Spin 4. Jettisoned a crate worth 0.50 credits from column 1, row 1. Landed: 1 crate worth 1.00 credits. Board 1.00 credits. Oxygen 3 of 3. Jettisons left 1.",
+            Narration.Landing(Default, "Free", 2.00m, spins[3]));
+    }
+
+    [Fact]
+    public void AJettisonThatLandsNothingIsStillARowOfTheTickerAndSaysSo()
+    {
+        int[] rolls =
+        [
+            .. Rolls.Crate(), .. Rolls.Miss(14), .. Rolls.Miss(14), .. Rolls.Miss(14),
+            .. Rolls.Miss(15), .. Rolls.Miss(15),
+        ];
+        var round = FreeDive.Play(Default, Default.Dives["Free"], new ScriptedRandom(rolls), _ => true);
+        var spins = Replay.Of(round, Default.Dives["Free"]);
+
+        Assert.False(Narration.IsEmpty(spins[3]));
+        Assert.Equal("Dropped crate, 0.25; nothing landed", Narration.Brief(Default, 1.00m, spins[3]));
+        Assert.Equal(["Spin 5", "Spin 4", "Spins 2 to 3", "Spin 1"], Narration.Ticker(Default, 1.00m, spins, 5).Select(row => row.Label));
+    }
+
+    [Fact]
+    public void TheBoardBetweenAJettisonAndItsSpinHasTheCrateGoneAndTheExtraBreathIn()
+    {
+        var spins = Replay.Of(FreeRoundThatJettisonsOnce(), Default.Dives["Free"]);
+
+        var between = Replay.Dropped(spins[2], new Jettisoned(0, 250), Default.Dives["Free"].JettisonRefillTo!.Value);
+
+        Assert.Equal(0, between.BoardUnits);
+        Assert.Empty(between.NewCells);
+        Assert.Equal((1, 2, 1), (between.ClockBefore, between.ClockAfter, between.JettisonsLeft));
+        Assert.Equal(250, spins[2].BoardUnits);
+    }
+
+    [Fact]
+    public void TheResultOfARoundSaysHowManyCratesWentOnlyWhenSomeDid()
+    {
+        var some = new RoundSummary(7, 3, [], false, 1_000, Jettisons: 2);
+
+        Assert.Equal(
+            "Round over after 7 spins. Crates 3, jackpots none. 2 crates jettisoned this round. Grand not won. Total win 1.00 credits, 1 times the bet.",
+            Narration.Result(Default, 1.00m, some, skipped: false));
+        Assert.DoesNotContain("jettisoned", Narration.Result(Default, 1.00m, some with { Jettisons = 0 }, skipped: false));
+        Assert.Equal("1 crate jettisoned this round.", Narration.Jettisons(1));
+    }
+
+    [Fact]
+    public void TheQuestionNamesTheCrateByItsValueInCreditsAndItsCell()
+    {
+        Assert.Equal("Last breath. Drop your 0.25 crate (column 4, row 3) for one more breath?", Narration.Ask(1.00m, 250, 11));
+        Assert.Equal("Last breath. Drop your 1.00 crate (column 1, row 2) for one more breath?", Narration.Ask(4.00m, 250, 1));
+    }
+
+    [Theory]
+    [InlineData(0.374, "+0.374")]
+    [InlineData(0.2294, "+0.229")]
+    [InlineData(-2.271, "−2.271")]
+    [InlineData(-0.0004, "+0.000")]
+    public void AValueIsShownWithItsSignToThreePlaces(double value, string shown)
+    {
+        Assert.Equal(shown, Format.Signed(value));
+    }
+
+    [Fact]
+    public void ATablesTwoValuesAreShownAsKeepAndJettisonInBets()
+    {
+        var decision = new LastBreath.Core.Analysis.Decision(new Offer(1, 2, [250]), 0.38436, 0.47900, 0.1, 0.1);
+
+        Assert.Equal("Keep: +0.384 · Jettison: +0.479", Narration.Values(decision));
+    }
+
     [Fact]
     public void ATankSpinIsDescribedWithItsBreathsAndTheSpareTanksLeft()
     {

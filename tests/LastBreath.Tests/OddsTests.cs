@@ -57,7 +57,7 @@ public sealed class OddsTests
     {
         var config = ConfigLoader.LoadDefault();
         var dive = Catalog.Load(config).First(info => info.Id == id);
-        var survival = Survival.For(config, dive);
+        var survival = Survival.For(config, dive)!;
 
         Assert.Equal($"About 7 in 10 {name} dives return less than the bet.", Odds.Line(dive.Name, dive.Figures.Rtp, 600, survival));
     }
@@ -134,7 +134,7 @@ public sealed class OddsTests
     {
         var config = ConfigLoader.LoadDefault();
         var dive = Catalog.Load(config).First(info => info.Id == id);
-        var survival = Survival.For(config, dive);
+        var survival = Survival.For(config, dive)!;
 
         foreach (var units in new[] { 0, 250, 950, 1_000, 2_500, 10_000, 21_650 })
         {

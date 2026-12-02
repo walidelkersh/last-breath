@@ -17,8 +17,9 @@ public sealed record Find(string Dive, string Name, int Count, DateTimeOffset Fi
         if (name == "Grand") return info.Figures.GrandProbability;
 
         // shortcut: a Bosun or a Captain does not come from the weight table, so the sum below would not hold for a dive that has one. Give the dive its own sum then.
+        // Free Dive does not hold it either: a jettison takes cash crates and never a jackpot coin, so a final board of m crates holds more of them than the sum says.
         var dive = config.Dives[info.Id];
-        if (dive.Landing.Any(entry => entry.Outcome is Outcome.Bosun or Outcome.Captain)) return null;
+        if (dive.Landing.Any(entry => entry.Outcome is Outcome.Bosun or Outcome.Captain) || dive.JettisonLimit is not null) return null;
 
         var weight = (double)config.WeightTables[dive.WeightTable][config.CashLadder.Length + Array.IndexOf(Names, name)] / GameConfig.WeightTotal;
         return info.Figures.FinalCrates.Select((chance, crates) => chance * (1 - Math.Pow(1 - weight, crates))).Sum();
