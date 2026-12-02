@@ -73,6 +73,6 @@ The first two rows are the same position with a different crate. Throwing away a
 
 ## What this does not show
 
-- The client does not offer Free Dive yet.
+- The client plays Free Dive, and in the maths view it can show Keep and Jettison from this table at each offer. It reads the values from `reports/solve-free.json` and does not solve the dive itself.
 - Best play assumes the player knows the exact value of each answer. The heuristic is the simple rule a player might use instead, and it returns {{rtp.heuristic}}.
 - The engine, the solver and the Python check all follow one reading of the rules, which is mine.
