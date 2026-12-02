@@ -3,6 +3,27 @@ import { diveButton, open } from "./play";
 
 type Cue = { finite: boolean; peak: number; rms: number; dc: number; end: number; seconds: number; energy: number };
 
+// Playwright's WebKit build for Windows ships without Web Audio, so a test that renders or plays skips in a browser that has none. Safari on
+// macOS and iOS has it. What the sound does without it is tested on its own, in every engine.
+const needsWebAudio = async (page: Page) =>
+  test.skip(!(await page.evaluate(() => typeof OfflineAudioContext === "function")), "this browser build has no Web Audio");
+
+// Counts every voice the sound makes, where the browser has Web Audio.
+const countVoices = () => {
+  const counted = window as any;
+  counted.voices = 0;
+  for (const name of ["OscillatorNode", "AudioBufferSourceNode"]) {
+    const Real = counted[name];
+    if (!Real) continue;
+    counted[name] = class extends Real {
+      constructor(...args: any[]) {
+        super(...args);
+        counted.voices++;
+      }
+    };
+  }
+};
+
 // Renders every cue and tier offline with one seed and works out its numbers in the page. A cue lasts from its first sample above -60 dB
 // of its peak to its last, and its RMS and offset are taken over that span.
 const renderAll = (page: Page, seed: number): Promise<Record<string, Cue>> =>
@@ -38,6 +59,7 @@ const renderAll = (page: Page, seed: number): Promise<Record<string, Cue>> =>
 
 test("every cue renders finite, under the limiter, without offset and within its length, and ends on silence", async ({ page }) => {
   await open(page);
+  await needsWebAudio(page);
   const cues = await renderAll(page, 1);
 
   expect(Object.keys(cues)).toHaveLength(19);
@@ -60,6 +82,7 @@ test("every cue renders finite, under the limiter, without offset and within its
 
 test("the quiet cues sit at least 12 dB under a crate, and a richer crate is longer and heavier", async ({ page }) => {
   await open(page);
+  await needsWebAudio(page);
   const cues = await renderAll(page, 1);
 
   for (const quiet of ["tick", "find", "surface-nothing"]) expect(cues[quiet].rms, quiet).toBeLessThanOrEqual(cues["crate-mid"].rms - 12);
@@ -75,6 +98,7 @@ test("the quiet cues sit at least 12 dB under a crate, and a richer crate is lon
 // far under one step of a 16-bit file (3e-5). A cue without a seed varies by far more than that.
 test("a fixed seed renders every cue the same way twice, and without one no two renders are alike", async ({ page }) => {
   await open(page);
+  await needsWebAudio(page);
   const gaps = await page.evaluate(async () => {
     const sound = (window as any).lastBreathSound;
     const gap = (a: Float32Array, b: Float32Array) =>
@@ -124,12 +148,14 @@ test("nothing is made at load, and a cue played before unlock does nothing and d
   await page.addInitScript(() => {
     const counted = window as any;
     counted.contexts = 0;
-    counted.AudioContext = class extends AudioContext {
-      constructor(options?: AudioContextOptions) {
-        super(options);
-        counted.contexts++;
-      }
-    };
+    if (counted.AudioContext) {
+      counted.AudioContext = class extends AudioContext {
+        constructor(options?: AudioContextOptions) {
+          super(options);
+          counted.contexts++;
+        }
+      };
+    }
     addEventListener("load", () => {
       const sound = counted.lastBreathSound;
       for (const name of Object.keys(sound.cues)) sound.play(name);
@@ -143,22 +169,32 @@ test("nothing is made at load, and a cue played before unlock does nothing and d
   expect(errors).toEqual([]);
 });
 
-test("while the browser holds the context suspended, or has no Web Audio at all, every call is a silent no-op", async ({ page, context }) => {
+// Firefox, and Safari by its documentation, report a new context as suspended until resume() settles, so the cue of the gesture that makes
+// the context has to wait for it. Chromium runs a new context at once.
+test("a cue played in the gesture that unlocks the sound is heard", async ({ page }) => {
+  await page.addInitScript(countVoices);
+  await open(page);
+  await needsWebAudio(page);
+  await page.evaluate(() => {
+    const sound = (window as any).lastBreathSound;
+    document.addEventListener("click", () => {
+      sound.unlock();
+      sound.play("tick");
+    }, { once: true });
+  });
+  await page.getByRole("heading", { name: "Salvage what you can before your air runs out." }).click();
+
+  await expect.poll(() => page.evaluate(() => (window as any).voices)).toBeGreaterThan(0);
+});
+
+test("while the browser holds the context suspended, every call is a silent no-op", async ({ page }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
-  // Counts every voice made, and stands in for a context that the autoplay policy keeps suspended: resume() never settles.
+  await page.addInitScript(countVoices);
+  // Stands in for a context that the autoplay policy keeps suspended: resume() never settles.
   await page.addInitScript(() => {
     const counted = window as any;
-    counted.voices = 0;
-    for (const name of ["OscillatorNode", "AudioBufferSourceNode"]) {
-      const Real = counted[name];
-      counted[name] = class extends Real {
-        constructor(...args: any[]) {
-          super(...args);
-          counted.voices++;
-        }
-      };
-    }
+    if (!counted.AudioContext) return;
     counted.AudioContext = class extends AudioContext {
       constructor(options?: AudioContextOptions) {
         super(options);
@@ -171,6 +207,7 @@ test("while the browser holds the context suspended, or has no Web Audio at all,
     };
   });
   await open(page);
+  await needsWebAudio(page);
   expect(await page.evaluate(() => (window as any).lastBreathSound.unlock())).toBeUndefined();
   await expect.poll(() => page.evaluate(() => (window as any).held?.state)).toBe("suspended");
 
@@ -184,15 +221,19 @@ test("while the browser holds the context suspended, or has no Web Audio at all,
   expect(voices).toBe(0);
   // The count itself works: a render makes voices.
   expect(await page.evaluate(async () => (await (window as any).lastBreathSound.render("tick", { seed: 1 }), (window as any).voices))).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
 
-  const bare = await context.newPage();
-  bare.on("pageerror", (error) => errors.push(error));
-  await bare.addInitScript(() => {
+// The test takes Web Audio away where the browser has it. Playwright's WebKit for Windows has none to take.
+test("with no Web Audio at all, every call is a silent no-op and a render is empty", async ({ page }) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.addInitScript(() => {
     (window as any).AudioContext = undefined;
     (window as any).OfflineAudioContext = undefined;
   });
-  await open(bare);
-  const rendered = await bare.evaluate(async () => {
+  await open(page);
+  const rendered = await page.evaluate(async () => {
     const sound = (window as any).lastBreathSound;
     sound.unlock();
     sound.play("dive");
