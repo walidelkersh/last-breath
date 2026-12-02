@@ -4,6 +4,8 @@ import { diveButton, open, summary } from "./play";
 // Seed 1 is a Classic round that puts a crate on the board in its first spins and pays 2.5 times the bet.
 
 test("every cell is a well, a landed coin sits in it, and a plate shows only the value", async ({ page }) => {
+  // A coin that has just landed starts above its cell and falls in over 0.45 s, so the box is read with motion reduced, where it is at rest.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/?seed=1");
   await diveButton(page).click();
   await expect(page.locator(".tile-crate .coin").first()).toBeVisible();
