@@ -265,6 +265,9 @@ for (const colorScheme of ["dark", "light"] as const) {
 }
 
 test("the last breath moves nothing: the tiles, the board and the total stay where they were on the spin before", async ({ page }) => {
+  // Motion is reduced so the total does not count up. While it counts, a narrow digit such as 1 changes its width by a few pixels, and the
+  // boxes are read at a moment the count may not have finished. That wobble has nothing to do with the last breath.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport);
     await open(page, "/?seed=33");
