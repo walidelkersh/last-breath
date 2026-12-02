@@ -11,6 +11,9 @@
     let live = null;
     let muted;
     let level = 1;
+    // The resume() in flight, and when it was asked for.
+    let waking = null;
+    let wokenAt = 0;
 
     // Storage can throw (blocked cookies, private windows), so the setting then lasts only as long as the page.
     const read = () => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -69,7 +72,7 @@
             if (falls) param.exponentialRampToValueAtTime(value, t + at);
             else param.linearRampToValueAtTime(value, t + at);
         }
-        return t + points.at(-1)[0];
+        return t + points[points.length - 1][0];
     }
 
     // A hit: a fast rise, an exponential fall to -60 dB at `length`, then 5 ms to silence.
@@ -300,7 +303,15 @@
     }
 
     // A hidden page makes no sound, so the context sleeps until the page is seen again.
-    const wake = () => (document.hidden ? context.suspend() : context.resume()).catch(() => { });
+    const wake = () => {
+        if (document.hidden) {
+            waking = null;
+            context.suspend().catch(() => { });
+            return;
+        }
+        wokenAt = performance.now();
+        waking = context.resume().catch(() => { });
+    };
 
     // Makes or wakes the context. Call it from a user gesture; browsers keep a context made without one silent. It returns nothing, because
     // a blocked context may never finish resuming and a caller that awaited it would wait for ever.
@@ -322,7 +333,15 @@
         // Plays nothing until a gesture has unlocked the context, while muted, or while the browser keeps the context from running.
         play(name, options = {}) {
             if (!context && navigator.userActivation?.isActive) unlock();
-            if (live && !isMuted() && context.state === "running") schedule(live, name, options);
+            if (!live || isMuted()) return;
+            if (context.state === "running") schedule(live, name, options);
+            // Firefox and Safari report a new context as suspended until resume() settles, so a cue from the gesture that woke it waits for
+            // that. Only for a second: a context the browser holds back never plays a pile of old cues at once.
+            else if (waking && performance.now() - wokenAt < 1000) {
+                waking.then(() => {
+                    if (context.state === "running" && !isMuted()) schedule(live, name, options);
+                });
+            }
         },
 
         setMuted(value) {
