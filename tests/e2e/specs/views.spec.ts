@@ -21,7 +21,7 @@ test("the player view is the default, and it shows no odds, tally, strip, spin l
   await expect(mathsSwitch(page)).toHaveAttribute("aria-checked", "false");
   await expect(mathsSwitch(page)).not.toBeChecked();
   for (const selector of analyst) await expect(page.locator(selector), selector).toHaveCount(0);
-  await expect(page.locator(".card .waves")).toHaveCount(3);
+  await expect(page.locator(".card .waves")).toHaveCount(4);
   expect(await shownText(page)).not.toContain("%");
 
   await finishRound(page);
@@ -38,7 +38,7 @@ test("the switch shows the maths on the cards, on the plate and beside the board
 
   await mathsSwitch(page).click();
   await expect(mathsSwitch(page)).toBeChecked();
-  await expect(page.locator(".card .facts")).toHaveCount(3);
+  await expect(page.locator(".card .facts")).toHaveCount(4);
   await expect(page.locator(".card .facts").first()).toContainText("RTP");
   await expect(page.locator(".card .facts").first()).toContainText("%");
   await expect(page.locator(".steps")).toBeVisible();
@@ -57,12 +57,12 @@ test("the switch shows the maths on the cards, on the plate and beside the board
 test("the switch is remembered after a reload", async ({ page }) => {
   await open(page);
   await mathsSwitch(page).click();
-  await expect(page.locator(".card .facts")).toHaveCount(3);
+  await expect(page.locator(".card .facts")).toHaveCount(4);
 
   await page.reload();
   await expect(diveButton(page)).toBeVisible({ timeout: 60_000 });
   await expect(mathsSwitch(page)).toBeChecked();
-  await expect(page.locator(".card .facts")).toHaveCount(3);
+  await expect(page.locator(".card .facts")).toHaveCount(4);
 
   await mathsSwitch(page).click();
   await page.reload();
@@ -99,7 +99,7 @@ test("the switch is reached and turned with the keyboard, and says its state", a
   await expect(mathsSwitch(page)).toBeFocused();
   await page.keyboard.press("Space");
   await expect(mathsSwitch(page)).toHaveAttribute("aria-checked", "true");
-  await expect(page.locator(".card .facts")).toHaveCount(3);
+  await expect(page.locator(".card .facts")).toHaveCount(4);
   await page.keyboard.press("Enter");
   await expect(mathsSwitch(page)).toHaveAttribute("aria-checked", "false");
   await expect(page.locator(".card .facts")).toHaveCount(0);

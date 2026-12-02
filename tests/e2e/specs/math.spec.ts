@@ -7,10 +7,12 @@ const root = join(__dirname, "..", "..", "..");
 const reports = join(root, "reports");
 const repository = "https://github.com/walidelkersh/last-breath";
 const read = (file: string) => JSON.parse(readFileSync(join(reports, file), "utf8"));
-const solved = ["classic", "static", "tank"].map((slug) => ({
-  exact: read(`solve-${slug}.json`),
-  simulated: read(`simulate-${slug}.json`),
-}));
+// The report of Free keeps each way of answering its offers under policies, and the table shows best play.
+const solved = ["classic", "static", "tank", "free"].map((slug) => {
+  const exact = read(`solve-${slug}.json`);
+  const simulated = read(`simulate-${slug}.json`);
+  return slug === "free" ? { exact: exact.policies.optimal, simulated: simulated.policies.optimal } : { exact, simulated };
+});
 
 const percent = (share: number, digits: number) => `${(share * 100).toFixed(digits)}%`;
 
@@ -22,7 +24,8 @@ test("M opens the Math panel with the frozen figures, and Escape closes it", asy
   await page.keyboard.press("m");
   await expect(panel).toBeVisible();
 
-  const row = (name: RegExp) => panel.getByRole("row", { name }).getByRole("cell");
+  // The first table is the figures of each dive. The one under it has the same measures for the four ways of answering Free's offers.
+  const row = (name: RegExp) => panel.locator("table").first().getByRole("row", { name }).getByRole("cell");
   await expect(row(/^RTP, exact/)).toHaveText(solved.map(({ exact }) => percent(exact.rtp, 4)));
   await expect(row(/^SD, in bets/)).toHaveText(solved.map(({ exact }) => exact.sd.toFixed(2)));
   await expect(row(/^Hit frequency/)).toHaveText(solved.map(({ exact }) => percent(exact.hit_frequency, 2)));

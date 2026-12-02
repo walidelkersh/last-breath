@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { balance, cents, chooseBet, credits, diveButton, dives, open, summary, tabTo } from "./play";
+import { balance, cents, chooseBet, credits, diveButton, dives, open, playOut, summary, tabTo } from "./play";
 
 const screens = [
   { where: "", viewport: { width: 1280, height: 720 } },
@@ -18,7 +18,7 @@ for (const { where, viewport } of screens) for (const dive of dives) {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "Skip" })).toBeFocused();
 
-    await page.keyboard.press("s");
+    await playOut(page);
     await expect(summary(page)).toBeFocused();
     const win = cents(await page.getByTestId("win").textContent());
     const bet = 100;

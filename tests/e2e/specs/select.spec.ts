@@ -20,13 +20,15 @@ test("each card is a place on the seabed, drawn from symbols that are in the spr
   const count = (hrefs: string[], prefix: string) => hrefs.filter((href) => href.startsWith(prefix)).length;
 
   expect(drawn.flatMap((card) => card.missing)).toEqual([]);
-  expect(drawn).toHaveLength(3);
+  expect(drawn).toHaveLength(4);
   for (const card of drawn) expect(count(card.hrefs, "#seabed"), "every card has its seabed").toBe(1);
   // Classic is a wreck with a crate and three breaths, Drift a current that carries three crates, and Tank a weed bed with four breaths, a crate and the air tank.
   expect([count(drawn[0].hrefs, "#hull"), count(drawn[0].hrefs, "#crate"), count(drawn[0].hrefs, "#bottle")]).toEqual([1, 1, 3]);
   expect([count(drawn[1].hrefs, "#current"), count(drawn[1].hrefs, "#crate")]).toEqual([1, 3]);
   expect([count(drawn[2].hrefs, "#frond"), count(drawn[2].hrefs, "#bottle"), count(drawn[2].hrefs, "#air-tank"), count(drawn[2].hrefs, "#crate")]).toEqual([2, 4, 0, 1]);
-  expect(drawn.map((card) => card.renders)).toEqual([0, 0, 1]);
+  // Free is the three breaths with the last one low, a crate that stays on the seabed and one that has come loose.
+  expect([count(drawn[3].hrefs, "#frond"), count(drawn[3].hrefs, "#bottle-full"), count(drawn[3].hrefs, "#bottle-low"), count(drawn[3].hrefs, "#crate")]).toEqual([1, 2, 1, 2]);
+  expect(drawn.map((card) => card.renders)).toEqual([0, 0, 1, 0]);
 });
 
 for (const colorScheme of ["dark", "light"] as const) {
@@ -74,10 +76,11 @@ test("one line says what the game is, and each card says its dive in one short l
     "Every crate fills your air back to three.",
     "Six spins, always. The calmest water.",
     "No refills. Find air tanks to stay down.",
+    "On the last breath, drop a crate for one more.",
   ]);
-  // Drift is the calmest and Classic the roughest, which is the order of their exact SD per round.
+  // Drift is the calmest and Classic the roughest, which is the order of their exact SD per round. Free sits with Tank, between them.
   const waves = await page.evaluate(() => [...document.querySelectorAll(".card .waves")].map((meter) => meter.querySelectorAll(".wave.on").length));
-  expect(waves).toEqual([3, 1, 2]);
+  expect(waves).toEqual([3, 1, 2, 2]);
   await expect(page.getByRole("radio", { name: "Drift Dive" })).toHaveAccessibleDescription(/Volatility low/);
   await expect(page.getByRole("radio", { name: "Classic Dive" })).toHaveAccessibleDescription(/Volatility medium/);
 });
@@ -248,10 +251,11 @@ for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }
         return { left: rect.left, right: rect.right, width: rect.width };
       };
       const cards = [...document.querySelectorAll(".card-body")].map((card) => card.getBoundingClientRect());
-      return { scrollWidth: document.documentElement.scrollWidth, tank: cards[2].right, tankLeft: cards[2].left, dive: box(".dive"), chips: box(".chips"), cards: cards.length };
+      return { scrollWidth: document.documentElement.scrollWidth, tank: cards[2].right, tankLeft: cards[2].left, free: cards[3].right, dive: box(".dive"), chips: box(".chips"), cards: cards.length };
     });
     expect(found.scrollWidth).toBeLessThanOrEqual(viewport.width);
-    expect(found.cards).toBe(3);
+    expect(found.free, "the Free card ends on the screen").toBeLessThanOrEqual(viewport.width);
+    expect(found.cards).toBe(4);
     expect(found.tankLeft).toBeGreaterThan(0);
     expect(found.tank).toBeLessThanOrEqual(viewport.width);
     expect(found.dive.right).toBeLessThanOrEqual(viewport.width);
@@ -259,7 +263,7 @@ for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }
     expect(found.chips.right).toBeLessThanOrEqual(found.dive.left);
 
     const names = await page.evaluate(() => [...document.querySelectorAll(".name")].map((name) => Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight || "0") || 1)));
-    expect(names, "the three names are on one line each").toEqual([1, 1, 1]);
+    expect(names, "the four names are on one line each").toEqual([1, 1, 1, 1]);
   });
 }
 

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { diveButton, dives, open, sawAnimation, summary, watchAnimations } from "./play";
+import { diveButton, dives, open, playOut, sawAnimation, summary, watchAnimations } from "./play";
 
 const animated = ".anim-in, .anim-fly";
 
 // Seeds that put crates on the board early in each dive, so the round has something to animate.
-const seeds: Record<string, number> = { "Classic Dive": 1, "Drift Dive": 11, "Tank Dive": 4 };
+// Free Dive seed 9 lands a crate and then asks about it on the last breath.
+const seeds: Record<string, number> = { "Classic Dive": 1, "Drift Dive": 11, "Tank Dive": 4, "Free Dive": 9 };
 
 test.describe("with prefers-reduced-motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -17,6 +18,7 @@ test.describe("with prefers-reduced-motion", () => {
       await page.keyboard.press(dive.key);
       await diveButton(page).click();
 
+      await playOut(page, { skip: false });
       await expect(summary(page)).toBeVisible({ timeout: 30_000 });
       expect(await page.locator(".tile:not(.tile-empty)").count()).toBeGreaterThan(0);
       expect(await page.locator(animated).count()).toBe(0);

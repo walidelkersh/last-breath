@@ -160,7 +160,7 @@ test("an empty record shows a dim grid with the chance of each find and no error
   await expect(cell(page, "Classic", "Mini")).toHaveText("Not found. 1 in 81 dives");
   await expect(cell(page, "Classic", "Grand")).toContainText("1 in 32,541 dives");
   await expect(cell(page, "Static", "Major")).toContainText("Not here");
-  await expect(log.locator(".find")).toHaveCount(12);
+  await expect(log.locator(".find")).toHaveCount(16);
   await expect(log.locator(".find.got")).toHaveCount(0);
   expect(await cell(page, "Classic", "Mini").evaluate((element) => getComputedStyle(element).borderTopStyle)).toBe("dashed");
 });
@@ -181,7 +181,7 @@ test("a log stored before there were finds keeps its runs and shows the dim grid
 
   await expect(logDialog(page).getByTestId("log-runs")).toHaveText("1");
   await expect(logDialog(page).locator(".find.got")).toHaveCount(0);
-  await expect(logDialog(page).locator(".find")).toHaveCount(12);
+  await expect(logDialog(page).locator(".find")).toHaveCount(16);
 });
 
 test("a stored count shows in the grid with the date of its first", async ({ page }) => {

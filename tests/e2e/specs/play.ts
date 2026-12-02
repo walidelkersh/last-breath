@@ -4,6 +4,7 @@ export const dives = [
   { name: "Classic Dive", key: "1" },
   { name: "Drift Dive", key: "2" },
   { name: "Tank Dive", key: "3" },
+  { name: "Free Dive", key: "4" },
 ];
 
 // The page waits for the game to load before it shows the Dive button. The player view is the default; { maths: true } opens the page with the
@@ -19,6 +20,26 @@ export const mathsSwitch = (page: Page) => page.getByRole("switch", { name: "Sho
 export const diveButton = (page: Page) => page.getByRole("button", { name: "Dive", exact: true });
 
 export const summary = (page: Page) => page.getByRole("region", { name: "Round over" });
+
+// The offer of Free Dive, a panel under the board that takes the place of the jackpots while it waits for an answer.
+export const offer = (page: Page) => page.locator(".offer");
+
+// Plays a round to its result with the keyboard. S skips, and a round of Free Dive stops at each offer, where this keeps the crate with K.
+// With { skip: false } the round is left to play at its own pace, and only the offers are answered.
+export async function playOut(page: Page, { skip = true } = {}) {
+  if (skip) await page.keyboard.press("s");
+  await expect
+    .poll(
+      async () => {
+        if (await summary(page).isVisible()) return "over";
+        if (await offer(page).isVisible()) await page.keyboard.press("k");
+        else if (skip) await page.keyboard.press("s");
+        return "playing";
+      },
+      { timeout: 60_000, intervals: [150] },
+    )
+    .toBe("over");
+}
 
 // The result rises into the console when a round ends. A test that measures the console waits for it to come to rest.
 export const atRest = (page: Page) =>
@@ -58,7 +79,7 @@ export async function watchAnimations(page: Page) {
   await page.addInitScript(() => {
     (window as any).sawAnimation = false;
     new MutationObserver(() => {
-      if (document.querySelector(".anim-in, .anim-fly, .splash, .sparkle, .burst, .celebrate, .pulse") || document.getAnimations().length > 0) (window as any).sawAnimation = true;
+      if (document.querySelector(".anim-in, .anim-fly, .anim-out, .splash, .sparkle, .burst, .celebrate, .pulse") || document.getAnimations().length > 0) (window as any).sawAnimation = true;
     }).observe(document, { subtree: true, childList: true, attributes: true });
   });
 }
