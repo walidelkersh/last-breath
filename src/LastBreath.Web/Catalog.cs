@@ -41,7 +41,7 @@ public static class Catalog
     private static readonly (string Id, string Line, string Rule, string Volatility, int Waves)[] Dives =
     [
         ("Classic", "Every crate fills your air back to three.", "Three breaths, filled back to three whenever a crate lands.", "Medium", 3),
-        ("Static", "Six spins, always. The calmest water.", "Exactly six spins. A crate never changes the count.", "Low", 1),
+        ("Static", "Six spins, always. Calm water and a slow climb to the goal.", "Exactly six spins. A crate never changes the count.", "Low", 1),
         ("Tank", "No refills. Find air tanks to stay down.", "Four breaths with no refill. Air tanks add breaths, up to three tanks a round.", "Low to medium", 2),
         ("Free", "On the last breath, drop a crate for one more.", "Classic's clock. On the last breath you may drop your cheapest crate for one more breath, twice a round.", "Low to medium", 2),
     ];

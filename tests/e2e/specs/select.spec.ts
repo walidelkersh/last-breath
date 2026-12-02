@@ -74,7 +74,7 @@ test("one line says what the game is, and each card says its dive in one short l
   await expect(page.getByRole("radiogroup", { name: "Choose a dive" })).toBeVisible();
   await expect(page.locator(".card .rule")).toHaveText([
     "Every crate fills your air back to three.",
-    "Six spins, always. The calmest water.",
+    "Six spins, always. Calm water and a slow climb to the goal.",
     "No refills. Find air tanks to stay down.",
     "On the last breath, drop a crate for one more.",
   ]);
