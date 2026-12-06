@@ -1,0 +1,21 @@
+@inject IJSRuntime JS
+
+<dialog @ref="dialog" class="confirm" aria-labelledby="leave-title" aria-describedby="leave-text">
+    <form method="dialog">
+        <h2 id="leave-title">Leave this run?</h2>
+        <p id="leave-text">Your balance goes back to @Format.Credits(Run.Start).</p>
+        <div class="confirm-actions">
+            <button type="submit" @onclick="OnLeave">Leave</button>
+            <button type="submit" class="primary" autofocus>Stay</button>
+        </div>
+    </form>
+</dialog>
+
+@code {
+    private ElementReference dialog;
+
+    [Parameter] public EventCallback OnLeave { get; set; }
+
+    // Stay and Escape both close the dialog and give focus back to the opener. Stay is the button in focus, so that Enter never throws a run away.
+    public async Task Open(ElementReference opener) => await JS.InvokeVoidAsync("lastBreath.openDialog", dialog, opener);
+}

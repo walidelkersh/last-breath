@@ -76,12 +76,13 @@
             }
             <span class="foot-buttons">
                 <button type="button" class="quiet" @ref="logButton" @onclick="OpenLog">Log</button>
-                <button type="button" class="quiet" disabled="@roundActive" @onclick="NewRun">New run</button>
+                <button type="button" class="quiet" @ref="newRunButton" disabled="@roundActive" @onclick="AskNewRun">New run</button>
             </span>
         </footer>
 
         <MathPanel @ref="math" Dives="Dives" Seed="lastSeed" SeedDiveId="@lastSeedDive" />
         <LogPanel @ref="logPanel" Log="log" />
+        <LeavePanel @ref="leavePanel" OnLeave="NewRun" />
 
         <div class="sr-only" aria-live="polite" aria-atomic="true">@announcement</div>
     </div>
@@ -120,8 +121,10 @@
     private RoundView? roundView;
     private MathPanel? math;
     private LogPanel? logPanel;
+    private LeavePanel? leavePanel;
     private ElementReference mathButton;
     private ElementReference logButton;
+    private ElementReference newRunButton;
     private ElementReference balanceValue;
     private decimal countedFrom;
     private int balanceCountMs;
@@ -255,6 +258,13 @@
     {
         round = null;
         returned = true;
+    }
+
+    // A run with dives in it is asked about first. One that has not started, or that is over, has nothing to lose.
+    private async Task AskNewRun()
+    {
+        if (run.Dives > 0 && !run.Over && leavePanel is not null) await leavePanel.Open(newRunButton);
+        else await NewRun();
     }
 
     // The run that is left is not recorded.

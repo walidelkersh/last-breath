@@ -142,6 +142,7 @@ test("a find is kept when the run is abandoned with New run", async ({ page }) =
   await playRound(page);
 
   await page.locator("footer").getByRole("button", { name: "New run" }).click();
+  await page.getByRole("button", { name: "Leave", exact: true }).click();
   await expect(diveButton(page)).toBeVisible();
   await openLog(page);
 

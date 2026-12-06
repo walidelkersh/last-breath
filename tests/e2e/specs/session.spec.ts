@@ -238,6 +238,7 @@ test("New run clears the session", async ({ page }) => {
   await expect(tally(page).rounds).toHaveText("1");
 
   await page.getByRole("button", { name: "New run" }).click();
+  await page.getByRole("button", { name: "Leave", exact: true }).click();
 
   await expect(page.locator(".session")).toHaveCount(0);
   await expect(page.locator(".bars .bar")).toHaveCount(0);

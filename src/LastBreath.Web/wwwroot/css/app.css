@@ -1929,7 +1929,8 @@ picture img {
     text-align: right;
 }
 
-dialog.math {
+dialog.math,
+dialog.confirm {
     width: min(58rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
     padding: 0;
@@ -1940,8 +1941,33 @@ dialog.math {
     border-radius: var(--r3);
 }
 
-dialog.math::backdrop {
+dialog.math::backdrop,
+dialog.confirm::backdrop {
     background: rgb(0 0 0 / 0.65);
+}
+
+/* The question on New run is a short dialog in the same frame. */
+dialog.confirm {
+    width: min(24rem, calc(100vw - 2rem));
+    padding: var(--s5);
+}
+
+.confirm h2 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.confirm p {
+    margin-top: var(--s2);
+    color: var(--muted);
+}
+
+.confirm-actions {
+    display: flex;
+    gap: var(--s3);
+    justify-content: flex-end;
+    margin-top: var(--s5);
 }
 
 /* The log has a few figures and a short table, so it is narrower than the Math panel and keeps its styling. */

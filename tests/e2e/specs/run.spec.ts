@@ -20,6 +20,8 @@ const footer = (page: Page) => page.locator("footer");
 const logButton = (page: Page) => footer(page).getByRole("button", { name: "Log", exact: true });
 const logDialog = (page: Page) => page.getByRole("dialog", { name: "Log" });
 const debrief = (page: Page) => page.locator(".debrief");
+const newRunButton = (page: Page) => footer(page).getByRole("button", { name: "New run" });
+const leaveDialog = (page: Page) => page.getByRole("dialog", { name: "Leave this run?" });
 
 async function playRound(page: Page) {
   await diveButton(page).click();
@@ -103,13 +105,15 @@ test("reaching the goal shows the debrief with the best round, and a new run sta
   await expect(debrief(page)).toHaveCount(0);
 });
 
-test("New run starts fresh and the run it leaves is not recorded", async ({ page }) => {
+test("New run, once Leave is chosen, starts fresh and the run it leaves is not recorded", async ({ page }) => {
   await open(page, "/?seed=1");
   await playRound(page);
   await expect(balance(page)).toHaveText("1,001.50");
 
-  await footer(page).getByRole("button", { name: "New run" }).click();
+  await newRunButton(page).click();
+  await leaveDialog(page).getByRole("button", { name: "Leave" }).click();
 
+  await expect(leaveDialog(page)).toBeHidden();
   await expect(diveButton(page)).toBeVisible();
   await expect(balance(page)).toHaveText("1,000.00");
   expect(await stored(page, "lastbreath.run")).toMatchObject({ balance: 1000, dives: 0, bet: 0, returned: 0, best: null, end: "None" });
@@ -118,6 +122,87 @@ test("New run starts fresh and the run it leaves is not recorded", async ({ page
   await expect(balance(page)).toHaveText("1,000.00");
   await logButton(page).click();
   await expect(logDialog(page)).toContainText("No run has ended yet.");
+});
+
+test("New run asks first once a dive has been played, and Stay keeps the run and gives focus back", async ({ page }) => {
+  await open(page, "/?seed=1");
+  await playRound(page);
+
+  await newRunButton(page).click();
+
+  await expect(leaveDialog(page)).toBeVisible();
+  await expect(leaveDialog(page)).toContainText("Your balance goes back to 1,000.00.");
+  await expect(leaveDialog(page).getByRole("button", { name: "Stay" })).toBeFocused();
+  await expect(leaveDialog(page).getByRole("button", { name: "Leave" })).toBeVisible();
+
+  await leaveDialog(page).getByRole("button", { name: "Stay" }).click();
+
+  await expect(leaveDialog(page)).toBeHidden();
+  await expect(newRunButton(page)).toBeFocused();
+  await expect(balance(page)).toHaveText("1,001.50");
+  await expect(summary(page)).toBeVisible();
+  expect(await stored(page, "lastbreath.run")).toMatchObject({ balance: 1001.5, dives: 1 });
+});
+
+test("Escape in the question is Stay: the run is kept and focus goes back to New run", async ({ page }) => {
+  await open(page, "/?seed=1");
+  await playRound(page);
+  await newRunButton(page).click();
+  await expect(leaveDialog(page)).toBeVisible();
+
+  await page.keyboard.press("Escape");
+
+  await expect(leaveDialog(page)).toBeHidden();
+  await expect(newRunButton(page)).toBeFocused();
+  await expect(balance(page)).toHaveText("1,001.50");
+  expect(await stored(page, "lastbreath.run")).toMatchObject({ balance: 1001.5, dives: 1 });
+});
+
+test("the question is asked from the selection too, and the keyboard can answer it", async ({ page }) => {
+  await open(page, "/?seed=1");
+  await playRound(page);
+  await page.getByRole("button", { name: "Change dive" }).click();
+  await expect(diveButton(page)).toBeVisible();
+
+  await newRunButton(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(leaveDialog(page)).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(leaveDialog(page)).toBeHidden();
+  await expect(balance(page)).toHaveText("1,001.50");
+
+  await page.keyboard.press("Enter");
+  await expect(leaveDialog(page)).toBeVisible();
+  await page.keyboard.press("Shift+Tab");
+  await expect(leaveDialog(page).getByRole("button", { name: "Leave" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(leaveDialog(page)).toBeHidden();
+  await expect(balance(page)).toHaveText("1,000.00");
+  expect(await stored(page, "lastbreath.run")).toMatchObject({ balance: 1000, dives: 0, end: "None" });
+});
+
+test("New run asks nothing when no dive has been played", async ({ page }) => {
+  await open(page, "/?seed=1");
+
+  await newRunButton(page).click();
+
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(balance(page)).toHaveText("1,000.00");
+  await expect(diveButton(page)).toBeVisible();
+});
+
+test("New run asks nothing when the run is over", async ({ page }) => {
+  await startWith(page, { "lastbreath.run": run({ balance: 2500, dives: 300, bet: 300, returned: 1800, end: "Goal" }) });
+  await page.goto("/");
+  await waitForDebrief(page);
+
+  await newRunButton(page).click();
+
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(balance(page)).toHaveText("1,000.00");
+  await expect(diveButton(page)).toBeVisible();
+  await expect(debrief(page)).toHaveCount(0);
 });
 
 test("the log keeps the best round across a reload, and Escape closes it and gives focus back", async ({ page }) => {
