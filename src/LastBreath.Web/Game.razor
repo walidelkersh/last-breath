@@ -4,7 +4,7 @@
 
 @if (ready)
 {
-    <div class="app @(round is not null ? "staged" : "") @(maths ? "maths" : "")">
+    <div class="app @(round is not null ? "staged" : "") @(maths ? "maths" : "") @(surfacing && !reduceMotion ? "surfacing" : "")">
         @if (!reduceMotion)
         {
             <div class="bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -15,8 +15,8 @@
                 <p class="balance">Balance <strong data-testid="balance" @ref="balanceValue">@Format.Credits(run.Balance)</strong></p>
                 <div class="goal">
                     <span class="goal-text">Goal @Format.Credits(Run.Goal)</span>
-                    <span class="goal-track" role="progressbar" aria-label="Progress to the goal" aria-valuemin="0" aria-valuemax="@Format.Number((double)Run.Goal)" aria-valuenow="@Format.Number(run.Progress * (double)Run.Goal)">
-                        <span style="width: @Format.Share(run.Progress)"></span>
+                    <span class="goal-track" role="progressbar" aria-label="Progress to the goal" aria-valuemin="0" aria-valuemax="@Format.Number((double)Run.Goal)" aria-valuenow="@Format.Number(progress * (double)Run.Goal)">
+                        <span style="width: @Format.Share(progress)"></span>
                     </span>
                 </div>
             </div>
@@ -41,6 +41,10 @@
                 <RoundView @ref="roundView" @key="roundNumber" Round="round" Free="free" Table="AdviceTable()" DiveId="@selectedDive" Bet="roundBet"
                            Session="session" ReduceMotion="reduceMotion" Maths="maths" CanDiveAgain="run.Balance >= bet" RunOver="run.Over" Unseen="Unseen"
                            Announce="Say" Finished="Settle" DiveAgain="StartRound" ChangeDive="ChangeDive" />
+            }
+            else if (surfacing)
+            {
+                <Surfaced Run="run" ReduceMotion="reduceMotion" Done="Surface" />
             }
             else if (run.Over)
             {
@@ -105,6 +109,7 @@
     private bool reduceMotionChoice;
     private bool returned;
     private bool roundActive;
+    private bool surfacing;
     private Run run = Run.Fresh;
     private Log log = Log.Empty;
     private string selectedDive = "Classic";
@@ -130,6 +135,11 @@
     private int balanceCountMs;
 
     private bool reduceMotion => systemReducesMotion || reduceMotionChoice;
+
+    // The bar of a run that has just reached the goal waits at the share before the round while the result is on the plate, and fills when the
+    // player surfaces, so that the fill is part of that moment.
+    private double progress => run.End == RunEnd.Goal && round is not null ? (double)Math.Clamp(countedFrom / Run.Goal, 0, 1) : run.Progress;
+
     private decimal smallestBet => Config.Bets.Min();
 
     protected override async Task OnInitializedAsync()
@@ -254,11 +264,17 @@
     // What is new is decided when the round ends, before it settles and the finds are counted.
     private string[] Unseen(string[] names) => [.. names.Where(name => log.Landed(selectedDive, name) is null)];
 
+    // Continue after a round that reached the goal comes here too, and goes to the moment of surfacing before the debrief.
     private void ChangeDive()
     {
         round = null;
         returned = true;
+        if (run.End != RunEnd.Goal) return;
+        surfacing = true;
+        Say($"{Surfaced.Title} Balance {Format.Credits(run.Balance)} credits.");
     }
+
+    private void Surface() => surfacing = false;
 
     // A run with dives in it is asked about first. One that has not started, or that is over, has nothing to lose.
     private async Task AskNewRun()
@@ -272,6 +288,7 @@
     {
         round = null;
         returned = true;
+        surfacing = false;
         session.Clear();
         await Save(Run.Fresh);
         Say($"New run. Balance {Format.Credits(run.Balance)} credits.");

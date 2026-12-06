@@ -1,0 +1,24 @@
+<section class="surfaced @(ReduceMotion ? "" : "moves")" aria-labelledby="surfaced-title">
+    <div class="surfaced-light" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="surfaced-words">
+        <h2 id="surfaced-title">@Title</h2>
+        <p class="surfaced-figure"><strong data-testid="surfaced-balance">@Format.Credits(Run.Balance)</strong> <span>credits</span></p>
+        <p class="surfaced-goal">Goal @Format.Credits(Run.Goal) reached.</p>
+    </div>
+    <button type="button" class="primary" @ref="next" @onclick="Done">See your run</button>
+</section>
+
+@code {
+    private ElementReference next;
+
+    public const string Title = "Back at the surface.";
+
+    [Parameter, EditorRequired] public Run Run { get; set; } = default!;
+    [Parameter] public bool ReduceMotion { get; set; }
+    [Parameter] public EventCallback Done { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await next.FocusAsync(preventScroll: true);
+    }
+}

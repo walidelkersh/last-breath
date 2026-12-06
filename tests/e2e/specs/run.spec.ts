@@ -33,6 +33,12 @@ async function waitForDebrief(page: Page) {
   await expect(page.getByRole("button", { name: "Start a new run" })).toBeVisible({ timeout: 60_000 });
 }
 
+// The round that reaches the goal ends in a moment of surfacing, and its button leads on to the debrief.
+async function surface(page: Page) {
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "See your run" }).click();
+}
+
 test("the balance survives a reload", async ({ page }) => {
   await open(page, "/?seed=1");
   await playRound(page);
@@ -90,7 +96,7 @@ test("reaching the goal shows the debrief with the best round, and a new run sta
   await expect(balance(page)).toHaveText("2,000.50");
   await expect(page.getByRole("button", { name: "Dive again" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Continue" }).click();
+  await surface(page);
 
   await expect(page.getByRole("heading", { name: "You reached 2,000.00." })).toBeVisible();
   await expect(debrief(page).getByTestId("debrief-dives")).toHaveText("401");
@@ -209,7 +215,7 @@ test("the log keeps the best round across a reload, and Escape closes it and giv
   await startWith(page, { "lastbreath.run": run({ balance: 1999, dives: 400, bet: 380, returned: 379 }) });
   await open(page, "/?seed=1");
   await playRound(page);
-  await page.getByRole("button", { name: "Continue" }).click();
+  await surface(page);
   await waitForDebrief(page);
 
   await page.reload();
