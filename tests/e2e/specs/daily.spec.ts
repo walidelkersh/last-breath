@@ -185,7 +185,7 @@ test.describe("one try a day", () => {
     await expect(diveButton(page)).toBeFocused();
     await expect(entry(page).getByTestId("daily-result")).toHaveText("9.00× bet · Best call 2 of 2");
     await expect(entry(page).getByTestId("daily-streak")).toHaveText("Streak 1 day. Next dive tomorrow.");
-    await expect(entry(page)).toContainText("The award is luck as well as skill. The calls are scored against best play, so they are your choices alone.");
+    await expect(entry(page)).toContainText("The award is partly luck. The calls are scored against best play, so the luck of the sea is not in them.");
     await expect(play(page)).toHaveCount(0);
     await expect(copy(page)).toBeVisible();
 

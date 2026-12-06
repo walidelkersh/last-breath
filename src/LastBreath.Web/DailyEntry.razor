@@ -26,7 +26,7 @@
         <div class="daily-body">
             <p class="daily-text" data-testid="daily-result"><strong>@Format.Bets(Record.Multiple)× bet</strong> · @Narration.BestCall(Record.Right, Record.Offers)</p>
             @if (Maths) { <p class="daily-note" data-testid="daily-given">Expected value given up: @Format.Number(Record.Given, 3) bets.</p> }
-            <p class="daily-note daily-why">The award is luck as well as skill. The calls are scored against best play, so they are your choices alone.</p>
+            <p class="daily-note daily-why">The award is partly luck. The calls are scored against best play, so the luck of the sea is not in them.</p>
             <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak). Next dive tomorrow.</p>
         </div>
     }
