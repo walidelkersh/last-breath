@@ -9,6 +9,7 @@
     <ProjectReference Include="..\LastBreath.Core\LastBreath.Core.csproj" />
     <EmbeddedResource Include="..\..\reports\solve-*.json" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\reports\simulate-*.json" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\reports\goal.json" LogicalName="goal.json" />
     <InternalsVisibleTo Include="LastBreath.Tests" />
   </ItemGroup>
 
