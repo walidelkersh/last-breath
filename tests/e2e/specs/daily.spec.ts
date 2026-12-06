@@ -289,7 +289,9 @@ test.describe("the streak and the log", () => {
   });
 });
 
-test.describe("the share line", () => {
+test.describe("the share line, on the clipboard", () => {
+  // Only Chromium lets a test grant a page the right to read the clipboard back.
+  test.skip(({ browserName }) => browserName !== "chromium", "only Chromium grants clipboard permissions");
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
   test("copies one plain line with the page address, built from where the page is, and says Copied", async ({ page }) => {
@@ -307,7 +309,9 @@ test.describe("the share line", () => {
     await expect(copy(page)).toHaveText("Copy result", { timeout: 5000 });
     await expect(page.getByRole("status")).toHaveText("");
   });
+});
 
+test.describe("the share line", () => {
   test("falls back to a selected field where the clipboard is not offered", async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", { value: undefined });
@@ -319,7 +323,9 @@ test.describe("the share line", () => {
     await playDay(page, "2026-12-05", "k");
     await back(page).click();
 
-    await copy(page).click();
+    // From the keyboard, so the button has focus in every engine: a click in WebKit focuses nothing, as in Safari.
+    await copy(page).focus();
+    await page.keyboard.press("Enter");
 
     await expect(page.getByRole("status")).toHaveText("Copied");
     expect(await page.evaluate(() => (window as any).copiedText)).toBe(`Last Breath daily, 5 Dec 2026: 1.50× bet, best call 1 of 1. ${new URL(page.url()).origin}/`);
