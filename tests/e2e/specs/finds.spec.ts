@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { diveButton, open, summary } from "./play";
+import { atRest, diveButton, open, summary } from "./play";
 
 // A page opened with ?seed=N plays seed N first and N + 1 next. On Classic, seed 185 lands one Mini and nothing else, 154 one Minor and 297 one Major.
-// Seeds 5375 and 5376 each land one Mini, and seed 3756 lands a Mini on Classic with 3757 landing one on Tank. A find is stored with the log, under
+// Seed 44486 lands a Mini and a Minor in a round of 25.3 times the bet. Seeds 5375 and 5376 each land one Mini, and seed 3756 lands a Mini on Classic with 3757 landing one on Tank. A find is stored with the log, under
 // lastbreath.log, so a test can start from a record by writing it before the page loads.
 
 const logKey = "lastbreath.log";
@@ -222,4 +222,76 @@ test("junk in the stored log gives an empty grid and the page still plays", asyn
 
   await expect(newFind(page)).toHaveText("New find: Mini.");
   expect(errors).toEqual([]);
+});
+
+// The line is set like the title Big win, in the serif face and bold, and the plate holds it on a phone in either position. Seed 154 pays 21.65 times
+// the bet with a Minor, seed 185 a Mini and 5.4 times the bet, which is not a Big win, and seed 44486 two finds with a Big win. A round that ends
+// while its coins are still falling in changes the plate, so these read the plate with reduced motion.
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]) {
+  for (const [seed, line, bigWin] of [
+    [154, "New find: Minor.", true],
+    [185, "New find: Mini.", false],
+    [44486, "New finds: Mini and Minor.", true],
+  ] as const) {
+    test(`at ${viewport.width} by ${viewport.height} the line "${line}" is as large as a title and the plate holds it`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, `/?seed=${seed}`);
+      await playRound(page);
+      await atRest(page);
+
+      await expect(newFind(page)).toHaveText(line);
+      const plate = await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+        const foot = document.querySelector(".board-foot")!;
+        const main = document.querySelector("main")!;
+        return {
+          find: box("[data-testid=new-find]"),
+          win: box(".plate-win"),
+          actions: box(".board-foot .actions"),
+          foot: box(".board-foot"),
+          findSize: parseFloat(style("[data-testid=new-find]").fontSize),
+          findWeight: Number(style("[data-testid=new-find]").fontWeight),
+          footSize: parseFloat(style(".board-foot").fontSize),
+          titleSize: document.querySelector(".big-win") ? parseFloat(style(".big-win").fontSize) : 0,
+          overflow: foot.scrollHeight - foot.clientHeight,
+          mainScroll: main.scrollHeight - main.clientHeight,
+          pageScroll: document.documentElement.scrollHeight - innerHeight,
+        };
+      });
+      // Two finds on a phone on its side take two lines in the room the buttons leave, so they are set one step smaller there.
+      const squeezed = viewport.height < 400 && line.startsWith("New finds");
+      expect(plate.findWeight).toBeGreaterThanOrEqual(700);
+      expect(plate.findSize).toBeGreaterThanOrEqual(squeezed ? 12 : plate.footSize);
+      if (bigWin && !squeezed) expect(plate.findSize).toBeGreaterThanOrEqual(plate.titleSize);
+      expect(plate.overflow, "the plate has no content that runs past it").toBeLessThanOrEqual(1);
+      for (const [name, box] of [["the line", plate.find], ["the number", plate.win], ["the buttons", plate.actions]] as const) {
+        expect(box.left, `${name} is inside the plate on the left`).toBeGreaterThanOrEqual(plate.foot.left);
+        expect(box.right, `${name} is inside the plate on the right`).toBeLessThanOrEqual(plate.foot.right + 1);
+        expect(box.top, `${name} is inside the plate at the top`).toBeGreaterThanOrEqual(plate.foot.top - 1);
+        expect(box.bottom, `${name} is inside the plate at the bottom`).toBeLessThanOrEqual(plate.foot.bottom + 1);
+      }
+      expect(plate.find.bottom, "the line is above the number or beside it, never over it").toBeLessThanOrEqual(plate.win.bottom);
+      expect(plate.mainScroll).toBeLessThanOrEqual(0);
+      expect(plate.pageScroll).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+test("on a phone on its side the line takes the place of the title, which a screen reader still has", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/?seed=154");
+  await playRound(page);
+  await atRest(page);
+
+  await expect(newFind(page)).toBeVisible();
+  const title = await page.locator(".big-win").boundingBox();
+  expect(title!.width).toBeLessThanOrEqual(1);
+  await expect(page.locator(".big-win")).toHaveText("Big win");
 });

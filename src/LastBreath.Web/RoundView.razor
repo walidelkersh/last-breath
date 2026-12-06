@@ -78,7 +78,7 @@
                             {
                                 <div class="plate-lead">
                                     @if (outcome.BigWin) { <p class="big-win">Big win</p> }
-                                    @if (FindLine is { } found) { <p class="note" data-testid="new-find">@found</p> }
+                                    @if (FindLine is { } found) { <p class="new-find @(newFinds.Length > 1 ? "several" : "")" data-testid="new-find">@found</p> }
                                 </div>
                             }
                             @if (outcome.Units == 0)

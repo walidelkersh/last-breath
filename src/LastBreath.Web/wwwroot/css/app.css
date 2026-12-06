@@ -1237,12 +1237,21 @@ picture img {
     line-height: 1.1;
 }
 
-/* Big win and the new find share one line. */
+/* Big win and the new find share one line, and the find is set like the title, in the light colour of the plate, so that the two read as a pair. */
 .plate-lead {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    column-gap: 0.6em;
+    column-gap: 0.7em;
+}
+
+.new-find {
+    margin: 0;
+    color: var(--on-board);
+    font-family: var(--serif);
+    font-size: 1.15em;
+    font-weight: 700;
+    line-height: 1.1;
 }
 
 /* The number is in the sans face with lining, tabular figures: the old-style figures of the serif read as letters. */
@@ -1507,6 +1516,14 @@ picture img {
 
 /* On a tall phone the board is narrow: the prizes stack their medal over the figures, and the tiles are square to give the art more room. */
 @media (orientation: portrait) {
+    /* Two finds are too long for the line beside Big win, so the plate takes the room of a second line. A phone held upright has the height for it. */
+    @container (max-width: 40rem) {
+        .result-plate:has(.new-find) {
+            height: auto;
+            min-height: var(--foot);
+        }
+    }
+
     @container (max-width: 30rem) {
         .prizes {
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3191,6 +3208,22 @@ code {
         gap: 0.5em;
     }
 
+    /* A find has no room beside Big win and the number in that row, so it takes the place of the title, which stays for a screen reader, and the
+       number stands under it. The maths view has the height for all of them. */
+    .app:not(.maths) .plate-figures:has(.new-find) {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+    }
+
+    .app:not(.maths) .plate-figures:has(.new-find) .big-win {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
     .bottle {
         width: 0.8rem;
         height: 1.6rem;
@@ -3214,8 +3247,15 @@ code {
         font-size: var(--text-base);
     }
 
-    .big-win {
+    .big-win,
+    .new-find {
         font-size: var(--text-sm);
+    }
+
+    /* Two finds or more take two lines in the width the buttons leave, so they are set a step smaller and closer, to fit the plate. */
+    .new-find.several {
+        font-size: var(--text-xs);
+        line-height: 1;
     }
 
     .odds {
