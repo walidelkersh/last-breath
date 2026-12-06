@@ -56,7 +56,9 @@ test("M opens the Math panel with the frozen figures, and Escape closes it", asy
 test("in the player view the switch is the one maths control, the Math button comes with the maths view, and M opens the panel in both", async ({ page }) => {
   await open(page);
   const panel = page.getByRole("dialog", { name: "Math" });
-  await expect(page.locator("header button")).toHaveCount(1);
+  // The header holds two switches in the player view, sound and the maths, and no Math button.
+  await expect(page.locator("header button")).toHaveCount(2);
+  await expect(page.locator("header").getByRole("switch")).toHaveText(["Sound", "Show the maths"]);
   await expect(page.getByRole("button", { name: "Math", exact: true })).toHaveCount(0);
   await page.keyboard.press("m");
   await expect(panel).toBeVisible();
