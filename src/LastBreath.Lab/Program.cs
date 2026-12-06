@@ -1,12 +1,16 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using LastBreath.Core;
 using LastBreath.Core.Analysis;
 using LastBreath.Core.Dives;
 using LastBreath.Core.Tickets;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+// A round costs 20 units on the lattice of lab goal, so a unit is a twentieth of the bet.
+const int GoalCost = 20;
 
 const string usage = """
     usage: lab <command>
@@ -38,6 +42,10 @@ const string usage = """
           Searches the exact solver for the integer crate numerator that puts each dive closest to a
           96% RTP, Free under optimal play, and reports the old and new numerator. It does not change
           the config.
+      goal
+          Solves the chance of reaching 2,000.00 from every balance when one bet is kept on Classic,
+          Drift or Tank until the run ends, for each bet, and writes reports/goal.json. The page
+          reads the chance it shows from that report.
       policy-gap
           Solves Free Dive under its four policies and writes docs/free-dive.md from the template
           scripts/templates/free-dive.md: what each answer to a jettison offer is worth, where best
@@ -64,6 +72,9 @@ if (args is ["export-pool", ..])
 
 if (args is ["tune", ..])
     return Tune();
+
+if (args is ["goal"])
+    return Goal();
 
 if (args is ["policy-gap"])
 {
@@ -370,6 +381,80 @@ int ExportPool()
     return 0;
 }
 
+int Goal()
+{
+    const decimal start = 1000.00m, goal = 2000.00m;
+    var config = ConfigLoader.LoadDefault();
+    var total = Stopwatch.StartNew();
+    var dives = new List<object>();
+    foreach (var key in new[] { "Classic", "Static", "Tank" })
+    {
+        var clock = Stopwatch.StartNew();
+        var award = Solvers.Solve(key, config, config.Dives[key]).AwardDistribution();
+        var solver = new GoalSolver(award, GoalCost, config.Bets.Max(bet => OnLattice(goal, bet)));
+        Console.WriteLine($"{config.Dives[key].Name}: {award.Count(chance => chance > 0):N0} awards, the first fall settled in {solver.LadderSteps} sweeps, " +
+            $"factor error {solver.FactorError:E1}, {clock.Elapsed.TotalSeconds:F1} s");
+
+        var bets = new List<object>();
+        foreach (var bet in config.Bets)
+        {
+            clock.Restart();
+            var top = OnLattice(goal, bet);
+            var result = solver.Solve(top);
+            var rounds = solver.Rounds(top).Values;
+            var solved = clock.Elapsed.TotalSeconds;
+            var residual = solver.DirectResidual(result.Values);
+            var chance = result.Values;
+            var (first, steps) = Tenths(chance);
+            var from = chance[OnLattice(start, bet)];
+            Console.WriteLine($"  {bet,5:F2}: {from * 100,9:F4}% from {start:N2}, {top - GoalCost,7:N0} states, residual {residual:E1}, " +
+                $"runs up to {rounds.Max():N0} rounds, so the chance is within {residual * rounds.Max():E1}, {solved:F2} s");
+            bets.Add(new
+            {
+                bet,
+                states = top - GoalCost,
+                from_start = from,
+                rounds_from_start = rounds[OnLattice(start, bet)],
+                residual,
+                longest_run = rounds.Max(),
+                tenths = new { first, steps },
+            });
+        }
+        dives.Add(new { dive = key.ToLowerInvariant(), first_fall_sweeps = solver.LadderSteps, factor_error = solver.FactorError, bets });
+    }
+
+    var report = new { start, goal, dives, config_hash = config.Hash() };
+    var options = new JsonSerializerOptions { WriteIndented = true, Converters = { new InlineArray() } };
+    var path = Path.Combine("reports", "goal.json");
+    File.WriteAllText(path, JsonSerializer.Serialize(report, options) + "\n");
+    Console.WriteLine($"{total.Elapsed.TotalSeconds:F1} s in all, wrote {path}, {new FileInfo(path).Length:N0} bytes");
+    return 0;
+
+    // The chance as the page shows it, in tenths of a percent, rises with the balance, so it is kept as the tenths at a balance of one bet and
+    // then, for each tenth more, how many units of a twentieth of the bet further up it is first reached. Two tenths at once give a step of 0.
+    static (int First, int[] Steps) Tenths(double[] chance)
+    {
+        int Shown(int x) => (int)Math.Round(chance[x] * 1000, MidpointRounding.AwayFromZero);
+        var first = Shown(GoalCost);
+        var steps = new List<int>();
+        var at = GoalCost;
+        for (var x = GoalCost; x < chance.Length; x++)
+        {
+            var shown = Shown(x);
+            if (shown < first + steps.Count) throw new InvalidOperationException($"the chance shown falls at {x}");
+            while (first + steps.Count < shown)
+            {
+                steps.Add(x - at);
+                at = x;
+            }
+        }
+        return (first, [.. steps]);
+    }
+}
+
+// A balance in units of a twentieth of the bet, rounded down. A round costs 20 of them.
+static int OnLattice(decimal balance, decimal bet) => (int)decimal.Floor(balance * GoalCost / bet);
+
 int Tune()
 {
     if (ChosenDives() is not { } keys) return 1;
@@ -385,4 +470,13 @@ int Tune()
             $"distance from 96% {Math.Abs(tuning.RtpBefore - Tuner.Target) * 100:F6} pp to {Math.Abs(tuning.RtpAfter - Tuner.Target) * 100:F6} pp");
     }
     return 0;
+}
+
+// Writes an array of whole numbers on one line, so that a long list in a report does not take a line for each number.
+sealed class InlineArray : JsonConverter<int[]>
+{
+    public override int[] Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => throw new NotSupportedException();
+
+    public override void Write(Utf8JsonWriter writer, int[] value, JsonSerializerOptions options) =>
+        writer.WriteRawValue("[" + string.Join(",", value) + "]");
 }
