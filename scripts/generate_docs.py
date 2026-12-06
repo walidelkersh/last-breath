@@ -73,7 +73,7 @@ def signed(z):
 
 def power_of_ten(x):
     mantissa, exponent = f"{x:.1e}".split("e")
-    return f"${mantissa} \times 10^{{{int(exponent)}}}$"
+    return f"${mantissa} \\times 10^{{{int(exponent)}}}$"
 
 
 def face(units):

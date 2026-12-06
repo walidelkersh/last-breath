@@ -133,7 +133,7 @@ The mean number of crates is $15q$. The real round stops early on a full board. 
 E[\text{spins}] = \sum_{t=0}^{5} \left(1 - \left(1 - (1-p)^{t}\right)^{15}\right).
 ```
 
-Only a full board stops Drift early, so the mean number of spins is 6 minus $1.4 	imes 10^{-7}$. The solver also runs a backward induction over $(n, s)$, where $s$ is the spins left, which is 90 states. A test checks the closed form against it. The script that writes this document recomputes $15q$ and all 16 values of $P(N = m)$ and stops if any differs from the report by more than $10^{-12}$.
+Only a full board stops Drift early, so the mean number of spins is 6 minus $1.4 \times 10^{-7}$. The solver also runs a backward induction over $(n, s)$, where $s$ is the spins left, which is 90 states. A test checks the closed form against it. The script that writes this document recomputes $15q$ and all 16 values of $P(N = m)$ and stops if any differs from the report by more than $10^{-12}$.
 
 **Exact figures.**
 
@@ -176,7 +176,7 @@ The Grand carries 0.1% of the RTP and 33.7% of $E[A^2]$, which is much less than
 | Hit frequency | 99.9539% | 99.9535% | -0.53 |
 | Mean spins | 6.000000 | 6.000000 | +1.38 |
 
-The mean number of spins differs from 6 by only $1.4 	imes 10^{-7}$, so the standard error of that row is tiny and its difference in standard errors says little. The mean award is 0.00 standard errors from the exact RTP, and its 99% interval is 95.8752% to 96.1252%. The chi-square of the final crate count is 22.49 on 15 degrees of freedom, against a limit of 37.70 at the 0.001 level. The chi-square of the award in 12 buckets is 13.60 on 11 degrees of freedom, against 31.26. The first 1,000,000 rounds were turned into tickets and validated, and 0 failed. The pool export of 100,000 tickets with seed 96706 had 100,000 valid, and its mean win was 0.9603 against the exact 0.9600, inside the 99% interval 0.9512 to 0.9695.
+The mean number of spins differs from 6 by only $1.4 \times 10^{-7}$, so the standard error of that row is tiny and its difference in standard errors says little. The mean award is 0.00 standard errors from the exact RTP, and its 99% interval is 95.8752% to 96.1252%. The chi-square of the final crate count is 22.49 on 15 degrees of freedom, against a limit of 37.70 at the 0.001 level. The chi-square of the award in 12 buckets is 13.60 on 11 degrees of freedom, against 31.26. The first 1,000,000 rounds were turned into tickets and validated, and 0 failed. The pool export of 100,000 tickets with seed 96706 had 100,000 valid, and its mean win was 0.9603 against the exact 0.9600, inside the 99% interval 0.9512 to 0.9695.
 
 ## Tank
 
