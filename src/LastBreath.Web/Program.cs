@@ -8,5 +8,6 @@ builder.RootComponents.Add<App>("#app");
 var config = ConfigLoader.LoadDefault();
 builder.Services.AddSingleton(config);
 builder.Services.AddSingleton(Catalog.Load(config));
+builder.Services.AddSingleton<Sound>();
 
 await builder.Build().RunAsync();

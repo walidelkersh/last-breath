@@ -327,6 +327,12 @@ main:has(> .select) {
     }
 }
 
+.switches {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+}
+
 /* The maths view is a switch: a track with a knob that sits right and fills with amber when it is on, and the state is also in its role. */
 .switch {
     display: inline-flex;
@@ -3000,10 +3006,46 @@ code {
     }
 }
 
+/* Upright, on a phone or a tablet, the sound switch and the maths switch stand one above the other, each as tall as the track and no taller than
+   the balance beside them, so the header keeps its height and its one row. Sideways the room goes, so the mark stands for the name there too, in
+   every view. */
+@media (max-width: 55.99rem) and (min-height: 32.01rem) {
+    .switches {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .switches .switch {
+        min-height: 0;
+        padding-block: 0;
+    }
+
+    .switches .switch-track {
+        width: 2.2rem;
+    }
+}
+
+@media (max-width: 45.99rem) and (max-height: 32rem) {
+    .brand-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+}
+
 /* A small phone on its side keeps the header on one row with the short word of the switch. */
 @media (min-width: 40rem) and (max-width: 45.99rem) {
     .top {
-        gap: var(--s3);
+        gap: var(--s2);
+    }
+
+    .switch {
+        gap: var(--s1);
+        padding-inline: var(--s1);
     }
 
     .switch-long {

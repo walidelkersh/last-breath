@@ -1,6 +1,7 @@
 @implements IDisposable
 @inject GameConfig Config
 @inject IJSRuntime JS
+@inject Sound Sound
 @inject IReadOnlyList<DiveInfo> Dives
 
 <section class="round @(finished ? "over" : "") @(ReduceMotion ? "" : "moves") @(Celebrates ? "celebrate" : "") @(cut ? "cut" : "")" style="--air: @Format.Number(Air, 3)" aria-labelledby="round-title">
@@ -520,6 +521,7 @@
                 shown++;
                 momentEnded = false;
                 StateHasChanged();
+                Cues(spins[shown - 1]);
                 await Announce.InvokeAsync(Narration.Landing(Config, DiveId, Bet, spins[shown - 1]));
                 await Task.Delay(Pacing.Pause(spins[shown - 1]), stop.Token);
             }
@@ -555,6 +557,7 @@
                 if (skipping) continue;
 
                 StateHasChanged();
+                Cues(spins[shown - 1]);
                 await Announce.InvokeAsync(Narration.Landing(Config, DiveId, Bet, spins[shown - 1]));
                 await Wait(Pacing.Pause(spins[shown - 1], prompt: Free.Offer is not null));
             }
@@ -563,6 +566,13 @@
         catch (OperationCanceledException)
         {
         }
+    }
+
+    // The cues of a spin as it lands, with the board. Air that comes back opens the water first, so that a tank is heard through it open.
+    private void Cues(Spin spin)
+    {
+        if (spin.ClockAfter > 1) Sound.Release();
+        foreach (var (cue, tier) in Sound.Landing(spin, Config, DiveId)) Sound.Play(cue, tier);
     }
 
     // Skip is the only thing that cuts a pause short. It stops at an offer and never answers it.
@@ -615,6 +625,8 @@
         var crate = new Jettisoned(offerCell, Round.Board[offerCell].Units);
         dropped = Replay.Dropped(spins[shown - 1], crate, dive.JettisonRefillTo!.Value);
         StateHasChanged();
+        Sound.Play("jettison");
+        Sound.Release();
         await Wait(Pacing.JettisonMs);
     }
 
@@ -629,11 +641,13 @@
         {
             if (offer is null)
             {
+                Sound.Stop();
                 skipping = true;
                 await stop.CancelAsync();
             }
             return;
         }
+        Sound.Stop();
         await stop.CancelAsync();
         shown = spins.Length;
         await Finish(skipped: true);
@@ -643,6 +657,7 @@
     {
         outcome = Replay.Summary(Config, Round);
         newFinds = Unseen(outcome.Finds);
+        Sound.Release();
         finished = true;
         focusSummary = true;
         skippedEnd = skipped;
@@ -719,8 +734,7 @@
     // Two drawings of each crate tier, chosen by the cell so that a crate keeps its look from spin to spin.
     private const string CratePattern = "abbaababbabaaba";
 
-    private static string CrateArt(int units, int index) =>
-        $"crate-{(units <= 250 ? "low" : units <= 1000 ? "mid" : "high")}-{CratePattern[index]}";
+    private static string CrateArt(int units, int index) => $"crate-{Sound.CrateTier(units)}-{CratePattern[index]}";
 
     private static string Bottle(bool filled, bool lastBreath) => filled ? (lastBreath ? "bottle-low" : "bottle-full") : "bottle-empty";
 

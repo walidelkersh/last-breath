@@ -204,7 +204,8 @@ test.describe("on a phone", () => {
     expect(Math.abs(middle(title) - middle(balance))).toBeLessThan(10);
     expect(Math.abs(middle(title) - middle(math))).toBeLessThan(10);
     const switchBox = await box(page.getByRole("switch", { name: "Show the maths" }));
-    expect(Math.abs(middle(title) - middle(switchBox))).toBeLessThan(10);
+    // The sound switch and this one stand one above the other where the room is narrow, so it is the pair that sits on the middle of the row.
+    expect(Math.abs(middle(title) - middle(await box(page.locator(".switches"))))).toBeLessThan(10);
     expect(balance.x + balance.width).toBeLessThanOrEqual(switchBox.x);
     expect(switchBox.x + switchBox.width).toBeLessThanOrEqual(math.x);
     expect((await box(page.locator("header"))).height).toBeLessThan(75);

@@ -1,4 +1,5 @@
 @inject IJSRuntime JS
+@inject Sound Sound
 @inject GameConfig Config
 @inject IReadOnlyList<DiveInfo> Dives
 
@@ -24,10 +25,16 @@
             {
                 <p class="balance">@(dailyDay is null ? "Bet" : "Daily bet") <strong>@Format.Credits(roundBet)</strong></p>
             }
-            @* The visible word is short on a phone, and the name stays whole, so it always contains what is shown. *@
-            <button type="button" class="switch" role="switch" aria-checked="@(maths ? "true" : "false")" aria-label="Show the maths" @onclick="ToggleMaths">
-                <span class="switch-track" aria-hidden="true"></span><span class="switch-text"><span class="switch-long">Show the </span>maths</span>
-            </button>
+            @* The two switches are a pair, one above the other on a phone held upright, where a row of them would not fit with the balance. *@
+            <div class="switches">
+                <button type="button" class="switch" role="switch" aria-checked="@(soundOn ? "true" : "false")" aria-label="Sound" @onclick="ToggleSound">
+                    <span class="switch-track" aria-hidden="true"></span><span class="switch-text">Sound</span>
+                </button>
+                @* The visible word is short on a phone, and the name stays whole, so it always contains what is shown. *@
+                <button type="button" class="switch" role="switch" aria-checked="@(maths ? "true" : "false")" aria-label="Show the maths" @onclick="ToggleMaths">
+                    <span class="switch-track" aria-hidden="true"></span><span class="switch-text"><span class="switch-long">Show the </span>maths</span>
+                </button>
+            </div>
             @* A player sees one maths control, the switch. The Math panel has its button in the maths view, and the M key opens it in both. *@
             @if (maths)
             {
@@ -112,6 +119,7 @@
     private bool ready;
     private bool maths;
     private bool advice;
+    private bool soundOn;
     private bool systemReducesMotion;
     private bool reduceMotionChoice;
     private bool returned;
@@ -180,6 +188,7 @@
         reduceMotionChoice = await JS.InvokeAsync<string?>("lastBreath.read", MotionKey) == "1";
         maths = await JS.InvokeAsync<string?>("lastBreath.read", MathsKey) == "1";
         advice = await JS.InvokeAsync<string?>("lastBreath.read", AdviceKey) == "1";
+        soundOn = !Sound.Muted;
         await JS.InvokeVoidAsync("lastBreath.listenKeys", DotNetObjectReference.Create(this));
         ready = true;
         _ = WarmUp();
@@ -226,10 +235,13 @@
         await JS.InvokeVoidAsync("lastBreath.write", BetKey, value.ToString(CultureInfo.InvariantCulture));
     }
 
+    // The sound is unlocked first, inside the click and before any await, because a browser lets a page make sound only from a gesture.
     private async Task StartRound()
     {
+        Sound.Unlock();
         if (roundActive || run.Over || run.Balance < bet) return;
 
+        Sound.Play("dive");
         var seed = fixedSeed is { } fixedStart
             ? unchecked(fixedStart + (ulong)roundNumber)
             : ulong.Parse(await JS.InvokeAsync<string>("lastBreath.randomSeed"), CultureInfo.InvariantCulture);
@@ -253,10 +265,12 @@
     // the run is saved when a round starts, so a reload in the middle of it cannot give the player a second try.
     private async Task StartDaily()
     {
+        Sound.Unlock();
         if (round is not null) return;
         day = await Today();
         if (log.Played(day) is not null) return;
 
+        Sound.Play("dive");
         free = Daily.Round(Config, day);
         round = free.Round;
         calls = new Calls(Solved());
@@ -272,6 +286,7 @@
     private async Task SettleDaily(decimal multiple)
     {
         roundActive = false;
+        EndCue(Replay.Summary(Config, round!));
         log = log.Finish(dailyDay!, multiple, calls!);
         await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
     }
@@ -295,9 +310,12 @@
         if (run.Over) Say($"{announcement} {Debrief.Heading(run)}");
 
         // After the run is saved: an await before it lets the page render with the win not yet in the balance, and the count-up of the header would miss it.
-        var finds = Replay.Summary(Config, round!).Finds;
+        var outcome = Replay.Summary(Config, round!);
+        EndCue(outcome);
+        var finds = outcome.Finds;
         if (finds.Length > 0)
         {
+            if (Unseen(finds).Length > 0) Sound.Play("find", delay: 0.5);
             log = log.Record(selectedDive, finds, DateTimeOffset.UtcNow);
             await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
         }
@@ -317,6 +335,13 @@
         await JS.InvokeVoidAsync("lastBreath.write", RunKey, run.Save());
     }
 
+    // The one cue that ends a round is the surface, by the tier of the result plate, and under the bet it is silent. The round that reaches the goal
+    // is heard when the surfacing opens instead. A bust is silent: only a result under the bet can end a run that way.
+    private void EndCue(RoundSummary outcome)
+    {
+        if (run.End != RunEnd.Goal) Sound.Play("surface", outcome.Kind == "zero" ? "nothing" : outcome.Kind);
+    }
+
     // What is new is decided when the round ends, before it settles and the finds are counted.
     private string[] Unseen(string[] names) => [.. names.Where(name => log.Landed(selectedDive, name) is null)];
 
@@ -327,6 +352,7 @@
         returned = true;
         if (run.End != RunEnd.Goal) return;
         surfacing = true;
+        Sound.Play("goal");
         Say($"{Surfaced.Title} Balance {Format.Credits(run.Balance)} credits.");
     }
 
@@ -360,6 +386,13 @@
     {
         maths = !maths;
         await JS.InvokeVoidAsync("lastBreath.write", MathsKey, maths ? "1" : "0");
+    }
+
+    private void ToggleSound()
+    {
+        soundOn = !soundOn;
+        Sound.SetMuted(!soundOn);
+        if (soundOn) Sound.Unlock();
     }
 
     private async Task ToggleAdvice(ChangeEventArgs change)
