@@ -116,6 +116,16 @@ public static class Narration
     // What the result of a Free Dive round says of the crates the player threw away. It is left out when none went.
     public static string Jettisons(int count) => $"{Plural(count, "crate")} jettisoned this round.";
 
+    // The score of the calls in Today's dive. It is the same words on the plate, on the entry and in what a player copies.
+    public static string BestCall(int right, int offers) => $"Best call {right} of {offers}";
+
+    // What one call was worth, for the maths view: the answer given, the values of both answers in bets, and what the call gave up.
+    public static string Call(Mark mark) =>
+        $"{(mark.Jettisoned ? "Jettisoned" : "Kept")}. {Values(mark.Offered)} in bets. {(mark.Best ? "Best call." : $"Gave up {Format.Number(mark.Gap, 3)}.")}";
+
+    public static string DailyResult(RoundSummary outcome, Calls calls) =>
+        $"Today's dive is over after {Plural(outcome.Spins, "spin")}. Award {Format.Bets(outcome.Units / 1000m)} times the bet. {BestCall(calls.Right, calls.Offers)}.";
+
     public static string Result(GameConfig config, decimal bet, RoundSummary outcome, bool skipped)
     {
         var jackpots = outcome.Jackpots.Length == 0 ? "none" : string.Join(", ", outcome.Jackpots);
@@ -139,5 +149,5 @@ public static class Narration
         };
     }
 
-    private static string Plural(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+    public static string Plural(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
 }

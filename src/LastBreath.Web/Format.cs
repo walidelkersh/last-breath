@@ -26,6 +26,9 @@ public static class Format
 
     public static string Times(decimal multiple) => multiple.ToString("#,0.##", Culture);
 
+    // A multiple of the bet to the cent, as the daily gives its award: 3.20.
+    public static string Bets(decimal multiple) => multiple.ToString("N2", Culture);
+
     // A share of a box for a CSS length: 0.2685 is 26.9%.
     public static string Share(double fraction) => (fraction * 100).ToString("0.0", Culture) + "%";
 }

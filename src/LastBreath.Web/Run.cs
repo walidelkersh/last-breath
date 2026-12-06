@@ -87,16 +87,24 @@ public sealed record Run(decimal Balance, int Dives, decimal Bet, decimal Return
     }
 }
 
-// What the page keeps between visits: the counts of the runs that ended, the best round ever and the last runs, newest first, and the finds.
+// What the page keeps between visits: the counts of the runs that ended, the best round ever and the last runs, newest first, the finds and the days of
+// Today's dive.
 public sealed record Log(int Runs, int Goals, int Dives, BestRound? Best, Run[] Last)
 {
     public const int Kept = 10;
+    public const int KeptDays = 7;
 
     public static Log Empty => new(0, 0, 0, null, []);
 
     // Finds are kept for every round that settles, in a run that ends or in one that is left, so they are not a part of the run. A log stored before
     // there were finds has none, and the empty list is what that gives.
     public Find[] Finds { get; init; } = [];
+
+    // Today's dive is not part of a run, so its days are kept here, newest first, with the best award of them all. A log stored before there was a daily has
+    // none, and the empty list is what that gives. Each day holds the streak that it closed, so the days that are dropped do not shorten it.
+    public DailyRecord[] Dailies { get; init; } = [];
+
+    public DailyRecord? BestDaily { get; init; }
 
     // Whether the best round of this run is better than the best one so far.
     public bool Beats(Run run) => run.Best is { } best && best.Multiple > (Best?.Multiple ?? 0);
@@ -123,15 +131,36 @@ public sealed record Log(int Runs, int Goals, int Dives, BestRound? Best, Run[] 
         ],
     };
 
+    public DailyRecord? Played(string day) => Dailies.FirstOrDefault(entry => entry.Day == day);
+
+    // The days in a row that were played, as of this day: nothing when the last day played is older than yesterday. A day that has been played counts.
+    public int Streak(string day) => Dailies.FirstOrDefault() is { } last && (last.Day == day || last.Day == Daily.Before(day)) ? last.Streak : 0;
+
+    // A dive begins. It is written as left at once, which is what a reload in the middle of it finds, and the end of the dive replaces it.
+    public Log Begin(string day) => Enter(new DailyRecord(day, 0, 0, 0, 0, true,
+        Dailies.FirstOrDefault() is { } last && last.Day == Daily.Before(day) ? last.Streak + 1 : 1));
+
+    public Log Finish(string day, decimal multiple, Calls calls)
+    {
+        var began = Played(day) ?? throw new ArgumentException($"no dive of {day} was begun", nameof(day));
+        var done = began with { Multiple = multiple, Offers = calls.Offers, Right = calls.Right, Given = calls.Given, Left = false };
+        return Enter(done) with { BestDaily = multiple > (BestDaily?.Multiple ?? 0) ? done : BestDaily };
+    }
+
+    private Log Enter(DailyRecord entry) => this with { Dailies = [entry, .. Dailies.Where(kept => kept.Day != entry.Day).Take(KeptDays - 1)] };
+
     public string Save() => JsonSerializer.Serialize(this, Saves.Default.Log);
 
-    // Finds that are damaged cost the player the finds and nothing else.
+    // Finds or days that are damaged cost the player those and nothing else.
     public static Log Load(string? json, GameConfig config)
     {
         try
         {
             if (json is not null && JsonSerializer.Deserialize(json, Saves.Default.Log) is { } log && log.Valid(config))
-                return log.ValidFinds(config) ? log : log with { Finds = [] };
+            {
+                var kept = log.ValidFinds(config) ? log : log with { Finds = [] };
+                return kept.ValidDailies(config) ? kept : kept with { Dailies = [], BestDaily = null };
+            }
         }
         catch (JsonException)
         {
@@ -148,6 +177,12 @@ public sealed record Log(int Runs, int Goals, int Dives, BestRound? Best, Run[] 
         Finds is not null
         && Finds.All(find => find is not null && find.Dive is { } dive && config.Dives.ContainsKey(dive) && Find.Names.Contains(find.Name) && find.Count > 0 && find.First > DateTimeOffset.UnixEpoch)
         && Finds.Select(find => (find.Dive, find.Name)).Distinct().Count() == Finds.Length;
+
+    // Each day is one that the calendar has, once, within the days kept. The best one is a dive that was finished.
+    private bool ValidDailies(GameConfig config) =>
+        Dailies is { Length: <= KeptDays } && Dailies.All(entry => entry is not null && entry.Valid(config))
+        && Dailies.Select(entry => entry.Day).Distinct().Count() == Dailies.Length
+        && (BestDaily is null || (BestDaily.Valid(config) && !BestDaily.Left && BestDaily.Multiple > 0));
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
