@@ -21,6 +21,38 @@ window.lastBreath = {
         return new URLSearchParams(location.search).get(name);
     },
 
+    // The player's own date, as yyyy-MM-dd. The page runs on UTC, so only the browser knows what day it is for the player.
+    today() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    },
+
+    // The address of the page without its query or fragment, so a shared line leads to the game wherever it is served.
+    pageUrl() {
+        return location.origin + location.pathname;
+    },
+
+    // Copies text with the clipboard, or with a selected field where the clipboard is not offered (an insecure page, an older browser).
+    // Resolves false when neither works.
+    async copy(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch { }
+        const focused = document.activeElement;
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.append(field);
+        field.select();
+        let done = false;
+        try { done = document.execCommand("copy"); } catch { }
+        field.remove();
+        if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+        return done;
+    },
+
     // Shortcuts are page-wide. An open dialog takes its own keys, including Escape.
     listenKeys(game) {
         document.addEventListener("keydown", (event) => {

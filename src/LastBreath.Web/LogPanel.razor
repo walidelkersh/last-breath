@@ -59,6 +59,58 @@
             </section>
         }
 
+        <section aria-labelledby="daily-log-title">
+            <h3 id="daily-log-title">Today's dive</h3>
+            @if (Log.Dailies.Length == 0)
+            {
+                <p>No daily dive played yet. There is one a day, on the dive selection.</p>
+            }
+            else
+            {
+                <dl class="log-facts">
+                    <div><dt>Streak</dt><dd data-testid="log-streak">@Narration.Plural(Log.Streak(Day), "day")</dd></div>
+                    <div>
+                        <dt>Best daily</dt>
+                        @if (Log.BestDaily is { } top)
+                        {
+                            <dd data-testid="log-daily-best">@Format.Bets(top.Multiple)×<span class="sub">@Daily.Written(top.Day)</span></dd>
+                        }
+                        else
+                        {
+                            <dd data-testid="log-daily-best">None</dd>
+                        }
+                    </div>
+                </dl>
+                <table class="dailies">
+                    <caption class="sr-only">The last days of Today's dive, newest first</caption>
+                    <thead>
+                        <tr>
+                            <td><span class="sr-only">Day</span></td>
+                            <th scope="col">Award</th>
+                            <th scope="col">Calls</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var entry in Log.Dailies)
+                        {
+                            <tr data-testid="log-day">
+                                <th scope="row">@Daily.Written(entry.Day)</th>
+                                @if (entry.Left)
+                                {
+                                    <td colspan="2">Left before the end</td>
+                                }
+                                else
+                                {
+                                    <td>@Format.Bets(entry.Multiple)×</td>
+                                    <td>@entry.Right of @entry.Offers best</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
         <section aria-labelledby="finds-title">
             <h3 id="finds-title">Finds</h3>
             <table class="finds">
@@ -103,6 +155,9 @@
     private ElementReference dialog;
 
     [Parameter, EditorRequired] public Log Log { get; set; } = default!;
+
+    // Today's date, which the streak is counted to.
+    [Parameter, EditorRequired] public string Day { get; set; } = "";
 
     // What a find that has not landed shows: the chance of a dive landing it, a word for a dive that cannot, or a dash when the chance is not known exactly.
     private string Chance(DiveInfo dive, string name) => Find.Chance(Config, dive, name) switch
