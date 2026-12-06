@@ -8,7 +8,7 @@
         @* The word is short so that it shares the row of the title on a phone, and the name says what is played. *@
         <button type="button" class="daily-action" aria-label="Play today's dive" @onclick="OnPlay">Play</button>
         <div class="daily-body">
-            <p class="daily-text">The same sea for everyone. One try, nothing staked.</p>
+            <p class="daily-text"><span class="daily-more">The same sea for everyone. </span>One try, nothing staked.</p>
             @if (Streak > 0) { <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak).</p> }
         </div>
     }
@@ -16,18 +16,19 @@
     {
         <div class="daily-body">
             <p class="daily-text" data-testid="daily-result">You left it before the end.</p>
-            <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak). Next dive tomorrow.</p>
+            <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak).<span class="daily-more"> Next dive tomorrow.</span></p>
         </div>
     }
     else
     {
-        <button type="button" class="daily-action" @onclick="Copy">@(status == "Copied" ? "Copied" : "Copy result")</button>
+        @* Where the entry is small the button says Copy and the screen reader still hears Copy result. *@
+        <button type="button" class="daily-action" @onclick="Copy">@if (status == "Copied") { <text>Copied</text> } else { <text>Copy<span class="daily-more"> result</span></text> }</button>
         <span class="sr-only" role="status">@status</span>
         <div class="daily-body">
             <p class="daily-text" data-testid="daily-result"><strong>@Format.Bets(Record.Multiple)× bet</strong> · @Narration.BestCall(Record.Right, Record.Offers)</p>
             @if (Maths) { <p class="daily-note" data-testid="daily-given">Expected value given up: @Format.Number(Record.Given, 3) bets.</p> }
             <p class="daily-note daily-why">The award is partly luck. The calls are scored against best play, so the luck of the sea is not in them.</p>
-            <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak). Next dive tomorrow.</p>
+            <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak).<span class="daily-more"> Next dive tomorrow.</span></p>
         </div>
     }
 </section>

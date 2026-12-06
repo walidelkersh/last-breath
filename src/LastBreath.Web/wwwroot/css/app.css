@@ -2879,17 +2879,26 @@ code {
         padding-top: var(--s3);
     }
 
+    /* Today's dive joins the premise and the four cards, which are all to stay in view, so the spaces between them close up a little. */
+    main:has(> .select) {
+        padding-top: var(--s1);
+    }
+
     .select h2 {
-        font-size: var(--text-xl);
+        font-size: var(--text-lg);
+    }
+
+    .select-head {
+        gap: var(--s1);
     }
 
     .select-body {
-        gap: var(--s3);
-        padding-bottom: var(--s3);
+        gap: var(--s2);
+        padding-bottom: var(--s2);
     }
 
     .cards {
-        gap: var(--s3);
+        gap: var(--s2);
     }
 
     .card-body {
@@ -2897,7 +2906,7 @@ code {
         grid-template-columns: 44% minmax(0, 1fr);
         grid-template-areas: "pic top" "pic rule" "pic waves" "facts facts";
         grid-template-rows: auto auto 1fr;
-        gap: var(--s1) var(--s3);
+        gap: 2px var(--s3);
         padding: var(--s2);
     }
 
@@ -3209,6 +3218,49 @@ code {
     .session h3,
     .legend {
         display: none;
+    }
+}
+
+/* A phone, upright or on its side, has no height to spare for today's dive: it takes two lines beside its button, and the words that only
+   explain are left to a screen reader. */
+@media (max-width: 39.99rem), (min-width: 40rem) and (max-height: 32rem) {
+    .daily {
+        row-gap: 0;
+        padding: 2px var(--s2);
+    }
+
+    .daily-action {
+        grid-row: 1 / span 2;
+        min-height: 2rem;
+        padding-inline: var(--s3);
+    }
+
+    /* The paragraphs run on as one line, whose height is the strut of this box. */
+    .daily-body {
+        grid-column: 1;
+        font-size: var(--text-sm);
+        line-height: 1.3;
+    }
+
+    .daily-body p {
+        display: inline;
+    }
+
+    .daily-body p + p {
+        margin-left: var(--s1);
+    }
+
+    .daily-body .daily-why {
+        display: none;
+    }
+
+    .daily-more {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
     }
 }
 
@@ -3542,29 +3594,6 @@ code {
 
     .daily {
         flex: 1 1 auto;
-        padding: var(--s1) var(--s2);
-    }
-
-    .daily-action {
-        grid-row: 1 / span 2;
-        min-height: 2rem;
-        padding-inline: var(--s3);
-    }
-
-    .daily-body {
-        grid-column: 1;
-    }
-
-    .daily-body p {
-        display: inline;
-    }
-
-    .daily-body p + p {
-        margin-left: var(--s1);
-    }
-
-    .daily-body .daily-why {
-        display: none;
     }
 
     .select-body {

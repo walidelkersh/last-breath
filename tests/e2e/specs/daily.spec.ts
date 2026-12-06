@@ -371,7 +371,7 @@ test.describe("the keyboard and reduced motion", () => {
   });
 });
 
-for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 667, height: 375 }]) {
   test.describe(`at ${viewport.width} by ${viewport.height}`, () => {
     test.use({ viewport });
 
@@ -392,6 +392,10 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
             await expect(diveButton(page)).toBeVisible({ timeout: 60_000 });
           }
         }
+        // Reduced motion only sped up the play. The footer is taller with it, so the fit is read as a player who has no such setting sees it.
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.reload();
+        await expect(diveButton(page)).toBeVisible({ timeout: 60_000 });
         await expect(entry(page)).toBeVisible();
 
         const found = await page.evaluate(() => {
@@ -420,8 +424,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
           expect(part.bottom).toBeLessThanOrEqual(found.innerHeight);
           expect(part.right).toBeLessThanOrEqual(viewport.width);
         }
-        // A phone upright scrolls its cards already, because four of them are taller than the room. The wide screen and the phone on its side show them whole.
-        if (viewport.width !== 390) expect(found.mainOverflow, "the selection fits between the header and the footer").toBeLessThanOrEqual(1);
+        expect(found.mainOverflow, "the selection fits between the header and the footer").toBeLessThanOrEqual(1);
       });
     }
   });
