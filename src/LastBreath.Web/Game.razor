@@ -22,7 +22,7 @@
             </div>
             @if (round is not null)
             {
-                <p class="balance">Bet <strong>@Format.Credits(roundBet)</strong></p>
+                <p class="balance">@(dailyDay is null ? "Bet" : "Daily bet") <strong>@Format.Credits(roundBet)</strong></p>
             }
             @* The visible word is short on a phone, and the name stays whole, so it always contains what is shown. *@
             <button type="button" class="switch" role="switch" aria-checked="@(maths ? "true" : "false")" aria-label="Show the maths" @onclick="ToggleMaths">
@@ -38,8 +38,11 @@
         <main>
             @if (round is not null)
             {
-                <RoundView @ref="roundView" @key="roundNumber" Round="round" Free="free" Table="AdviceTable()" DiveId="@selectedDive" Bet="roundBet"
-                           Session="session" ReduceMotion="reduceMotion" Maths="maths" CanDiveAgain="run.Balance >= bet" RunOver="run.Over" Unseen="Unseen"
+                @* Today's dive is a round of Free Dive that stakes nothing. It shows no advice, because its calls are scored against it, and it finds nothing. *@
+                <RoundView @ref="roundView" @key="roundNumber" Round="round" Free="free" Calls="calls" Table="dailyDay is null ? AdviceTable() : null"
+                           DiveId="@(dailyDay is null ? selectedDive : "Free")" Bet="roundBet"
+                           Session="session" ReduceMotion="reduceMotion" Maths="maths" CanDiveAgain="dailyDay is not null || run.Balance >= bet" RunOver="run.Over"
+                           Unseen="dailyDay is null ? Unseen : (names => [])"
                            Announce="Say" Finished="Settle" DiveAgain="StartRound" ChangeDive="ChangeDive" />
             }
             else if (run.Over)
@@ -51,7 +54,11 @@
                 <DiveSelect Dives="Dives" Bets="Config.Bets" Balance="run.Balance" Maths="maths"
                             Selected="@selectedDive" SelectedChanged="Pick"
                             Bet="bet" BetChanged="PickBet"
-                            FocusDive="returned" OnDive="StartRound" />
+                            FocusDive="returned" OnDive="StartRound">
+                    <Today>
+                        <DailyEntry Day="@day" Record="log.Played(day)" Streak="log.Streak(day)" Maths="maths" OnPlay="StartDaily" />
+                    </Today>
+                </DiveSelect>
             }
         </main>
 
@@ -81,7 +88,7 @@
         </footer>
 
         <MathPanel @ref="math" Dives="Dives" Seed="lastSeed" SeedDiveId="@lastSeedDive" />
-        <LogPanel @ref="logPanel" Log="log" />
+        <LogPanel @ref="logPanel" Log="log" Day="@day" />
 
         <div class="sr-only" aria-live="polite" aria-atomic="true">@announcement</div>
     </div>
@@ -114,6 +121,10 @@
     private Advice? table;
     private int roundNumber;
     private ulong? fixedSeed;
+    private string day = "";
+    private string? dayOverride;
+    private string? dailyDay;
+    private Calls? calls;
     private string announcement = "";
     private ulong? lastSeed;
     private string? lastSeedDive;
@@ -143,6 +154,11 @@
         if (ulong.TryParse(await JS.InvokeAsync<string?>("lastBreath.queryValue", "seed"), out var seed))
             fixedSeed = seed;
 
+        // ?day=yyyy-MM-dd meets the dive of another day, which the tests use. Without it the day is the player's own date.
+        var asked = await JS.InvokeAsync<string?>("lastBreath.queryValue", "day");
+        dayOverride = Daily.IsDay(asked) ? asked : null;
+        day = await Today();
+
         log = Log.Load(await JS.InvokeAsync<string?>("lastBreath.read", LogKey), Config);
         run = Run.Load(await JS.InvokeAsync<string?>("lastBreath.read", RunKey), Config);
         if (run.Pending > 0) await Save(run.Forfeit(smallestBet));
@@ -170,7 +186,12 @@
 
     // The advice of Free Dive is shown in the maths view with the checkbox on, and it is read once, from the report, after the first frame or when
     // a round first needs it. A player of the other view never pays for it. The page does not solve the dive itself, which freezes it for seconds.
-    private Advice? AdviceTable() => maths && advice ? table ??= Advice.Load() : null;
+    private Advice? AdviceTable() => maths && advice ? Solved() : null;
+
+    // Today's dive marks the calls in either view, so it reads the table whether or not the advice is shown.
+    private Advice Solved() => table ??= Advice.Load();
+
+    private async Task<string> Today() => dayOverride ?? await JS.InvokeAsync<string>("lastBreath.today");
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -201,6 +222,8 @@
             : ulong.Parse(await JS.InvokeAsync<string>("lastBreath.randomSeed"), CultureInfo.InvariantCulture);
         lastSeed = seed;
         lastSeedDive = selectedDive;
+        dailyDay = null;
+        calls = null;
         var dive = Config.Dives[selectedDive];
         var random = new Pcg32Random(seed);
         // The player answers the offers of Free Dive as it goes, so that round is played a spin at a time. The others are played out at once.
@@ -213,10 +236,43 @@
         await Save(run.Begin(bet));
     }
 
+    // Today's dive stakes nothing, so the run is left as it is and the dive is recorded in the log alone. It is written as left before it is shown, the way
+    // the run is saved when a round starts, so a reload in the middle of it cannot give the player a second try.
+    private async Task StartDaily()
+    {
+        if (round is not null) return;
+        day = await Today();
+        if (log.Played(day) is not null) return;
+
+        free = Daily.Round(Config, day);
+        round = free.Round;
+        calls = new Calls(Solved());
+        dailyDay = day;
+        roundBet = Daily.Bet;
+        roundActive = true;
+        returned = false;
+        roundNumber++;
+        log = log.Begin(day);
+        await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
+    }
+
+    private async Task SettleDaily(decimal multiple)
+    {
+        roundActive = false;
+        log = log.Finish(dailyDay!, multiple, calls!);
+        await JS.InvokeVoidAsync("lastBreath.write", LogKey, log.Save());
+    }
+
     // A big win that plays out counts the balance up with its number, so the header never runs ahead of the result. A skipped round and
     // reduced motion credit it at once.
     private async Task Settle(decimal win)
     {
+        if (dailyDay is not null)
+        {
+            await SettleDaily(win);
+            return;
+        }
+
         var diveName = Dives.First(dive => dive.Id == selectedDive).Name;
         balanceCountMs = roundView?.WinCountMs ?? 0;
         countedFrom = run.Balance;

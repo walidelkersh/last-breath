@@ -81,7 +81,20 @@
                                     @if (FindLine is { } found) { <p class="note" data-testid="new-find">@found</p> }
                                 </div>
                             }
-                            @if (outcome.Units == 0)
+                            @if (Calls is { } called)
+                            {
+                                @if (outcome.Units == 0)
+                                {
+                                    <p class="plate-zero">Surfaced with nothing</p>
+                                    <span class="sr-only">Award <strong data-testid="win">@Format.Bets(0)</strong> times the bet</span>
+                                }
+                                else
+                                {
+                                    <p class="plate-win"><strong data-testid="win">@Format.Bets(Settlement.Credits(outcome.Units, Bet))</strong> <span class="bets">× bet</span></p>
+                                }
+                                <p class="plate-times" data-testid="calls">@Narration.BestCall(called.Right, called.Offers)</p>
+                            }
+                            else if (outcome.Units == 0)
                             {
                                 <p class="plate-zero">Surfaced with nothing</p>
                                 <span class="sr-only">Total win <strong data-testid="win">@Format.Credits(0)</strong> credits</span>
@@ -96,7 +109,11 @@
                         @if (Maths && OddsLine is { } line) { <p class="odds">@line</p> }
                     </section>
                     <div class="actions">
-                        @if (RunOver)
+                        @if (Calls is not null)
+                        {
+                            <button type="button" class="primary" @onclick="ChangeDive">Back to the dives</button>
+                        }
+                        else if (RunOver)
                         {
                             <button type="button" class="primary" @onclick="ChangeDive">Continue</button>
                         }
@@ -243,6 +260,19 @@
                         }
                     </dl>
                 </section>
+                @if (Calls is { } scored)
+                {
+                    <section class="round-facts" aria-labelledby="calls-title">
+                        <h3 id="calls-title">Your calls</h3>
+                        <ol class="calls">
+                            @foreach (var mark in scored.Marks)
+                            {
+                                <li data-testid="call">@Narration.Call(mark)</li>
+                            }
+                        </ol>
+                        <p class="note">Expected value given up: <strong data-testid="given">@Format.Number(scored.Given, 3)</strong> bets. The calls are scored against best play, so the luck of the sea is not in them.</p>
+                    </section>
+                }
             }
             else
             {
@@ -335,6 +365,9 @@
     // of any other dive is played out already, in Round.
     [Parameter] public FreeRound? Free { get; set; }
     [Parameter] public Advice? Table { get; set; }
+
+    // Set for Today's dive, which is a round of Free Dive that stakes nothing: the calls are marked as they are made and the result is an award in bets.
+    [Parameter] public Calls? Calls { get; set; }
 
     // The round that has just settled ended the run, so the next step is the debrief and not another dive.
     [Parameter] public bool RunOver { get; set; }
@@ -509,6 +542,7 @@
                 if (Free!.Offer is { } asked)
                 {
                     jettison = await Ask(asked);
+                    Calls?.Answer(asked, jettison);
                     if (jettison) await Drop();
                     else await Say("You kept the crate.", Pacing.KeepMs);
                 }
@@ -616,7 +650,7 @@
         countWin = Celebrates && !skipped;
         WinCountMs = countWin ? CelebrationMs : 0;
         StateHasChanged();
-        await Announce.InvokeAsync(Narration.Result(Config, Bet, outcome, skipped) + (FindLine is { } found ? $" {found}" : ""));
+        await Announce.InvokeAsync(Calls is { } called ? Narration.DailyResult(outcome, called) : Narration.Result(Config, Bet, outcome, skipped) + (FindLine is { } found ? $" {found}" : ""));
         await Finished.InvokeAsync(Settlement.Credits(outcome.Units, Bet));
         if (Moment is not null) _ = SettleMoment(ReduceMotion ? StillMomentMs : BigMomentMs);
     }

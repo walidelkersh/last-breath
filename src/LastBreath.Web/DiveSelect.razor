@@ -1,6 +1,9 @@
 <section class="select" aria-labelledby="dives-title">
     <div class="select-body">
-        <h2 id="dives-title">Salvage what you can before your air runs out.</h2>
+        <div class="select-head">
+            <h2 id="dives-title">Salvage what you can before your air runs out.</h2>
+            @Today
+        </div>
         <div class="cards" role="radiogroup" aria-label="Choose a dive">
             @for (var i = 0; i < Dives.Count; i++)
             {
@@ -173,6 +176,9 @@
     [Parameter] public EventCallback<decimal> BetChanged { get; set; }
     [Parameter] public bool FocusDive { get; set; }
     [Parameter] public EventCallback OnDive { get; set; }
+
+    // Today's dive sits beside the premise, where the screen has room, and under it where it has not.
+    [Parameter] public RenderFragment? Today { get; set; }
 
     private bool CanDive => Balance >= Bet;
 

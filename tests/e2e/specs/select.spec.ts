@@ -70,7 +70,7 @@ test("one line says what the game is, and each card says its dive in one short l
   await open(page);
 
   await expect(page.getByRole("heading", { name: "Salvage what you can before your air runs out." })).toBeVisible();
-  await expect(page.locator(".select p")).toHaveText(["Bet"]);
+  await expect(page.locator(".select p:not(.daily p)")).toHaveText(["Bet"]);
   await expect(page.getByRole("radiogroup", { name: "Choose a dive" })).toBeVisible();
   await expect(page.locator(".card .rule")).toHaveText([
     "Every crate fills your air back to three.",
@@ -90,7 +90,7 @@ test("the premise and the cards sit in the middle of the water between the heade
     await page.setViewportSize({ width: 1280, height });
     await open(page);
     const gaps = await page.evaluate(() => ({
-      above: document.querySelector(".select h2")!.getBoundingClientRect().top - document.querySelector(".top")!.getBoundingClientRect().bottom,
+      above: document.querySelector(".select-head")!.getBoundingClientRect().top - document.querySelector(".top")!.getBoundingClientRect().bottom,
       below: document.querySelector(".stake")!.getBoundingClientRect().top - document.querySelector(".cards")!.getBoundingClientRect().bottom,
     }));
     expect(gaps.above, `${height} high`).toBeGreaterThanOrEqual(20);

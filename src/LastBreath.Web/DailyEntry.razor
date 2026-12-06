@@ -1,0 +1,58 @@
+@implements IDisposable
+@inject IJSRuntime JS
+
+<section class="daily" aria-labelledby="daily-title">
+    <h3 id="daily-title">Today's dive, @Daily.Written(Day)</h3>
+    @if (Record is null)
+    {
+        @* The word is short so that it shares the row of the title on a phone, and the name says what is played. *@
+        <button type="button" class="daily-action" aria-label="Play today's dive" @onclick="OnPlay">Play</button>
+        <div class="daily-body">
+            <p class="daily-text">The same sea for everyone. One try, nothing staked.</p>
+            @if (Streak > 0) { <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak).</p> }
+        </div>
+    }
+    else if (Record.Left)
+    {
+        <div class="daily-body">
+            <p class="daily-text" data-testid="daily-result">You left it before the end.</p>
+            <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak). Next dive tomorrow.</p>
+        </div>
+    }
+    else
+    {
+        <button type="button" class="daily-action" @onclick="Copy">@(status == "Copied" ? "Copied" : "Copy result")</button>
+        <span class="sr-only" role="status">@status</span>
+        <div class="daily-body">
+            <p class="daily-text" data-testid="daily-result"><strong>@Format.Bets(Record.Multiple)× bet</strong> · @Narration.BestCall(Record.Right, Record.Offers)</p>
+            @if (Maths) { <p class="daily-note" data-testid="daily-given">Expected value given up: @Format.Number(Record.Given, 3) bets.</p> }
+            <p class="daily-note daily-why">The award is luck as well as skill. The calls are scored against best play, so they are your choices alone.</p>
+            <p class="daily-note" data-testid="daily-streak">Streak @Days(Streak). Next dive tomorrow.</p>
+        </div>
+    }
+</section>
+
+@code {
+    private string status = "";
+    private bool disposed;
+
+    [Parameter, EditorRequired] public string Day { get; set; } = "";
+    [Parameter] public DailyRecord? Record { get; set; }
+    [Parameter] public int Streak { get; set; }
+    [Parameter] public bool Maths { get; set; }
+    [Parameter] public EventCallback OnPlay { get; set; }
+
+    private static string Days(int count) => Narration.Plural(count, "day");
+
+    // The line is built from the record that was saved and the address of this page, which the page gives so that it is right wherever the game is served.
+    private async Task Copy()
+    {
+        var url = await JS.InvokeAsync<string>("lastBreath.pageUrl");
+        status = await JS.InvokeAsync<bool>("lastBreath.copy", Daily.Share(Record!, url)) ? "Copied" : "Could not copy the result";
+        StateHasChanged();
+        await Task.Delay(2500);
+        if (!disposed) status = "";
+    }
+
+    public void Dispose() => disposed = true;
+}
