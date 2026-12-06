@@ -16,6 +16,7 @@ const types = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
+  ".mp3": "audio/mpeg",
   ".wasm": "application/wasm",
   ".dat": "application/octet-stream",
 };
