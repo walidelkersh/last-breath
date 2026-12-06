@@ -144,8 +144,14 @@
                 {
                     <label class="chip">
                         <input type="radio" name="bet" class="sr-only" value="@Format.Credits(amount)"
-                               checked="@(Bet == amount)" @onchange="() => BetChanged.InvokeAsync(amount)" />
+                               checked="@(Bet == amount)" @onchange="() => BetChanged.InvokeAsync(amount)"
+                               aria-describedby="@(Maths && CanDive ? "goal-odds" : null)" />
                         <span>@Format.Credits(amount)</span>
+                        @if (Maths)
+                        {
+                            @* The chance under every chip shows at a glance that a larger bet is not always a better one. The line by Dive says it in words. *@
+                            <small class="chip-odds" aria-hidden="true" data-testid="chip-odds">@ChipOdds(amount)</small>
+                        }
                     </label>
                 }
             </div>
@@ -156,6 +162,10 @@
             @if (!CanDive)
             {
                 <p class="note">Not enough credits for this bet. Choose a smaller bet or start a new run.</p>
+            }
+            else if (Maths)
+            {
+                <p class="note" id="goal-odds">@GoalLine()</p>
             }
         </div>
     </div>
@@ -181,6 +191,25 @@
     [Parameter] public RenderFragment? Today { get; set; }
 
     private bool CanDive => Balance >= Bet;
+
+    // The table is read once, the first time the maths view shows the selection.
+    private static GoalOdds? goalOdds;
+
+    private int? GoalTenths(decimal amount) => (goalOdds ??= GoalOdds.Load()).Tenths(Selected, amount, Balance);
+
+    private string ChipOdds(decimal amount) => GoalTenths(amount) is { } tenths ? GoalOdds.Shown(tenths, amount, Balance, brief: true) : "—";
+
+    // The chance of reaching the goal from this balance if the chosen bet is kept on the chosen dive until the run ends. Free Dive has no fixed
+    // law of its award, because the calls change it, so it has no chance here, as it has none for its coins in the finds of the log.
+    private string GoalLine()
+    {
+        var name = Dives.First(info => info.Id == Selected).Name;
+        var kind = name.EndsWith(" Dive", StringComparison.Ordinal) ? name[..^5] : name;
+        var goal = Format.Credits(Run.Goal);
+        return GoalTenths(Bet) is { } tenths
+            ? $"Keeping {Format.Credits(Bet)} on {kind}, {GoalOdds.Shown(tenths, Bet, Balance)} of runs from here reach {goal}."
+            : $"On {kind} the chance of reaching {goal} depends on your calls.";
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
