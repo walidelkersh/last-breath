@@ -329,6 +329,60 @@ The first 1,000,000 rounds of each main run were turned into tickets and validat
 | Heuristic | 100,000 | 0.9628 | 0.9556 | 0.9372 to 0.9884 | 0.8403 | 0.8395 |
 | Naive | 100,000 | 0.9285 | 0.9180 | 0.9053 to 0.9518 | 0.0000 | 0.0000 |
 
+## Reaching the goal
+
+A run starts at 1,000.00 and aims for 2,000.00. In the maths view the selection gives the chance of getting there from the balance if the chosen bet is kept on the chosen dive until the run ends, and each bet chip gives the same chance for its own bet. This section explains how I compute it.
+
+**The setup.** Keep one bet $b$ on one dive. A round takes $b$ from the balance and pays $Ab$, where $A$ is the award in bets. The run ends when the balance reaches 2,000.00, or when it falls under $b$ and the bet can no longer be paid. Every coin is a whole number of twentieths of a bet, so every award is too, and I count the balance in units of $b/20$. A round costs 20 units. If $p_k$ is the chance that a round pays $k$ units and $g$ is the goal in units, the chance $h(x)$ of reaching the goal from $x$ units satisfies
+
+```math
+h(x) = \sum_{k \ge 0} p_k\, h(x - 20 + k) \quad \text{for } 20 \le x < g, \qquad h(x) = 1 \text{ for } x \ge g, \qquad h(x) = 0 \text{ for } x < 20.
+```
+
+The law $p_k$ is the award distribution the solver already builds. Free has none, because the calls change the award, so Free has no chance here. In matrix form the equation is $(I - K)h = t$ over the states $20 \le x < g$, with $K_{xy} = p_{y - x + 20}$ and $t_x$ the chance that one round from $x$ reaches the goal. At the smallest bet that is 199,980 states. A balance between two points of the lattice has the chance of the point under it, because the goal and the bet are both on the lattice. A run from a higher balance can play the same rounds and stay ahead, so $h$ never falls as the balance rises.
+
+Plain iteration converges slowly here, because a run at a small bet lasts a long time: the longest mean run from any balance is 240,243 rounds. I first solved Classic at 10.00 with Gauss-Seidel, and the small bets needed a better method.
+
+**The method.** The matrix $I - K$ is Toeplitz, since an entry depends only on $y - x$. It has 20 diagonals under the main one, because a round loses at most 20 units, and it is dense above it, because the Grand pays 1,000 bets. Its symbol factors as
+
+```math
+a(z) = 1 - \sum_{k} p_k z^{k-20} = a_+(z)\,a_-(z), \qquad a_-(z) = 1 - \sum_{j=1}^{20} \gamma_j z^{-j},
+```
+
+where $\gamma_j$ is the chance that a walk started at 0 first goes below 0 by landing on $-j$. This is the Wiener-Hopf factorization. I find $\gamma$ by a fixed-point sweep that starts from zero and rises to the answer, which takes at most 466 sweeps, and then $a_+$, which has only powers $z^0$ and up, by dividing $a$ by $a_-$ from the top. The remainder of that division is at most $1.8 \times 10^{-17}$. On the half-line the Toeplitz matrix of $a$ is then exactly $T(a_+)\,T(a_-)$, an upper triangular Toeplitz matrix times a lower triangular one with 20 diagonals. Cutting both at the goal drops the rows of the lower factor that reach past it, at most 20, so the finite matrix differs from $T_n(a_+)\,T_n(a_-)$ by a matrix of rank 20. The Woodbury identity handles that with one more system of 20 by 20. A system with $T_n(a_-)$ is a forward substitution with 20 terms a row. A system with $T_n(a_+)$ is a product with the power series of $1/a_+$, which Newton's method finds. Every product with a Toeplitz matrix is an FFT convolution, and a few steps of iterative refinement against the residual finish the solve. All 18 systems, every bet on Classic, Drift and Tank, take seconds.
+
+**Accuracy.** I check every solution by summing $(I - K)h - t$ directly, without the FFT. The largest residual of the 18 systems is $5.9 \times 10^{-15}$. The error in $h$ is at most the residual times the largest row sum of $(I - K)^{-1}$, and that row sum is the longest mean run from any balance. The solver finds it by solving the same system with 1 on the right, and it is 240,243 rounds, so every chance is right to within $9.5 \times 10^{-10}$.
+
+**Checks.** The tests in `tests/LastBreath.Tests/GoalSolverTests.cs` solve a fair coin walk, where $h(x) = x/g$ as in the gambler's ruin, two biased coins against their closed form, and small random walks against Gaussian elimination. Classic at 10.00 gives 19.1839%, which matches my Gauss-Seidel solve. Runs drawn from the award law of Classic and Tank to smaller goals agree with the solver within 4 standard errors. For every dive and every bet the residual is under $10^{-12}$ and the chance never falls as the balance rises.
+
+**From 1,000.00.** The chance of reaching 2,000.00 with each bet kept from the start of a run:
+
+| Bet | Classic Dive | Drift Dive | Tank Dive |
+| --- | ---: | ---: | ---: |
+| 0.20 | 0.09% | under 0.01% | under 0.01% |
+| 0.40 | 2.33% | under 0.01% | 0.32% |
+| 1.00 | 13.95% | 0.12% | 5.98% |
+| 2.00 | 19.16% | 1.33% | 12.79% |
+| 4.00 | 12.77% | 0.67% | 7.42% |
+| 10.00 | 19.18% | 0.67% | 12.07% |
+
+**Why a larger bet is not always better.** Classic returns 96.0019% of the bet, a little less than the stake, so the longer a run lasts the more surely it loses. A larger bet makes the run shorter, and the chance rises with the bet from 0.20 to 2.00. Then it falls at 4.00 and rises again at 10.00, and the jackpots explain why. The Grand pays 1,000 bets, so from a bet of 2.00 up one Grand reaches 2,000.00 from any balance that can pay the bet. A run then ends at its first Grand if not before, so the chance that it sees a Grand is the mean number of Grands in it, and by Wald's identity that is the mean number of rounds times the chance of a Grand in a round. At 4.00 a run is about half as long as at 2.00, so it sees about half as many Grands, and a Major of 100 bets cannot make up the rest. At 10.00 a Major pays 1,000.00, and from 1,000.00 one Major nearly reaches the goal on its own. For Classic:
+
+| Bet | Chance from the start | Mean rounds of a run | Grands in a run | Rounds with a Major in a run |
+| --- | ---: | ---: | ---: | ---: |
+| 0.20 | 0.09% | 124,824 | 3.836 | 78.08 |
+| 0.40 | 2.33% | 59,448 | 1.827 | 37.18 |
+| 1.00 | 13.95% | 17,185 | 0.528 | 10.75 |
+| 2.00 | 19.16% | 6,177 | 0.190 | 3.86 |
+| 4.00 | 12.77% | 3,036 | 0.093 | 1.90 |
+| 10.00 | 19.18% | 857 | 0.026 | 0.54 |
+
+At 2.00 the Grands in a run come to 0.190, against a chance of 19.16%, so the Grand is nearly all of it. Tank has the same shape. Its Major comes once in 3,483 rounds, against once in 1,599 on Classic, so it gains less at 10.00. Drift has no Major, and its chance is about the same at 4.00 and 10.00.
+
+**Changing the bet.** These chances are for one bet kept until the run ends. A player may change the bet between rounds, and that can do better. Choosing before each round the bet with the best chance from the balance does at least as well as keeping any one of them, and a run at 10.00 that falls under 10.00 has ended where a smaller bet could play on. The best plan is a choice of bet at every balance, and I have not computed it.
+
+**What the page reads.** The page never solves this. `lab goal` writes `reports/goal.json` with the config hash, and the page carries that file. For each of the 18 pairs of dive and bet it holds the chance at a balance of one bet, rounded to a tenth of a percent, and then the steps, in units of $b/20$, from there to the balance where the rounded chance first reaches each next tenth. Since $h$ never falls, those steps are enough. The page adds them up once and finds the balance among them with a binary search, so it shows the exact chance rounded to a tenth with nothing in between to interpolate. The 18 tables hold 16,234 steps, and the file is 45 KB. A test compares what the page shows with a fresh solve at every cent from one bet to 2,000.00, for every dive and bet.
+
 ## How I checked the figures
 
 I used four checks, and each one catches a different kind of mistake.
@@ -341,7 +395,7 @@ The exact solver is C# in `src/LastBreath.Core/Analysis`, and `lab solve --all` 
 
 `lab export-pool` plays 100,000 tickets from seed 96706, validates each one and refuses to write the pool unless all of them pass. A Free pool answers every offer by one policy, and each ticket names the policy and records every jettison. The pool is too large to track, so only the report next to it is in the repository.
 
-To redo most of it, run `bash scripts/reproduce.sh`. It regenerates the solve reports, runs the Python check, runs the simulation with seed 1, writes [free-dive.md](free-dive.md) with `lab policy-gap`, and rewrites these documents. It does not rerun the pool export, which takes `lab export-pool --dive classic,static,tank --tickets 100,000`, and for Free `lab export-pool --dive free --policy <policy> --tickets 100,000` once for each policy.
+To redo most of it, run `bash scripts/reproduce.sh`. It regenerates the solve reports and the goal report, runs the Python check, runs the simulation with seed 1, writes [free-dive.md](free-dive.md) with `lab policy-gap`, and rewrites these documents. It does not rerun the pool export, which takes `lab export-pool --dive classic,static,tank --tickets 100,000`, and for Free `lab export-pool --dive free --policy <policy> --tickets 100,000` once for each policy.
 
 ## What these checks do not show
 
@@ -349,4 +403,5 @@ To redo most of it, run `bash scripts/reproduce.sh`. It regenerates the solve re
 - The Grand carries most of the variance in Classic and Tank. The Grand term $G^2 P(N = 15)$ makes up 75.8% of $E[A^2]$ in Classic and 75.1% in Tank, against 33.7% in Drift. A single seed's mean can therefore sit a standard error or so from the exact figure, and the Classic and Tank means do: 1.00 and 1.18 standard errors away. The Classic run saw 325 Grands against 307.3 expected, and the Tank run saw 176 against 153.0. The simulated standard deviations are 6.4380 and 4.6554, above the exact 6.2945 and 4.4090, which fits the extra Grands.
 - The engines, the solvers and the Python check all follow one reading of the rules, which is mine. If I read a rule wrongly, they would agree with each other and all be wrong. The checks show that the code does what I meant, and they cannot show that I meant the right thing.
 - Free has no exact award law, so its award buckets are tested against a second run of the same engine. That test catches a run that strays, and it cannot catch a mistake the engine makes in both runs. The mean award, hit frequency, spins, jettisons and crate counts are still checked against the exact solve.
+- The Python check does not recompute the chance of reaching the goal. Only the C# solver computes it, and its tests are the check.
 - Wreck and Crew are not built, so this document covers four dives only.

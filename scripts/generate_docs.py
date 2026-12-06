@@ -289,6 +289,81 @@ def load_free(config):
 POOLED = ["optimal", "heuristic", "naive"]
 
 
+def goal_percent(x):
+    return "under 0.01%" if x < 0.00005 else percent(x, 2)
+
+
+def load_goal(config, solves, specs):
+    """The chance of reaching the goal with one bet kept, from reports/goal.json, with what the page shows from 1,000 checked against it."""
+    path = ROOT / "reports" / "goal.json"
+    report = read_json(path)
+    names = {"hash": report["config_hash"], "goal.from": f"{report['start']:,.2f}", "goal.to": f"{report['goal']:,.2f}"}
+    major = len(config["cashLadder"]) + 2
+    rows = {}
+    worst = {"residual": 0, "bound": 0, "longest": 0, "sweeps": 0, "factor": 0, "states": 0, "steps": 0}
+    for slug, key in DIVES:
+        dive = next(entry for entry in report["dives"] if entry["dive"] == key.lower())
+        if [entry["bet"] for entry in dive["bets"]] != config["bets"]:
+            sys.exit(f"{path.relative_to(ROOT)}: the bets of {slug} are not those of the config. Run lab goal.")
+        final = solves[slug]["final_crate_probabilities"]
+        w = config["weightTables"][specs[slug]["weightTable"]][major] / 100_000
+        majors = sum(chance * (1 - (1 - w) ** crates) for crates, chance in enumerate(final))
+        worst["sweeps"] = max(worst["sweeps"], dive["first_fall_sweeps"])
+        worst["factor"] = max(worst["factor"], dive["factor_error"])
+        for entry in dive["bets"]:
+            bet, chance = entry["bet"], entry["from_start"]
+            name = f"goal.{slug}.b{round(bet * 100)}"
+            # The tenths of a percent the page shows from the start: those at one bet, and one more for each step reached on the lattice.
+            units, at, tenths = round(report["start"] * 20 / bet), 20, entry["tenths"]["first"]
+            for step in entry["tenths"]["steps"]:
+                at += step
+                if at > units:
+                    break
+                tenths += 1
+            if abs(tenths - chance * 1000) > 0.5 + 1e-6:
+                sys.exit(f"{path.relative_to(ROOT)}: {slug} at {bet:.2f} shows {tenths} tenths from the start, but the chance is {chance}")
+            rounds = entry["rounds_from_start"]
+            names |= {
+                name: goal_percent(chance),
+                f"{name}_long": percent(chance, 4),
+                f"{name}_shown": f"{tenths / 10:.1f}%",
+                f"{name}_rounds": whole(rounds),
+                f"{name}_grands": fixed(rounds * solves[slug]["grand_probability"], 3),
+                f"{name}_majors": fixed(rounds * majors, 2),
+            }
+            rows.setdefault(bet, []).append(goal_percent(chance))
+            worst["residual"] = max(worst["residual"], entry["residual"])
+            worst["bound"] = max(worst["bound"], entry["residual"] * entry["longest_run"])
+            worst["longest"] = max(worst["longest"], entry["longest_run"])
+            worst["states"] = max(worst["states"], entry["states"])
+            worst["steps"] += len(entry["tenths"]["steps"])
+        names[f"goal.{slug}.major_odds"] = whole(1 / majors) if majors else "never"
+
+    names |= {
+        "goal.table": table(["Bet", *(specs[slug]["name"] for slug, _ in DIVES)], [[f"{bet:.2f}", *row] for bet, row in rows.items()]),
+        "goal.classic_table": table(
+            ["Bet", "Chance from the start", "Mean rounds of a run", "Grands in a run", "Rounds with a Major in a run"],
+            [[f"{bet:.2f}", names[f"goal.classic.b{round(bet * 100)}"], *(names[f"goal.classic.b{round(bet * 100)}_{column}"] for column in ("rounds", "grands", "majors"))]
+             for bet in config["bets"]]),
+        "goal.chips_classic": " and ".join([", ".join(names[f"goal.classic.b{round(bet * 100)}_shown"] for bet in config["bets"][:-1]),
+                                            names[f"goal.classic.b{round(config['bets'][-1] * 100)}_shown"]]),
+        "goal.residual": power_of_ten(worst["residual"]),
+        "goal.bound": power_of_ten(worst["bound"]),
+        "goal.longest": whole(worst["longest"]),
+        "goal.sweeps": str(worst["sweeps"]),
+        "goal.factor_error": power_of_ten(worst["factor"]),
+        "goal.states": whole(worst["states"]),
+        "goal.steps": whole(worst["steps"]),
+        "goal.kb": str(round(len(path.read_text(encoding="utf-8").encode("utf-8")) / 1000)),
+        "goal.tables": str(len(DIVES) * len(config["bets"])),
+        # The smallest bet whose Grand reaches the goal from any balance that can pay it, and the Major in bets and at the largest bet.
+        "goal.grand_reach": f"{report['goal'] / (config['grand'] / 1000):,.2f}",
+        "goal.major": whole(config["jackpots"]["major"] / 1000),
+        "goal.major_top": f"{config['jackpots']['major'] / 1000 * config['bets'][-1]:,.2f}",
+    }
+    return names
+
+
 def free_checks_table(sims):
     def z(name, key):
         return signed(sims[name][key]["z"])
@@ -342,6 +417,9 @@ def build(config):
     names.update({f"free.{name}": value for name, value in facts.items()})
     hashes |= {solves["free"]["config_hash"], *(sim["config_hash"] for sim in free_sims.values())}
     sims["free"] = free_sims["optimal"]
+    goal = load_goal(config, solves, specs)
+    hashes.add(goal.pop("hash"))
+    names |= goal
     if len(hashes) != 1:
         sys.exit("the solve and simulate reports come from different configs. Run scripts/reproduce.sh.")
     names["hash"] = hashes.pop()
